@@ -60,3 +60,7 @@ Silme ve taşıma denemelerini yalnız kendi oluşturduğun boş bir klasörde y
 - [ ] Harici ekran kartında Yüksek kalite
 - [ ] Tepsi simgesi ve menüsü
 - [ ] Bilgisayar açılınca tepside başlama
+- [ ] Gerçek oyun koluyla gezmek
+- [ ] İndirilenler'e gerçek bir dosya inince gemi ya da uçağın gelmesi
+- [ ] Excel raporunu Excel'de açmak
+- [ ] Az yer uyarısının tepsi balonu

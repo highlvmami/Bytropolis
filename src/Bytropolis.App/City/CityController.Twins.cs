@@ -76,7 +76,15 @@ public sealed partial class CityController
     /// </summary>
     private List<TwinFile> TwinCandidates(DiskTree t)
     {
-        var files = new List<TwinFile>();
+        var files = OwnFiles(t, c => t.Logical(c) >= SmallestTwin).Select(c => new TwinFile(t.PathOf(c), t.Logical(c), t.Modified(c), t.Created(c), t.FileId(c)));
+        // Yalnız boyutu başka bir dosyayla aynı olanların bölgesine bakılır.
+        var twins = files.GroupBy(f => f.Size).Where(g => g.Skip(1).Any()).SelectMany(g => g);
+        return [.. twins.Where(f => _policy.ZoneOf(f.Path).Zone == Operations.Zone.Free)];
+    }
+
+    private List<int> OwnFiles(DiskTree t, Func<int, bool> wanted)
+    {
+        var files = new List<int>();
         var stack = new Stack<int>([DiskTree.Root]);
         while (stack.TryPop(out var folder))
             foreach (var c in t.Children(folder))
@@ -86,11 +94,9 @@ public sealed partial class CityController
                 {
                     if ((TagOf(t, c) & (CityFlags.Protected | CityFlags.Caution | CityFlags.Waste | CityFlags.Temporary)) == 0 && !t.Name(c).Equals(".git", StringComparison.OrdinalIgnoreCase)) stack.Push(c);
                 }
-                else if (t.Logical(c) >= SmallestTwin) files.Add(new(t.PathOf(c), t.Logical(c), t.Modified(c), t.Created(c), t.FileId(c)));
+                else if (wanted(c)) files.Add(c);
             }
-        // Yalnız boyutu başka bir dosyayla aynı olanların bölgesine bakılır.
-        var twins = files.GroupBy(f => f.Size).Where(g => g.Skip(1).Any()).SelectMany(g => g);
-        return [.. twins.Where(f => _policy.ZoneOf(f.Path).Zone == Operations.Zone.Free)];
+        return files;
     }
 
     private void StopTwins()

@@ -3,6 +3,7 @@ import { readCity } from './packet';
 import { CityScene } from './scene/city';
 import type * as T from './types';
 import { App } from './ui/app';
+import { printReport } from './ui/print';
 import { setTexts, t } from './ui/dom';
 import { chime } from './ui/sound';
 
@@ -37,6 +38,10 @@ try {
   on('basket', (m: T.BasketMsg) => app.setBasket(m));
   on('twins', (m: T.DupMsg) => app.setTwins(m));
   on('live', (m: T.LiveMsg) => { app.live(m); if (app.settings?.sound) chime(m.events[0]?.kind ?? 'grow'); });
+  on('similar', (m: T.SimilarMsg) => app.setSimilar(m));
+  on('programs', (m: T.ProgramsMsg) => app.setPrograms(m));
+  on('print', (m: T.PrintMsg) => { printReport(m); send('printReady'); });
+  on('printed', () => document.querySelector('.print')?.remove());
   on('arrived', (m: { ship: boolean }) => app.arrived(m.ship));
   on('timeline', (m: T.TimeMsg) => app.setTimeline(m));
   on('growth', (m: T.GrowthMsg) => app.setGrowth(m));

@@ -133,6 +133,8 @@ public sealed partial class CityController
         _bridge.On("openSettings", _ => OpenWindow(() => new Windows.SettingsWindow(_settings, this)));
         _bridge.On("saveImage", p => SaveImage(p.GetProperty("data").GetBytesFromBase64()));
         WireChanges();
+        WireSimilar();
+        WirePrograms();
     }
 
     private void OpenWindow(Func<Window> create) => System.Windows.Application.Current.Dispatcher.BeginInvoke(() => create().ShowDialog());
@@ -331,7 +333,7 @@ public sealed partial class CityController
         _scan = null;
         _afterPaint = null;
         StopWatching();
-        StopTwins();
+        StopTwins(); StopSimilar();
         LeavePast();
         ClearBasket();
         (_tree, _index) = (null, null);
@@ -344,7 +346,7 @@ public sealed partial class CityController
         var live = _live;
         _scan?.Cancel();
         StopWatching();
-        StopTwins();
+        StopTwins(); StopSimilar();
         // Canlı değişiklikler kaybolmasın: kapanırken önbellek tazelenir.
         if (live && _scan is null && _tree is { } t && !_demo) { try { lock (t.Gate) _cache.Save(t); } catch (IOException e) { _log.LogWarning(e, "Önbellek yazılamadı"); } }
         _queue.Writer.TryComplete();

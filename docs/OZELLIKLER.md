@@ -131,3 +131,21 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | A9 | Ayarları dışa ve içe aktarma | 10 | Test edildi | CoreTests | İçe aktarma korumaları kaldıramaz |
 | A10 | Hata ekranı | 10 | Bitti |  | CoreTests maskeleme |
 | A11 | Hakkında ekranı | 10 | Bitti |  |  |
+
+## 0.1.0'dan sonra eklenenler
+
+| Özellik | Durum | Test | Not |
+|---|---|---|---|
+| Temizlik sihirbazı, "yer aç" hedefi, boş klasörler | Test edildi | CleanTests, scene.test | C: diskinde öneri listesi görüldü, hiçbir şey silinmedi |
+| Az yer uyarısı, haftalık özet | Test edildi | CleanTests | Özet penceresi uydurma veriyle görüldü; tepsi balonu görülemedi |
+| Benzer fotoğraflar | Test edildi | ReportTests | C: diskinde 1.367 fotoğrafta 33 grup |
+| Kullanılmayan programlar | Test edildi | ReportTests | Son açılış Windows'un Başlat menüsü kaydından gelir; Mağaza uygulamaları listede yok |
+| Rapor: PDF ve Excel | Test edildi | ReportTests | İki dosya da kaydedildi; Excel dosyası Excel'in kendisinde açılmadı |
+| Önizleme: fotoğraf, video, metin | Test edildi | PeekTests | Uygulamada denendi |
+| Sağ tık menüsü, drone turu, turun videosu | Bitti | | Uygulamada denendi: 27 saniyelik tur, MP4 |
+| Oyun kolu | Bitti | | Taklit kolla denendi, gerçek kolla denenmedi |
+| Parklar, yaya geçitleri, tramvay | Test edildi | scene.test | Uygulamada görüldü |
+| Liman ve havaalanı | Test edildi | LiveTests | Geliş animasyonu görüldü; gerçek bir indirmeyle uçtan uca denenmedi |
+| Mevsimler, özel günler | Test edildi | scene.test | Tarih değiştirilerek görüldü |
+| Çöl, uzay üssü, orta çağ temaları | Bitti | scene.test | Uygulamada görüldü |
+| Araba sürme | Test edildi | scene.test | Uygulamada denendi |

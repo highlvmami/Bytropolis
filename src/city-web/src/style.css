@@ -93,3 +93,23 @@ fieldset { border: 0; padding: 0; margin: 0 0 12px; display: grid; grid-template
 .goal { display: flex; gap: 8px; } .goal input { width: 90px; } .week { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } @media (max-width: 760px) { .week { grid-template-columns: 1fr; } }
 .peek { margin: 4px 18px 8px; } .peek img, .tip img { display: block; max-width: 100%; max-height: 190px; border-radius: 8px; margin: 6px 0 2px; } .peek pre, .tip pre { margin: 6px 0 2px; padding: 8px 10px; max-height: 150px; overflow: hidden; background: var(--fill); border-radius: 8px; font: 11.5px/1.45 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; } .tip pre { background: #0f252c; max-height: 120px; }
 .menu { position: fixed; top: 0; left: 0; z-index: 25; min-width: 210px; max-width: 320px; background: var(--panel); border-radius: 10px; box-shadow: var(--shade); padding: 6px; display: grid; } .menu[hidden] { display: none; } .menu b { padding: 6px 10px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; } .menu button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 7px; text-align: left; } .menu button:hover, .menu button:focus-visible { background: var(--fill); }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 8px 0; }
+.photos label { position: relative; display: grid; gap: 3px; cursor: pointer; min-width: 0; }
+.photos img { width: 100%; height: 72px; object-fit: cover; border-radius: 6px; }
+.photos label:has(:checked) img { outline: 3px solid var(--accent); }
+.photos small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.photos .mini { position: absolute; top: 2px; right: 2px; background: var(--panel); }
+.rows.plain li { display: flex; align-items: center; gap: 8px; padding: 6px 2px; }
+.rows.plain span { flex: 1; min-width: 0; display: grid; }
+.print { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  html, body { height: auto; overflow: visible; background: #fff; }
+  body > :not(.print) { display: none !important; }
+  .print { display: block; color: #1d2b32; font: 9.5pt 'Segoe UI', sans-serif; }
+  .print h1 { font-size: 20pt; margin: 0; } .print h2 { font-size: 12pt; margin: 14pt 0 4pt; break-after: avoid; }
+  .print .facts { display: flex; gap: 22pt; margin: 10pt 0; } .print .facts div { display: grid; } .print .facts b { font-size: 13pt; } .print small { color: #5b6a72; }
+  .print table { width: 100%; border-collapse: collapse; table-layout: auto; } .print th { text-align: left; border-bottom: 1px solid #8b989e; }
+  .print td { padding: 2.5pt 6pt 2.5pt 0; border-bottom: 1px solid #e2e6e8; overflow-wrap: anywhere; vertical-align: top; } .print tr { break-inside: avoid; }
+  .print .n { text-align: right; white-space: nowrap; padding-right: 10pt; } .print .w { width: 45%; } .print progress { width: 100%; accent-color: #1f5c6b; }
+}

@@ -39,6 +39,16 @@ Ada, deniz ve sokak süsleri açıkken bir kare, 40 bin binalı C: şehrinde ort
 
 Aynı adlı dosyalar tek dizgeyi paylaşır, dizilerin boş kuyruğu tarama bitince bırakılır ve sahnenin geçici belleği hemen toplatılır. Ekran kartı payını kalite belirler: örnek şehirde Düşük 153, Orta 196, Yüksek 335 MB. Yüksek kalitenin farkı büyük gölge haritası ve daha çok pikseldir.
 
+Ada, parklar ve yeni araçlar eklendikten sonra aynı diskte taramadan 15 saniye sonra 677 MB ölçüldü (yayın derlemesi). Fazlası sahnenin toplanmayı bekleyen geçici belleğidir: birkaç dakika sonra toplam 560 MB'a, sahne 81 MB'a indi (hata ayıklama derlemesi).
+
+## Uzun süre açık kalınca
+
+Uygulama 239 dakika açık kaldı, bu sırada şehir düzenli olarak gezildi ve değişti. Çekirdek 68 MB'tan 80 MB'a geldi (66–94 arasında gezindi), toplam 531 MB'tan 500 MB'a indi, tutamaç sayısı 638'den 666'ya çıktı, sahnenin JavaScript belleği 14 MB'tan 11 MB'a düştü. Düzenli bir büyüme görülmedi.
+
+## Süslerin bedeli
+
+C: diskinde, Orta kalitede bir karenin çizimi (Intel UHD, hata ayıklama derlemesi, dörder ölçümün ortalaması): süssüz 19 ms, yalnız parklar ve tramvayla 21 ms, ada ve denizle birlikte 26 ms. Ölçümler birbirinden 5 ms kadar oynuyor. Süsler Ayarlar > Şehir'den kapatılabilir.
+
 ## Ne yapıldı
 
 - Binalar tek `InstancedMesh`'tir, bütün şehir 10–25 çizim çağrısıdır.

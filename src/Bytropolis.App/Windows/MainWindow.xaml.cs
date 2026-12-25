@@ -28,6 +28,13 @@ public partial class MainWindow : Window
         InitializeComponent();
         Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Bytropolis.App;component/Assets/bytropolis.ico"));
         city.Owner = this;
+        city.PrintPdf = path => Dispatcher.InvokeAsync(async () =>
+        {
+            if (Web.CoreWebView2 is not { } web) return false;
+            var s = web.Environment.CreatePrintSettings();
+            (s.PageWidth, s.PageHeight, s.ShouldPrintBackgrounds, s.ShouldPrintHeaderAndFooter) = (8.27, 11.69, true, false);
+            return await web.PrintToPdfAsync(path, s);
+        }).Task.Unwrap();
         ProblemRetry.Click += async (_, _) => await StartAsync();
         Loaded += async (_, _) => await StartAsync();
         city.Settled += () => Dispatcher.InvokeAsync(TidyAsync);

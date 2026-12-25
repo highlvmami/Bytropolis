@@ -78,3 +78,15 @@ Ayardaki sınırdan (varsayılan 10 MB) büyük dosyalar ve bunun onda birinden 
 ## K-16 Doluluk tahmini
 
 Son 100 günün günlük değerlerinden düz bir çizgi geçirilir. En az dört ayrı gün ve iki haftalık geçmiş yoksa tahmin gösterilmez, doluluk azalıyorsa "yakın zamanda dolmaz" denir.
+
+## K-17 Benzer fotoğraf nasıl anlaşılır
+
+Windows'un küçük resmi 9 × 9 bölgeye indirilir, her bölgenin komşusundan aydınlık olup olmadığı 128 bitlik bir iz olur. En çok 14 bit fark ve yakın ortalama renk benzer sayılır. Herkes grubun ilkine benzemek zorundadır; zincirleme benzerlikle ilgisiz fotoğraflar birleşmez. Boyutu bile aynı olanlar İkiz kuleler'e bırakılır. Bu bir tahmindir, onun için hiçbir şey kendiliğinden sepete girmez.
+
+## K-18 Programın son açılışı
+
+Windows'un Başlat menüsü kaydı (UserAssist) okunur. Kaydı olmayan program "kullanılmıyor" diye gösterilmez, ayrı bir başlıkta durur: sürücüler ve arka planda çalışanlar orada iz bırakmaz. Bytropolis program kaldırmaz.
+
+## K-19 Önizleme ve kopya arama iz bırakmaz
+
+Dosyayı okumak son erişim zamanını değiştirir ve dosya "yeni kullanılmış" görünürdü. Bu yüzden içerik, zamanı güncellemeyen bir tutamaçla okunur.

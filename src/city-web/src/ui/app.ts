@@ -14,7 +14,7 @@ import { cityCard } from './citycard';
 
 const CATEGORIES = 10;
 const basketKey = (b: HTMLElement) => { b.dataset.basket = ''; b.setAttribute('aria-keyshortcuts', 'Delete'); return b; };
-type Tab = 'clean' | 'lists' | 'filters' | 'twins' | 'basket' | 'report';
+type Tab = 'clean' | 'similar' | 'programs' | 'lists' | 'filters' | 'twins' | 'basket' | 'report';
 
 export class App {
   private mapStale = false;
@@ -347,13 +347,16 @@ export class App {
   setClean(m: T.CleanMsg) { this.clean = m; this.chosen = new Set(m.steps.filter((s) => s.key === 'temporary').flatMap((s) => s.rows.map((r) => r.id))); if (this.tab === 'clean') this.renderSide(); }
   setBasket(b: T.BasketMsg) { this.basket = b; this.basketCount.hidden = b.rows.length === 0; this.basketCount.textContent = String(b.rows.length); if (this.tab === 'basket') this.renderSide(); }
   setTwins(d: T.DupMsg) { const done = d.state === 'done' && this.twins.state !== 'done'; this.twins = d; if (d.state === 'done' && this.tab === 'twins' && !this.side.hidden) this.scene.setGroups(d.buildings); if (done) this.toast(t('twins.done', d.count, size(d.saves))); if (this.tab === 'twins') this.renderSide(); }
+  private similar: T.SimilarMsg = { state: 'idle', done: 0, total: 0, groups: [] }; private programs?: T.ProgramsMsg;
+  setSimilar(m: T.SimilarMsg) { this.similar = m; if (this.tab === 'similar') this.renderSide(); }
+  setPrograms(m: T.ProgramsMsg) { this.programs = m; if (this.tab === 'programs') this.renderSide(); }
   setReport(r: T.ReportMsg) { this.report = r; if (this.tab === 'report') this.renderSide(); }
 
   private renderSide() {
     if (this.side.hidden) return;
     if (this.tab !== 'twins' && this.scene.city) this.scene.setGroups(undefined);
     const scroll = this.side.querySelector('.scroll')?.scrollTop ?? 0;
-    const body = { clean: () => this.cleanView(), lists: () => this.listsView(), filters: () => this.filtersView(), twins: () => this.twinsView(), basket: () => this.basketView(), report: () => this.reportView() }[this.tab]();
+    const body = { similar: () => this.similarView(), programs: () => this.programsView(), clean: () => this.cleanView(), lists: () => this.listsView(), filters: () => this.filtersView(), twins: () => this.twinsView(), basket: () => this.basketView(), report: () => this.reportView() }[this.tab]();
     this.side.replaceChildren(h('header', {}, h('h2', {}, t(`${this.tab === 'filters' ? 'filter' : this.tab}.title`)), iconButton(t('common.close'), 'close', () => { this.side.hidden = true; this.scene.setGroups(undefined); })), h('div', { class: 'scroll' }, ...body));
     this.side.querySelector('.scroll')!.scrollTop = scroll;
   }
@@ -389,7 +392,7 @@ export class App {
     count();
     return [h('p', { class: 'about' }, t('clean.about')), h('label', { class: 'field' }, h('span', {}, t('clean.goal')), h('span', { class: 'goal' }, goal, button(t('clean.suggest'), suggest, 'target'))),
       ...(steps.length ? [...steps, total, add] : [h('p', { class: 'empty' }, t('clean.none'))]),
-      h('div', { class: 'row' }, m.twinsDone ? null : button(t('clean.findTwins'), () => this.show('twins'), 'twins', 'quiet'), button(t('clean.again'), () => { this.clean = undefined; this.renderSide(); send('cleanup'); }, 'clock', 'quiet'))];
+      h('div', { class: 'row' }, button(t('similar.title'), () => this.show('similar'), 'camera', 'quiet'), button(t('programs.title'), () => { this.show('programs'); send('programs'); }, 'list', 'quiet'), m.twinsDone ? null : button(t('clean.findTwins'), () => this.show('twins'), 'twins', 'quiet'), button(t('clean.again'), () => { this.clean = undefined; this.renderSide(); send('cleanup'); }, 'clock', 'quiet'))];
   }
   weekly(m: T.WeeklyMsg) {
     const list = (title: string, rows: T.Row[], sign: string) => rows.length ? h('section', {}, h('h3', {}, title), h('ul', { class: 'rows' }, ...rows.map((r) => h('li', {}, h('button', { type: 'button', class: 'item', disabled: r.id < 0, onclick: () => { this.closeModal(); send('locate', { id: r.id }); } }, h('span', {}, h('b', { title: r.name }, r.name), h('small', { title: r.where }, r.where)), h('strong', {}, `${sign}${size(r.bytes)}`)))))) : h('span');
@@ -429,6 +432,29 @@ export class App {
     });
     return out;
   }
+  private similarView(): Node[] {
+    const d = this.similar, out: Node[] = [h('p', { class: 'about' }, t('similar.about'))];
+    if (d.state === 'running') return [...out, h('span', { class: 'bar', role: 'progressbar', 'aria-valuenow': String(Math.round((d.done / Math.max(1, d.total)) * 100)) }, bar(d.done / Math.max(1, d.total))), h('p', { class: 'about' }, t('similar.progress', d.done, d.total)), button(t('scan.cancel'), () => send('similarCancel'), 'close', 'quiet')];
+    out.push(button(t(d.state === 'done' ? 'twins.again' : 'similar.start'), () => send('similarStart'), 'camera', 'wide primary'));
+    if (d.state === 'done' && d.groups.length === 0) out.push(h('p', { class: 'empty' }, t('similar.none')));
+    for (const g of d.groups) {
+      let keep = Math.max(0, g.files.findIndex((f) => f.suggested)); const name = `photo${g.key}`;
+      out.push(h('section', { class: 'group' }, h('h3', {}, t('similar.group', g.files.length)), h('div', { class: 'photos' }, ...g.files.map((f, i) => {
+        const r = h('input', { type: 'radio', name, checked: i === keep, 'aria-label': f.name, onchange: () => { keep = i; } });
+        return h('label', { title: `${f.where}\\${f.name}` }, f.thumb ? h('img', { src: `data:image/jpeg;base64,${f.thumb}`, alt: '', loading: 'lazy' }) : h('i', { class: 'sign' }, SIGN[2]!), h('span', {}, r, size(f.bytes)), h('small', {}, f.name), iconButton(t('card.show'), 'target', () => send('locate', { id: f.id }), 'mini'));
+      })), button(t('similar.addOthers'), () => send('similarAdd', { keep: g.files[keep]!.id, group: g.key }), 'basket', 'quiet')));
+    }
+    return out;
+  }
+  private programsView(): Node[] {
+    const m = this.programs; if (!m) return [h('p', { class: 'empty' }, t('common.loading'))];
+    if (m.demo) return [h('p', { class: 'empty' }, t('demo.only'))];
+    const old = Date.now() - 180 * 864e5, by = (a: { bytes: number }, b: { bytes: number }) => b.bytes - a.bytes;
+    const part = (title: string, about: string, rows: T.ProgramsMsg['rows'], open: boolean) => rows.length === 0 ? null : h('details', { class: 'step', open }, h('summary', {}, h('span', {}, title, h('small', {}, t('basket.total', rows.length, size(rows.reduce((a, r) => a + r.bytes, 0)))))), about ? h('p', { class: 'about' }, about) : null,
+      h('ul', { class: 'rows plain' }, ...rows.map((r) => h('li', {}, h('i', { class: 'sign', 'aria-hidden': 'true' }, SIGN[7]!), h('span', {}, h('b', { title: r.name }, r.name), h('small', {}, r.last ? t('programs.last', date(r.last)) : r.publisher)), h('strong', {}, r.bytes ? size(r.bytes) : '–')))));
+    return [h('p', { class: 'about' }, t('programs.about')), button(t('programs.open'), () => send('programsOpen'), 'gear', 'wide primary'),
+      ...[part(t('programs.old'), '', m.rows.filter((r) => r.last && r.last < old).sort(by), true), part(t('programs.unknown'), t('programs.unknown.about'), m.rows.filter((r) => !r.last).sort(by), false), part(t('programs.recent'), '', m.rows.filter((r) => r.last >= old).sort(by), false)].filter((x) => x !== null)];
+  }
   private basketView(): Node[] {
     const b = this.basket;
     if (b.rows.length === 0) return [h('p', { class: 'empty' }, t('basket.empty')), h('p', { class: 'about' }, t('basket.about'))];
@@ -440,6 +466,7 @@ export class App {
     const r = this.report; if (!r) return [h('p', { class: 'empty' }, t('common.loading'))];
     return [h('p', { class: 'lead' }, t('report.month', size(r.built), size(r.demolished))), h('p', { class: 'about' }, r.fastest ? t('report.fastest', r.fastest, size(r.fastestBytes)) : t('report.noHistory')),
       h('h3', {}, t('badges.title')), h('ul', { class: 'badges' }, ...r.badges.map((b) => h('li', { class: b.earned ? 'earned' : '' }, icon('badge'), h('div', {}, h('b', {}, t(`badge.${b.key}`)), h('small', {}, t(`badge.${b.key}.about`))), h('small', {}, b.earned ? t('badges.earned') : '')))), h('p', { class: 'about' }, t('badges.about')),
+      h('div', { class: 'row' }, button(t('report.pdf'), () => send('reportSave', { kind: 'pdf' }), 'card', 'quiet'), button(t('report.excel'), () => send('reportSave', { kind: 'xlsx' }), 'list', 'quiet')),
       button(t('photo.cityCard'), () => this.openCityCard(), 'card', 'wide'), button(t('weekly.title'), () => send('weekly'), 'chart', 'quiet'), button(t('history.title'), () => send('openHistory'), 'clock', 'quiet')];
   }
 

@@ -13,6 +13,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - Mevsimler: ağaçlar ilkbaharda çiçek açar, sonbaharda sararır; yılbaşında ve bayram gecelerinde havai fişek, aralık sonunda ışıklar
 - Üç yeni tema: çöl, uzay üssü, orta çağ
 - Araba sürme (C): sokaklarda ve adada
+- Benzer fotoğraflar: art arda çekilmiş, küçültülmüş ya da hafif düzenlenmiş olanlar yan yana gelir, kalacak olanı sen seçersin
+- Kullanılmayan programlar listesi; kaldırma Windows'un kendi ayar sayfasında yapılır
+- Belediye raporunu PDF ve Excel olarak kaydetme
 - Temizlik sihirbazı: geçici dosyalar, yeniden üretilebilenler, kopyalar, eski kurulumlar, boş klasörler ve uzun süredir açılmayan büyük dosyalar; "10 GB yer aç" en az riskliden başlayarak önerir, seçilenler yalnız sepete girer
 - Boş alan sınırın altına inince uyarı ve haftalık özet
 - Fotoğraf, video ve metin önizlemesi; sağ tık menüsü

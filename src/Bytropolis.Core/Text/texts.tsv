@@ -628,3 +628,36 @@ video.recording	Çekim başladı. Tur bitince videoyu nereye kaydedeceğin sorul
 video.save	Şehir turu videosunu kaydet	Save the city tour video
 video.saved	Video kaydedildi	Video saved
 video.failed	Video çekilemedi.	The video could not be recorded.
+similar.title	Benzer fotoğraflar	Similar photos
+similar.about	Art arda çekilmiş, küçültülmüş ya da hafif düzenlenmiş fotoğrafları yan yana getirir. Birebir aynı olanlar İkiz kuleler'dedir. Kalacak olanı seç, gerisi yalnız sepete girer.	Puts burst shots, resized and lightly edited photos side by side. Exact copies are in Twin towers. Pick the one to keep; the others only go to the basket.
+similar.start	Benzer fotoğrafları bul	Find similar photos
+similar.progress	{0} / {1} fotoğraf karşılaştırıldı	{0} / {1} photos compared
+similar.none	Birbirine benzeyen fotoğraf bulunamadı.	No similar photos were found.
+similar.group	{0} benzer fotoğraf	{0} similar photos
+similar.addOthers	Diğerlerini sepete ekle	Add the others to the basket
+similar.failed	Benzer fotoğraf araması yarıda kaldı.	The search for similar photos stopped.
+programs.title	Kullanılmayan programlar	Unused programs
+programs.about	Son açılış, Windows'un Başlat menüsü kaydından gelir; tahmindir. Bytropolis program kaldırmaz, Windows'un ayar sayfasını açar. Mağaza uygulamaları listede yok.	The last start comes from the Windows Start menu record and is an estimate. Bytropolis does not uninstall programs, it opens the Windows settings page. Store apps are not listed.
+programs.open	Yüklü uygulamalar ayarını aç	Open installed apps settings
+programs.old	Altı aydır açılmayanlar	Not started for six months
+programs.unknown	Açılış kaydı olmayanlar	No start record
+programs.unknown.about	Kullanılmıyor demek değildir: sürücüler, eklentiler ve arka planda çalışanlar burada görünür.	This does not mean unused: drivers, add-ons and background programs show up here.
+programs.recent	Yakında açılanlar	Started recently
+programs.last	Son açılış: {0}	Last started: {0}
+programs.failed	Kurulu programlar okunamadı.	Installed programs could not be read.
+report.pdf	PDF olarak kaydet	Save as PDF
+report.excel	Excel olarak kaydet	Save as Excel
+report.save	Raporu kaydet	Save the report
+report.saved	Rapor kaydedildi.	The report was saved.
+report.summary	Özet	Summary
+report.root	Konum	Location
+report.date	Tarih	Date
+report.used	Kullanılan	Used
+report.free	Boş	Free
+report.capacity	Kapasite	Capacity
+report.files	Dosya sayısı	Files
+report.name	Ad	Name
+report.where	Klasör	Folder
+report.size	Boyut	Size
+report.lastUsed	Son kullanım (tahmini)	Last used (estimate)
+report.why	Neden	Why
