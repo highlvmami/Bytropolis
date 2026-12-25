@@ -172,7 +172,7 @@ public sealed partial class CityController
         var s = _settings.Current;
         _bridge.Send("settings", new
         {
-            s.CityTheme, s.Quality, s.ColorMode, s.ColorBlind, showLogical = s.ShowLogicalSize, reduceMotion = _appearance.ReduceMotion, s.DayNight, s.Weather, s.Traffic, s.Sound,
+            s.CityTheme, s.Quality, s.ColorMode, s.ColorBlind, showLogical = s.ShowLogicalSize, reduceMotion = _appearance.ReduceMotion, s.DayNight, s.Weather, s.Traffic, s.Scenery, s.Sound,
             battery = Appearance.OnBattery, dark = _appearance.Dark, live = _live, s.AbandonedDays, s.TourDone,
             bookmarks = s.Bookmarks.Select((b, i) => new { index = i, name = b.Name }),
         });

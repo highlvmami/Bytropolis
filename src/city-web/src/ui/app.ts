@@ -383,7 +383,7 @@ export class App {
   // ---- Görünüm ----
   setSettings(s: T.SettingsMsg) {
     this.settings = s; document.body.classList.toggle('dark', s.dark); document.body.classList.toggle('calm', s.reduceMotion);
-    this.scene.apply({ theme: s.cityTheme, quality: s.quality, colorMode: s.colorMode, colorBlind: s.colorBlind, reduceMotion: s.reduceMotion, dayNight: s.dayNight, weather: s.weather, traffic: s.traffic, battery: s.battery });
+    this.scene.apply({ theme: s.cityTheme, quality: s.quality, colorMode: s.colorMode, colorBlind: s.colorBlind, reduceMotion: s.reduceMotion, dayNight: s.dayNight, weather: s.weather, traffic: s.traffic, scenery: s.scenery, battery: s.battery });
     this.plan.draw(); this.renderLegend(); this.renderCrumbs();
   }
   private zoom(f: number) { if (this.plan.canvas.hidden) this.scene.cam.zoom(f); else this.plan.zoom(1 / f); }

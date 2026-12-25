@@ -3,6 +3,7 @@ import { raise, readCity } from '../src/packet';
 import { declutter, overlaps } from '../src/ui/overlay';
 import { ageBucket, sizeBucket, THEMES } from '../src/scene/themes';
 import { Ambience } from '../src/scene/ambience';
+import { LAND, landHeight } from '../src/scene/surroundings';
 
 function packet(names: string[]): ArrayBuffer {
   const texts = names.map((n) => new TextEncoder().encode(n));
@@ -16,6 +17,17 @@ function packet(names: string[]): ArrayBuffer {
   v.setInt32(72 + 40, at[1]!, true); v.setInt32(72 + 44, 0, true);
   return b;
 }
+
+describe('çevre', () => {
+  it('şehrin altı ve çevre yolu düz, uzağı denizdir', () => {
+    for (let a = 0; a < 6.28; a += 0.1) {
+      for (const r of [0.1, 0.55, 0.76, 0.95, 1]) expect(landHeight(Math.cos(a) * r, Math.sin(a) * r)).toBeCloseTo(-0.02, 5);
+      expect(landHeight(Math.cos(a) * 2.7, Math.sin(a) * 2.7)).toBeLessThan(-0.05);
+      expect(landHeight(Math.cos(a) * 1.5, Math.sin(a) * 1.5)).toBeLessThan(0.45);
+    }
+  });
+  it('her temanın kendi arazisi var', () => expect(Object.keys(LAND).sort()).toEqual(Object.keys(THEMES).sort()));
+});
 
 describe('paket', () => {
   it('Türkçe ve emoji adları bozmadan okur', () => {

@@ -17,6 +17,10 @@
 - **Açılış:** Pencere 1,5. saniyede açılır, WebView2'nin tarayıcı süreçleri 1,5–2,5 saniye daha ister. Süreçler görünmez bir pencereyle önceden başlatılarak da denendi; toplam süre kısalmadı, işlemci iki işi aynı anda yapamadı. Kazandırmayan kod eklenmedi. Şehir bu sırada diskten okunup planlanır, sahne hazır olunca 60–80 ms içinde gönderilir; geriye ilk çizim kalır.
 - **Sahnenin donması:** 40 bin bina tek karede ekran kartına yüklenir. Yükleme sırasında WPF penceresi çalışır, düğmeler tepki verir.
 
+## Şehrin çevresi
+
+Ada, deniz ve sokak süsleri açıkken bir kare, 40 bin binalı C: şehrinde ortanca 14,7 yerine 17 ms sürer (Orta kalite, Intel UHD). Arazi şehirden sonra çizilir, binaların arkasında kalan yeri boyanmaz. Yalnız çevre kımıldıyorsa sahne saniyede 15 kare çizer; pencere arkadayken ve pilde bu da durur. Pencere öndeyken işlemci %1,1'den %2,8'e çıkar.
+
 ## Yoğun değişiklik
 
 30.000 dosya üç dakika boyunca art arda oluşturuldu (`npm install` benzeri). Sahnenin en uzun takılması 0,4 saniye oldu, sonunda bütün dosyalar sayılmıştı. Bir günün anlık görüntüsü 662 bin dosyalık diskte 196 KB tutar ve 96 ms sürer.

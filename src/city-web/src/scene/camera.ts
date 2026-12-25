@@ -17,6 +17,8 @@ export class CityCamera {
   private drag?: { x: number; y: number; button: number };
   dragged = false;
   onExitWalk = () => {};
+  /** Kameranın altındaki zeminin yüksekliği; eğik bakışta tepenin içine girilmez. */
+  floor = (_x: number, _z: number) => 0;
 
   constructor(private readonly el: HTMLElement) {
     el.addEventListener('pointerdown', (e) => { this.drag = { x: e.clientX, y: e.clientY, button: e.button }; this.dragged = false; el.setPointerCapture(e.pointerId); el.focus({ preventScroll: true }); });
@@ -123,9 +125,10 @@ export class CityCamera {
       if (q) this.rotate(q * dt * 1.4, 0);
       const s = Math.sin(this.polar);
       this.camera.position.set(this.target.x + this.distance * s * Math.sin(this.azimuth), this.target.y + this.distance * Math.cos(this.polar), this.target.z + this.distance * s * Math.cos(this.azimuth));
+      const p = this.camera.position; p.y = Math.max(p.y, this.floor(p.x, p.z));
       this.camera.lookAt(this.target);
     }
-    const near = this.walking ? 0.05 : Math.max(0.1, this.distance * 0.02), rim = Math.max(6000, this.distance + this.side * 3);
+    const near = this.walking ? 0.05 : Math.max(0.1, this.distance * 0.02), rim = Math.max(6000, this.distance + this.side * 14);
     if (this.camera.near !== near || this.camera.far !== rim) { this.camera.near = near; this.camera.far = rim; this.camera.updateProjectionMatrix(); }
     const m = this.moved || !!this.flight; this.moved = false;
     return m;

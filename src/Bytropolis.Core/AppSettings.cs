@@ -20,6 +20,8 @@ public sealed record AppSettings
     public bool DayNight { get; init; } = true;
     public bool Weather { get; init; } = true;
     public bool Traffic { get; init; } = true;
+    /// <summary>Şehrin çevresindeki ada ve sokak ağaçları.</summary>
+    public bool Scenery { get; init; } = true;
     public bool Sound { get; init; }
     public bool Tray { get; init; }
     public int AbandonedDays { get; init; } = 365;

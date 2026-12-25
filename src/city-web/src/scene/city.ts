@@ -6,12 +6,14 @@ import { buildingMaterial, depthMaterial, shared } from './materials';
 import { AGE_COLORS, COLOR_BLIND, REMOVABLE_COLORS, SIZE_COLORS, THEMES, ageBucket, sizeBucket } from './themes';
 import { Ambience } from './ambience';
 import { Effects } from './effects';
+import { LAND, Surroundings } from './surroundings';
+import { Streets } from './streets';
 
 export type Quality = 'low' | 'medium' | 'high';
 export type ColorMode = 'type' | 'age' | 'size' | 'removable';
 export interface SceneSettings {
   theme: string; quality: Quality | 'auto'; colorMode: ColorMode; colorBlind: boolean; reduceMotion: boolean;
-  dayNight: boolean; weather: boolean; traffic: boolean; battery: boolean; fill: number; hour?: number;
+  dayNight: boolean; weather: boolean; traffic: boolean; scenery: boolean; battery: boolean; fill: number; hour?: number;
 }
 const DETAIL_LIMIT: Record<Quality, number> = { low: 150, medium: 900, high: 2600 };
 const PLATE = 0.22;
@@ -29,10 +31,11 @@ export class CityScene {
   readonly cam: CityCamera;
   city?: City;
   baseY: Float32Array = new Float32Array();
-  settings: SceneSettings = { theme: 'miniature', quality: 'auto', colorMode: 'type', colorBlind: false, reduceMotion: false, dayNight: true, weather: true, traffic: true, battery: false, fill: 0 };
+  settings: SceneSettings = { theme: 'miniature', quality: 'auto', colorMode: 'type', colorBlind: false, reduceMotion: false, dayNight: true, weather: true, traffic: true, scenery: true, battery: false, fill: 0 };
   quality: Quality = 'medium';
   readonly effects: Effects;
   readonly ambience: Ambience;
+  readonly surroundings: Surroundings; private readonly streets: Streets; private drifted = 0;
   private density = 0;
   onFrame = () => {};
   /** Bina renkleri değişince çağrılır. */
@@ -68,6 +71,8 @@ export class CityScene {
     this.sun.castShadow = true;
     this.effects = new Effects(this.scene);
     this.ambience = new Ambience(this.scene);
+    this.surroundings = new Surroundings(this.scene); this.streets = new Streets(this.scene);
+    this.cam.floor = (x, z) => this.surroundings.floor(x, z, this.cam.side);
     const geometries = [...buildDetails(), buildApartmentDetail(), buildVines(), buildCrane()];
     for (const g of geometries) {
       const max = DETAIL_LIMIT.high;
@@ -385,6 +390,10 @@ export class CityScene {
     const dirt = new THREE.Color('#9a8f78').multiplyScalar(0.25 + day * 0.75);
     top.lerp(dirt, smog * 0.6); low2.lerp(dirt, smog * 0.75);
     this.ambience.sky(top, low2, 1 - day);
+    const name = THEMES[s.theme] ? s.theme : 'miniature', snow = shared.uSnow.value;
+    this.surroundings.group.visible = s.scenery;
+    if (s.scenery) this.surroundings.dress(name, snow, this.quality, side, 1 - day, low2);
+    this.streets.dress(LAND[name]!.leaf, snow > 0.3 && name !== 'winter', 1 - day);
     this.density = (smog ? 0.35 + smog * 0.75 : 0.12) / side;
     this.scene.fog = new THREE.FogExp2(low2.getHex(), this.density * this.cam.haze);
     this.renderer.toneMappingExposure = 0.95 + (1 - day) * 0.25;
@@ -439,13 +448,17 @@ export class CityScene {
     // Gölge haritası pahalıdır: kamera dönerken eskisi kullanılır, durunca bir kez yenilenir.
     if (moved) this.still = t; else if (this.shadowDirty && t - this.still > 120) { this.shadowDirty = false; this.renderer.shadowMap.needsUpdate = true; this.dirty = true; }
     if (!moved && this.shadowDirty) this.dirty = true;
-    if (!moved && !alive && !this.dirty) { this.frameStart = 0; return; }
+    // Yalnız çevre kımıldıyorsa saniyede 15 kare yeter; başka pencereye geçilince o da durur.
+    const drift = !calm && this.settings.scenery && !this.settings.battery && !!this.city && document.hasFocus(), only = !moved && !alive && !this.dirty;
+    if (only && (!drift || t - this.drifted < 64)) { this.frameStart = 0; return; }
+    if (this.settings.scenery) { this.surroundings.move(calm ? 0 : Math.min(0.1, (t - this.drifted) / 1000), this.cam); this.drifted = t; }
+    this.streets.update(this, this.settings.scenery);
     this.dirty = false;
     if (!this.settings.reduceMotion) shared.uTime.value += dt;
     if (this.scene.fog) (this.scene.fog as THREE.FogExp2).density = this.density * this.cam.haze;
     this.renderer.render(this.scene, this.cam.camera);
     this.onFrame();
-    this.measure(t);
+    if (only) this.frameStart = 0; else this.measure(t);
   }
 
   private measure(t: number) {

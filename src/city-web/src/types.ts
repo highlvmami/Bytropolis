@@ -2,7 +2,7 @@
 export interface Hello { texts: Record<string, string>; lang: string; version: string; demo: boolean; dark: boolean }
 export interface SettingsMsg {
   cityTheme: string; quality: 'low' | 'medium' | 'high' | 'auto'; colorMode: 'type' | 'age' | 'size' | 'removable'; colorBlind: boolean; showLogical: boolean;
-  reduceMotion: boolean; dayNight: boolean; weather: boolean; traffic: boolean; sound: boolean; battery: boolean; dark: boolean; live: boolean;
+  reduceMotion: boolean; dayNight: boolean; weather: boolean; traffic: boolean; scenery: boolean; sound: boolean; battery: boolean; dark: boolean; live: boolean;
   abandonedDays: number; tourDone: boolean; bookmarks: { index: number; name: string }[];
 }
 export interface Drive { key: string; name: string; fs: string; kind: string; total: number; free: number; cached: number | null }

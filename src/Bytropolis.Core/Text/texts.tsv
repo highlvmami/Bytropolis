@@ -312,6 +312,7 @@ settings.reduceMotion	Hareketi azalt	Reduce motion
 settings.dayNight	Gece ve gündüz bilgisayarın saatini izlesin	Day and night follow the computer's clock
 settings.weather	Mevsim ve hava	Seasons and weather
 settings.traffic	Arabalar ve yayalar	Cars and pedestrians
+settings.scenery	Şehrin çevresi, ağaçlar ve sokak lambaları	Surroundings, trees and street lamps
 settings.sound	Ses efektleri	Sound effects
 settings.abandoned	Kaç gün kullanılmayan dosya terk edilmiş sayılsın?	After how many unused days does a file count as abandoned?
 settings.excluded	Taramadan hariç tutulanlar	Excluded from scans
