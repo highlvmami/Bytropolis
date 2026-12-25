@@ -1,0 +1,324 @@
+# anahtar, Türkçe, English (sekmeyle ayrılır; "\n" satır sonudur)
+common.close	Kapat	Close
+common.undo	Geri al	Undo
+common.loading	Yükleniyor	Loading
+common.cancel	İptal	Cancel
+common.save	Kaydet	Save
+common.ok	Tamam	OK
+common.yes	Evet	Yes
+common.no	Hayır	No
+nav.home	Sürücüler	Drives
+nav.path	Bulunduğun yer	Where you are
+search.placeholder	Dosya veya klasör ara	Search files and folders
+search.prev	Önceki sonuç	Previous result
+search.next	Sonraki sonuç	Next result
+search.count	{0} sonuç, {1}	{0} results, {1}
+search.none	Sonuç yok	No results
+search.at	{0} / {1}	{0} / {1}
+filter.title	Filtreler	Filters
+filter.any	Hepsi	Any
+filter.type	Tür	Type
+filter.size	Boyut	Size
+filter.older	Şundan uzun süredir kullanılmayan	Not used for longer than
+filter.newer	Şu süre içinde değişen	Changed within
+filter.days	{0} gün	{0} days
+filter.months	{0} ay	{0} months
+filter.years	{0} yıl	{0} years
+filter.here	Yalnız bulunduğum klasörde	Only in the current folder
+filter.clear	Filtreleri temizle	Clear filters
+lists.title	Listeler	Lists
+lists.files	En büyük dosyalar	Largest files
+lists.folders	En büyük klasörler	Largest folders
+lists.types	Türler	Types
+lists.waste	Geçici ve üretilen	Temporary and generated
+lists.abandoned	Terk edilmiş	Abandoned
+lists.denied	Sisli bölgeler	Foggy areas
+lists.none	Burada bir şey yok.	Nothing here.
+lists.clean	Burası tertemiz. Bilinen bir geçici klasör bulunmadı.	Spotless. No known temporary folders were found.
+lists.wasteAbout	Bilinen önbellekler ve yanında proje dosyası olan üretilmiş klasörler. Silinirse ne olacağı satırda yazar.	Known caches, and generated folders that sit next to a project file. Each row says what happens if you delete it.
+lists.abandonedAbout	En az {0} gündür kullanılmamış görünüyor. Bu bir tahmindir: Windows son erişim zamanını her sistemde güncellemez.	Looks unused for at least {0} days. This is an estimate: Windows does not update last access times on every system.
+lists.deniedAbout	Bu klasörler için iznin yok, bu yüzden içleri okunamadı.	You do not have permission for these folders, so they could not be read.
+twins.title	İkiz kuleler	Twin towers
+twins.about	İçeriği bayt bayt aynı olan dosyaları bulur. Bulut dosyalarına, hard link'lere ve yasak bölgelere bakmaz.	Finds files whose content is identical byte for byte. Skips cloud files, hard links and forbidden zones.
+twins.start	Kopyaları ara	Look for duplicates
+twins.again	Yeniden ara	Search again
+twins.progress	{0} / {1} okundu	{0} of {1} read
+twins.none	Kopya bulunmadı.	No duplicates found.
+twins.saves	Kazanılabilecek alan: {0}	Space you could free: {0}
+twins.group	{0} kopya, her biri {1}	{0} copies, {1} each
+twins.addOthers	Seçtiğim kalsın, diğerlerini sepete ekle ({0})	Keep my pick, add the others to the basket ({0})
+twins.done	{0} grup kopya bulundu, {1} kazanılabilir	{0} groups of duplicates found, {1} could be freed
+twins.reason.oldest	Öneri: en eski olan kalsın. İlk kopya genellikle asıl dosyadır.	Suggestion: keep the oldest. The first copy is usually the original.
+twins.reason.shortest	Öneri: yolu en kısa olan kalsın. Tarihleri aynı, bu daha kolay bulunur.	Suggestion: keep the shortest path. The dates match and this one is easier to find.
+twins.added	{0} kopya sepete eklendi	{0} copies added to the basket
+twins.lastCopy	Bu, grubun kalan son kopyası. Sepete eklenemez.	This is the last remaining copy. It cannot be added to the basket.
+time.title	Zaman makinesi	Time machine
+time.empty	Zamanda gezmek için en az iki tarama gerekir. Şu an {0} tane var.	You need at least two scans to travel in time. You have {0} so far.
+time.slider	Tarih seç	Pick a date
+time.play	Oynat	Play
+time.growth	Son bir ayda ne büyüdü?	What grew in the last month?
+time.viewing	{0} tarihindeki şehir	The city on {0}
+time.noForecast	Doluluk tahmini için henüz yeterli veri yok.	Not enough data yet to forecast when the disk fills up.
+time.far	Bu hızla disk yakın zamanda dolmaz.	At this rate the disk will not fill up any time soon.
+time.forecast	Bu hızla disk yaklaşık {0} sonra dolar. Tahminidir.	At this rate the disk fills up in about {0}. This is an estimate.
+time.days	{0} gün	{0} days
+time.months	{0} ay	{0} months
+time.between	{0} ile {1} arası	Between {0} and {1}
+time.same	Kayda değer bir değişiklik yok.	No notable change.
+time.chart	Dolu alan {0} iken {1} oldu	Used space went from {0} to {1}
+time.pastOnly	Geçmişteki bir şehre bakıyorsun. İşlem yapmak için bugüne dön.	You are looking at a past city. Return to today to make changes.
+report.title	Belediye raporu	City report
+report.month	Son 30 günde {0} inşaat, {1} yıkım.	{0} built and {1} demolished in the last 30 days.
+report.fastest	En hızlı büyüyen mahalle: {0} (+{1})	Fastest growing district: {0} (+{1})
+report.noHistory	Karşılaştırmak için bir tarama daha gerekiyor.	One more scan is needed for a comparison.
+badges.title	Rozetler	Badges
+badges.earned	Kazanıldı	Earned
+badges.about	Rozetler yalnızca eğlence içindir. Süresi ve cezası yoktur.	Badges are just for fun. No deadlines, no penalties.
+badge.first	İlk Yıkım	First Demolition
+badge.first.about	Bir binayı Geri Dönüşüm Kutusu'na gönder.	Send one building to the Recycle Bin.
+badge.renewal	Kentsel Dönüşüm	Urban Renewal
+badge.renewal.about	Toplam 10 GB temizle.	Clean up 10 GB in total.
+badge.twins	İkiz Avcısı	Twin Hunter
+badge.twins.about	Bir kopya araması bitir ve bir kopyayı temizle.	Finish a duplicate search and clean up one copy.
+badge.mayor	Belediye Başkanı	Mayor
+badge.mayor.about	Şehrini 30 gün arayla iki kez tara.	Scan your city twice, 30 days apart.
+basket.title	Temizlik sepeti	Cleaning basket
+basket.empty	Sepet boş. Bir bina seçip buraya ekleyebilirsin.	The basket is empty. Pick a building to add it here.
+basket.about	Sepete eklemek hiçbir şeyi silmez. Onaylayınca dosyalar Geri Dönüşüm Kutusu'na gider.	Adding to the basket deletes nothing. When you confirm, files go to the Recycle Bin.
+basket.total	{0} öğe, {1}	{0} items, {1}
+basket.add	Sepete ekle	Add to basket
+basket.remove	Sepetten çıkar	Remove from basket
+basket.clear	Boşalt	Empty
+basket.move	Taşı	Move
+basket.review	Gözden geçir ve sil	Review and delete
+risk.0	Düşük risk	Low risk
+risk.1	Dikkat	Caution
+risk.2	Yüksek risk	High risk
+card.apartment	Küçük dosyalar apartmanı	Small files apartment
+card.apartmentWhy	Bu blok birçok küçük dosyadan oluşur. Tek tek seçmek için içine gir.	This block is made of many small files. Go inside to pick them one by one.
+card.folder	Klasör	Folder
+card.allocated	Diskte kapladığı	Size on disk
+card.logical	Dosya boyutu	File size
+card.created	Oluşturma	Created
+card.modified	Değiştirme	Modified
+card.lastUsed	Son kullanım (tahmini)	Last used (estimate)
+card.lastUsedWhy	Son erişim, değiştirme ve oluşturma tarihlerinin en yenisi. Windows son erişimi her zaman güncellemez.	The newest of last access, modified and created. Windows does not always update last access.
+card.app	Ait olduğu uygulama	Belongs to
+card.reveal	Gezgin'de göster	Show in Explorer
+card.copy	Yolu kopyala	Copy path
+card.copied	Yol kopyalandı	Path copied
+card.properties	Özellikler	Properties
+card.enter	İçine gir	Go inside
+card.show	Şehirde göster	Show in city
+card.mark	Yer imi ekle	Bookmark
+card.unmark	Yer imini kaldır	Remove bookmark
+card.gone	Bu dosya artık yerinde değil.	This file is no longer there.
+view.plan	2D plan (M)	2D plan (M)
+view.planOn	2D plan açık. M ile 3D şehre dönersin.	2D plan is on. Press M to return to the 3D city.
+view.planOff	3D şehir	3D city
+view.zoomIn	Yakınlaş (+)	Zoom in (+)
+view.zoomOut	Uzaklaş (-)	Zoom out (-)
+view.whole	Bütün şehir (0)	Whole city (0)
+map.mini	Mini harita	Mini map
+walk.enter	Sokakta yürü (V)	Walk the streets (V)
+walk.help	WASD ile yürü, fareyle bak, Esc ile çık	Walk with WASD, look with the mouse, Esc to leave
+walk.left	Yürüyüş bitti	Walk ended
+settings.title	Ayarlar	Settings
+start.tagline	Diskin, yaşayan bir şehir.	Your disk, as a living city.
+start.pick	Hangi şehri görmek istersin?	Which city do you want to see?
+start.noDrives	Okunabilir sürücü bulunamadı.	No readable drives were found.
+start.folder	Klasör seç	Choose a folder
+start.demo	Örnek şehir	Sample city
+start.drop	Bir klasörü buraya da bırakabilirsin.	You can also drop a folder here.
+start.privacy	Dosya adların ve disk verin bu bilgisayardan çıkmaz.	Your file names and disk data never leave this computer.
+drive.Fixed	Yerel disk	Local disk
+drive.Removable	Çıkarılabilir	Removable
+drive.Network	Ağ sürücüsü	Network drive
+drive.CDRom	Optik disk	Optical disc
+drive.Ram	RAM disk	RAM disk
+drive.Unknown	Sürücü	Drive
+drive.used	{0} dolu	{0} used
+drive.space	{0} / {1} dolu ({2})	{0} of {1} used ({2})
+drive.cached	Son tarama: {0}	Last scan: {0}
+drive.unnamed	Yerel Disk	Local Disk
+scan.files	Dosya	Files
+scan.folders	Klasör	Folders
+scan.size	Boyut	Size
+scan.time	Süre	Time
+scan.denied	Sisli	Foggy
+scan.pause	Duraklat	Pause
+scan.resume	Devam et	Resume
+scan.cancel	İptal et	Cancel
+scan.estimate	Tahmini {0}	About {0}
+scan.unknown	Toplam bilinmiyor	Total unknown
+scan.done	Tarama bitti: {0} dosya, {1}, {2}	Scan finished: {0} files, {1}, {2}
+scan.canceled	Tarama iptal edildi. Şehir eksik olabilir.	Scan canceled. The city may be incomplete.
+scan.failed	Tarama tamamlanamadı. Dosyalarına dokunulmadı.	The scan could not finish. Your files were not touched.
+scan.stale	{0} yapılan tarama	Scanned {0}
+scan.missing	Bu klasör bulunamadı.	This folder was not found.
+scan.network	Ağ klasörü taranıyor. Yavaş olabilir.	Scanning a network folder. This may be slow.
+ago.now	az önce	just now
+ago.minutes	{0} dakika önce	{0} minutes ago
+ago.hours	{0} saat önce	{0} hours ago
+ago.days	{0} gün önce	{0} days ago
+city.canvas	3D şehir. N ve P ile binalar arasında gez, Enter ile içeri gir, M ile 2D plana geç.	3D city. Press N and P to move between buildings, Enter to go inside, M for the 2D plan.
+city.plan	2D şehir planı. Ok tuşlarıyla kaydır, N ve P ile binalar arasında gez.	2D city plan. Pan with the arrow keys, move between buildings with N and P.
+city.apartment	{0} küçük dosya	{0} small files
+city.population	{0} dosya	{0} files
+city.empty	Burası boş bir arsa. Hiç dosya yok.	This is an empty lot. There are no files.
+city.wasteSign	Kaçak yapılaşma, nüfus: çok fazla	Unlicensed construction, population: far too many
+zone.forbidden	Yasak bölge	Forbidden zone
+zone.caution	Dikkat bölgesi	Caution zone
+mark.cloud	Yalnız bulutta, yer kaplamaz	Cloud only, takes no space
+mark.hardlink	Aynı dosyaya bağlı, bir kez sayılır	Linked to the same file, counted once
+mark.link	Başka bir yere bağ, içine girilmez	Link to another place, not followed
+mark.fog	Sisli bölge, okunamadı	Foggy area, could not be read
+mark.excluded	Taramadan hariç	Excluded from scans
+mark.waste	Yeniden üretilebilir	Can be regenerated
+mark.temporary	Geçici konut	Temporary housing
+mark.abandoned	Uzun süredir kullanılmamış görünüyor (tahmini)	Looks unused for a long time (estimate)
+mark.downloading	İniyor	Downloading
+legend.title	Renkler	Colors
+legend.mode	Renk modu	Color mode
+legend.type	Türe göre	By type
+legend.age	Yaşa göre (tahmini)	By age (estimate)
+legend.size	Boyuta göre	By size
+legend.removable	Silinebilirliğe göre	By removability
+legend.height	Taban alanı boyutla orantılıdır. Yükseklik orantılı değildir: her kat artışında daha yavaş uzar.	The footprint is proportional to size. Height is not: it grows more slowly as files get bigger.
+type.0	Bilinmeyen	Unknown
+type.1	Video	Video
+type.2	Görsel	Image
+type.3	Müzik	Music
+type.4	Belge	Document
+type.5	Kod	Code
+type.6	Arşiv	Archive
+type.7	Program	Program
+type.8	Oyun	Game
+type.9	Disk görüntüsü	Disk image
+age.0	Son 30 gün	Last 30 days
+age.1	6 aya kadar	Up to 6 months
+age.2	1 yıla kadar	Up to 1 year
+age.3	3 yıla kadar	Up to 3 years
+age.4	3 yıldan eski	Older than 3 years
+sizes.0	1 MB altı	Under 1 MB
+sizes.1	50 MB altı	Under 50 MB
+sizes.2	500 MB altı	Under 500 MB
+sizes.3	5 GB altı	Under 5 GB
+sizes.4	5 GB ve üstü	5 GB and over
+removable.0	Yasak bölge	Forbidden zone
+removable.1	Dikkat bölgesi	Caution zone
+removable.2	Sıradan dosya	Ordinary file
+removable.3	Bilinen önbellek	Known cache
+removable.4	Yeniden üretilebilir	Can be regenerated
+gap.label	Erişilemeyen ve sistem alanı	Unreachable and system space
+gap.why	Windows'un gösterdiği dolu alan ile taranan dosyaların toplamı arasındaki fark. Okunamayan klasörler, geri yükleme noktaları ve dosya sistemi kayıtları buradadır.	The difference between the used space Windows reports and the total of the scanned files. It covers unreadable folders, restore points and file system records.
+smog.title	Disk {0} dolu	Disk is {0} full
+smog.text	Yalnızca {0} boş yer kaldı.	Only {0} of free space is left.
+smog.light	Hava kirleniyor: disk {0} dolu	The air is getting hazy: disk is {0} full
+live.on	Canlı	Live
+live.create	Yeni bina: {0}	New building: {0}
+live.grow	Kat çıkıldı: {0}	New floors: {0}
+live.delete	Yıkıldı: {0}	Demolished: {0}
+live.rename	Tabela değişti: {0}	New sign: {0}
+live.move	Taşındı: {0}	Moved: {0}
+live.many	{0} mahallesinde {1} değişiklik	{1} changes in {0}
+live.rescan	Olay kaçtı, {0} yeniden taranıyor	Missed some events, rescanning {0}
+photo.title	Fotoğraf modu	Photo mode
+photo.hour	Saat	Time of day
+photo.depth	Alan derinliği	Depth of field
+photo.names	Adları göster	Show names
+photo.cityCard	Şehir kartı	City card
+photo.preview	Şehir kartı önizlemesi	City card preview
+photo.showNames	Dosya ve klasör adlarını göster	Show file and folder names
+photo.private	Adlar varsayılan olarak gizlidir. Kaydetmeden önce resme bak.	Names are hidden by default. Check the picture before saving.
+photo.save	PNG olarak kaydet	Save as PNG
+photo.saved	Şehir kartı kaydedildi	City card saved
+photo.anonymous	Disk şehri	Disk city
+photo.population	Nüfus	Population
+photo.area	Yüzölçümü	Area
+photo.tallest	En yüksek bina	Tallest building
+history.title	İşlem geçmişi	Operation history
+tour.step	{0} / {1}	{0} / {1}
+tour.skip	Atla	Skip
+tour.next	İleri	Next
+tour.finish	Başla	Start
+tour.1.title	Diskin bir şehir	Your disk is a city
+tour.1.text	Klasörler mahalle, dosyalar binadır. Büyük dosya geniş ve yüksek görünür.	Folders are districts and files are buildings. Bigger files look wider and taller.
+tour.2.title	Gez	Look around
+tour.2.text	Sürükleyerek döndür, sağ tuşla kaydır, tekerlekle yaklaş. Mahalleye çift tıklayınca içine girersin, Backspace üste çıkarır.	Drag to rotate, right-drag to pan, scroll to zoom. Double-click a district to go inside, Backspace takes you up.
+tour.3.title	Bul	Find
+tour.3.text	Ctrl+F ile ara. Sarmaşıklı binalar uzun süredir kullanılmamış, duvarlı mahalleler ise dokunulamayan sistem klasörleridir.	Press Ctrl+F to search. Buildings with ivy look long unused, and walled districts are system folders that cannot be touched.
+tour.4.title	Güvenle temizle	Clean up safely
+tour.4.text	Seçtiklerin önce sepete gider. Onaylamadan hiçbir şey silinmez ve silinen her şey Geri Dönüşüm Kutusu'na taşınır.	What you pick goes to the basket first. Nothing is deleted until you confirm, and everything goes to the Recycle Bin.
+basket.soon	Bu sürümde temizlik henüz açık değil.	Cleaning is not available in this version yet.
+demo.only	Bu bir örnek şehir. Gerçek dosya yok.	This is a sample city. There are no real files.
+note.synced	OneDrive ile eşitleniyor. Silersen buluttan ve diğer cihazlarından da silinir.	Synced with OneDrive. Deleting it also removes it from the cloud and your other devices.
+error.request	Bu istek tamamlanamadı. Dosyalarına dokunulmadı.	That request could not be completed. Your files were not touched.
+error.clipboard	Panoya yazılamadı.	Could not write to the clipboard.
+error.save	Dosya kaydedilemedi.	The file could not be saved.
+error.title	Bir şey ters gitti	Something went wrong
+error.what	Olan:	What happened:
+error.filesSafe	Dosyalarına dokunulmadı.	Your files were not touched.
+error.filesMaybe	Bir silme veya taşıma sürüyordu. Hangi dosyaların taşındığını işlem geçmişinde görebilirsin.	A delete or move was in progress. The operation history shows which files were affected.
+error.todo	Devam edebilir ya da uygulamayı kapatıp yeniden açabilirsin. Raporu kopyalarsan kullanıcı adın ve yollar gizlenir, hiçbir yere gönderilmez.	You can continue, or close the app and open it again. If you copy the report, your user name and paths are masked, and nothing is sent anywhere.
+error.copy	Raporu kopyala	Copy report
+error.quit	Uygulamayı kapat	Close the app
+error.continue	Devam et	Continue
+problem.webview	WebView2 gerekiyor	WebView2 is required
+problem.webviewText	Şehri çizmek için Microsoft Edge WebView2 Runtime gerekiyor ve bu bilgisayarda bulunamadı. Microsoft'un sitesinden ücretsiz kurup yeniden deneyebilirsin.	Drawing the city needs the Microsoft Edge WebView2 Runtime, which was not found on this computer. You can install it for free from Microsoft and try again.
+problem.webviewAction	İndirme sayfasını aç	Open the download page
+problem.scene	Şehir açılamadı	The city could not open
+problem.sceneText	3D sahne başlatılamadı. Dosyalarına dokunulmadı. Yeniden dene; sürerse raporu kopyalayıp bildirebilirsin.	The 3D scene could not start. Your files were not touched. Try again, and if it keeps happening you can copy the report and tell us.
+problem.retry	Yeniden dene	Try again
+rule.node	npm paketleri. Silinirse "npm install" ile geri gelir.	npm packages. If deleted, "npm install" brings them back.
+rule.dotnet	.NET derleme çıktısı. Silinirse sonraki derlemede yeniden oluşur.	.NET build output. If deleted, the next build recreates it.
+rule.gradle	Gradle derleme çıktısı. Silinirse sonraki derlemede yeniden oluşur.	Gradle build output. If deleted, the next build recreates it.
+rule.python	Python sanal ortamı. Silinirse paketleri yeniden kurman gerekir.	Python virtual environment. If deleted, you need to reinstall its packages.
+rule.pycache	Python'un derlenmiş dosyaları. Kendiliğinden yeniden oluşur.	Compiled Python files. They come back on their own.
+rule.target	Rust veya Maven derleme çıktısı. Silinirse sonraki derlemede yeniden oluşur.	Rust or Maven build output. If deleted, the next build recreates it.
+rule.next	Next.js derleme çıktısı. Silinirse sonraki derlemede yeniden oluşur.	Next.js build output. If deleted, the next build recreates it.
+rule.dart	Dart araç dosyaları. Silinirse "pub get" ile geri gelir.	Dart tool files. If deleted, "pub get" brings them back.
+rule.pods	CocoaPods paketleri. Silinirse "pod install" ile geri gelir.	CocoaPods packages. If deleted, "pod install" brings them back.
+rule.temp	Programların geçici dosyaları. Açık programlar bazılarını kullanıyor olabilir.	Temporary files from programs. Open programs may still be using some of them.
+rule.crash	Çöken programların hata dökümleri. Silinirse yalnız hata inceleme verisi gider.	Crash dumps from programs. If deleted, only debugging data is lost.
+rule.shader	Ekran kartının gölgelendirici önbelleği. Silinirse oyunlar ilk açılışta biraz takılabilir.	Graphics shader cache. If deleted, games may stutter a little on the next start.
+rule.web	Windows'un web önbelleği. Silinirse sayfalar bir kez yeniden iner.	Windows web cache. If deleted, pages are downloaded once more.
+rule.browser	Tarayıcı önbelleği. Silinirse siteler ilk açılışta biraz yavaş yüklenir, girişlerin kalır.	Browser cache. If deleted, sites load a little slower the first time and you stay signed in.
+rule.packages	İndirilmiş paketlerin önbelleği. Silinirse gerekenler yeniden iner.	Cache of downloaded packages. If deleted, what you need is downloaded again.
+settings.look	Görünüm	Appearance
+settings.city	Şehir	City
+settings.scan	Tarama	Scanning
+settings.language	Dil	Language
+settings.language.system	Sistem dili	System language
+settings.language.tr	Türkçe	Türkçe
+settings.language.en	English	English
+settings.theme	Pencere teması	Window theme
+settings.theme.system	Sistemle aynı	Match system
+settings.theme.light	Açık	Light
+settings.theme.dark	Koyu	Dark
+settings.cityTheme	Şehir teması	City theme
+settings.cityTheme.miniature	Minyatür maket	Miniature model
+settings.cityTheme.modern	Modern	Modern
+settings.cityTheme.neon	Neon	Neon
+settings.cityTheme.pastel	Pastel	Pastel
+settings.cityTheme.winter	Kış	Winter
+settings.quality	Kalite	Quality
+settings.quality.auto	Otomatik	Automatic
+settings.quality.low	Düşük	Low
+settings.quality.medium	Orta	Medium
+settings.quality.high	Yüksek	High
+settings.colorBlind	Renk körlüğüne uygun palet	Color-blind friendly palette
+settings.logical	Diskte kapladığı yer yerine dosya boyutunu göster	Show file size instead of size on disk
+settings.reduceMotion	Hareketi azalt	Reduce motion
+settings.dayNight	Gece ve gündüz bilgisayarın saatini izlesin	Day and night follow the computer's clock
+settings.weather	Mevsim ve hava	Seasons and weather
+settings.traffic	Arabalar ve yayalar	Cars and pedestrians
+settings.sound	Ses efektleri	Sound effects
+settings.abandoned	Kaç gün kullanılmayan dosya terk edilmiş sayılsın?	After how many unused days does a file count as abandoned?
+settings.excluded	Taramadan hariç tutulanlar	Excluded from scans
+settings.excludedAbout	Klasör ekleyebilir ya da *.tmp gibi bir ad deseni yazabilirsin. Sonraki taramada geçerli olur.	You can add a folder or type a name pattern such as *.tmp. It applies from the next scan.
+settings.addFolder	Klasör ekle	Add folder
+settings.addPattern	Desen ekle	Add pattern
+settings.pattern	Ad deseni	Name pattern
+settings.remove	Seçileni kaldır	Remove selected
+settings.rescan	Şimdi yeniden tara	Rescan now

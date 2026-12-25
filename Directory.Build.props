@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <!-- Sürüm numarasının tek kaynağı. Uygulama, sihirbaz, paket ve etiket buradan okur. -->
+    <Version>0.1.0</Version>
+    <Product>Bytropolis</Product>
+    <Authors>Muhammet Oruçoğlu</Authors>
+    <Copyright>Copyright (c) 2026 Muhammet Oruçoğlu</Copyright>
+    <RepositoryUrl>https://github.com/highlvmami/Bytropolis</RepositoryUrl>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Bytropolis.Tests" />
+  </ItemGroup>
+</Project>
