@@ -1,0 +1,109 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+using Bytropolis.App.Bridge;
+using Bytropolis.App.City;
+using Bytropolis.App.Windows;
+using Bytropolis.Core;
+using Bytropolis.Core.Rules;
+using Bytropolis.Operations;
+using Bytropolis.Storage;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Serilog;
+
+namespace Bytropolis.App;
+
+public static class Program
+{
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        var start = StartOptions.Parse(args);
+        using var single = new SingleInstance(start);
+        if (!single.IsFirst) return 0;
+
+        Directory.CreateDirectory(AppPaths.Logs);
+        Log.Logger = new LoggerConfiguration()
+            .Enrich.With<MaskEnricher>()
+            .WriteTo.File(Path.Combine(AppPaths.Logs, "bytropolis-.log"), rollingInterval: RollingInterval.Day, retainedFileCountLimit: 7,
+                fileSizeLimitBytes: 5_000_000, rollOnFileSizeLimit: true, formatProvider: System.Globalization.CultureInfo.InvariantCulture,
+                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{MaskedException}")
+            .CreateLogger();
+
+        var builder = Host.CreateApplicationBuilder();
+        builder.Logging.ClearProviders();
+        builder.Services.AddSerilog();
+        builder.Services
+            .AddSingleton(start)
+            .AddSingleton(Texts.Current)
+            .AddSingleton(_ => new SettingsStore())
+            .AddSingleton(_ => new TreeCache())
+            .AddSingleton(_ => KnownLocations.FromSystem())
+            .AddSingleton<FolderRules>()
+            .AddSingleton<AppOwner>()
+            .AddSingleton<WebBridge>()
+            .AddSingleton<Appearance>()
+            .AddSingleton<CityController>()
+            .AddSingleton<MainWindow>();
+        using var host = builder.Build();
+
+        var app = new App();
+        app.InitializeComponent();
+        app.DispatcherUnhandledException += (_, e) => { e.Handled = true; Crash(e.Exception); };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Fatal(e.ExceptionObject as Exception, "Yakalanmamış hata");
+        TaskScheduler.UnobservedTaskException += (_, e) => { Log.Error(e.Exception, "Gözlenmemiş görev hatası"); e.SetObserved(); };
+
+        var settings = host.Services.GetRequiredService<SettingsStore>();
+        Texts.Current.Use(settings.Current.Language);
+        host.Services.GetRequiredService<Appearance>().Apply();
+        Log.Information("Bytropolis {Version} açıldı", AppInfo.Version);
+
+        var window = host.Services.GetRequiredService<MainWindow>();
+        single.Listen(o => app.Dispatcher.BeginInvoke(() => window.BringForward(o)));
+        window.Show();
+        var code = app.Run();
+        Log.CloseAndFlush();
+        return code;
+    }
+
+    private static bool _showing;
+
+    /// <summary>Beklenmeyen hata: ne olduğunu ve dosyalara dokunulup dokunulmadığını söyler, uygulamayı ayakta tutar.</summary>
+    public static void Crash(Exception e)
+    {
+        Log.Error(e, "Beklenmeyen hata");
+        if (_showing) return;
+        _showing = true;
+        try { new ErrorWindow(e).ShowDialog(); }
+        finally { _showing = false; }
+    }
+}
+
+public static class AppInfo
+{
+    public static string Version { get; } = typeof(AppInfo).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+}
+
+public sealed record StartOptions(bool Demo, string? Path, bool Hidden)
+{
+    public static StartOptions Parse(string[] args)
+    {
+        string? path = null;
+        for (var i = 0; i < args.Length; i++)
+            if (args[i] == "--open" && i + 1 < args.Length) path = args[i + 1].Trim('"');
+        return new(args.Contains("--demo"), path, args.Contains("--tray"));
+    }
+}
+
+/// <summary>Loglardaki yolları ve kullanıcı adını maskeler.</summary>
+internal sealed class MaskEnricher : Serilog.Core.ILogEventEnricher
+{
+    public void Enrich(Serilog.Events.LogEvent e, Serilog.Core.ILogEventPropertyFactory f)
+    {
+        e.AddOrUpdateProperty(f.CreateProperty("MaskedException", e.Exception is null ? "" : PathMask.Text(e.Exception.ToString()) + Environment.NewLine));
+        foreach (var (k, v) in e.Properties.ToList())
+            if (v is Serilog.Events.ScalarValue { Value: string s } && k != "MaskedException") e.AddOrUpdateProperty(f.CreateProperty(k, PathMask.Text(s)));
+    }
+}

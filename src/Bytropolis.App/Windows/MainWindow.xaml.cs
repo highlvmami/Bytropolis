@@ -1,0 +1,149 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using Bytropolis.App.Bridge;
+using Bytropolis.App.City;
+using Bytropolis.Core;
+using Bytropolis.Storage;
+using Microsoft.Extensions.Logging;
+using Microsoft.Web.WebView2.Core;
+
+namespace Bytropolis.App.Windows;
+
+public partial class MainWindow : Window
+{
+    private readonly WebBridge _bridge;
+    private readonly CityController _city;
+    private readonly SettingsStore _settings;
+    private readonly ILogger<MainWindow> _log;
+    private readonly Texts _t = Texts.Current;
+    private readonly Appearance _appearance;
+    private int _crashes;
+
+    public void ApplyAppearance() => _appearance.Apply();
+
+    public MainWindow(WebBridge bridge, CityController city, SettingsStore settings, ILogger<MainWindow> log, Appearance appearance)
+    {
+        (_bridge, _city, _settings, _log, _appearance) = (bridge, city, settings, log, appearance);
+        InitializeComponent();
+        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Bytropolis.App;component/Assets/bytropolis.ico"));
+        city.Owner = this;
+        ProblemRetry.Click += async (_, _) => await StartAsync();
+        Loaded += async (_, _) => await StartAsync();
+        StateChanged += (_, _) => _city.SetVisible(WindowState != WindowState.Minimized && IsVisible);
+        IsVisibleChanged += (_, _) => _city.SetVisible(WindowState != WindowState.Minimized && IsVisible);
+        Closing += OnClosing;
+    }
+
+    /// <summary>Gerçekten kapanılıyor. Tepsi açıksa pencere kapatmak yalnız gizler.</summary>
+    public bool Quitting { get; set; }
+
+    private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (!Quitting && _settings.Current.Tray) { e.Cancel = true; Hide(); return; }
+        _city.Stop();
+        Web.Dispose();
+        System.Windows.Application.Current.Shutdown();
+    }
+
+    public void BringForward(StartOptions? request = null)
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        if (request?.Path is { } p) _city.OpenPath(p);
+        else if (request?.Demo == true) _city.OpenDemo();
+    }
+
+    private async Task StartAsync()
+    {
+        Problem.Visibility = Visibility.Collapsed;
+        Web.Visibility = Visibility.Visible;
+        try
+        {
+            CoreWebView2Environment.GetAvailableBrowserVersionString();
+        }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            ShowProblem("problem.webview", "problem.webviewText", "problem.webviewAction", () => Open("https://developer.microsoft.com/microsoft-edge/webview2/"));
+            return;
+        }
+        try
+        {
+            var root = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+            // Tarayıcının kendi arka plan istekleri kapalı: uygulama yalnız güncelleme için ağa çıkar.
+            var options = new CoreWebView2EnvironmentOptions("--disable-background-networking --disable-component-update --disable-domain-reliability --no-pings --disable-features=msSmartScreenProtection,OptimizationHints")
+            {
+                AreBrowserExtensionsEnabled = false, IsCustomCrashReportingEnabled = true,
+            };
+#if DEBUG
+            if (Environment.GetEnvironmentVariable("BYTROPOLIS_DEBUG_PORT") is { Length: > 0 } port) options.AdditionalBrowserArguments += " --remote-debugging-port=" + int.Parse(port, System.Globalization.CultureInfo.InvariantCulture);
+#endif
+            var environment = await CoreWebView2Environment.CreateAsync(null, AppPaths.Browser, options);
+            await Web.EnsureCoreWebView2Async(environment);
+            var web = Web.CoreWebView2;
+            Harden(web, root);
+            _bridge.Attach(web);
+            _city.Wire();
+            web.Navigate($"https://{WebBridge.Host}/index.html");
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            _log.LogError(e, "Sahne açılamadı");
+            ShowProblem("problem.scene", "problem.sceneText", "error.copy", () => System.Windows.Clipboard.SetText(ErrorWindow.Report(e)));
+        }
+    }
+
+    private void Harden(CoreWebView2 web, string root)
+    {
+        web.SetVirtualHostNameToFolderMapping(WebBridge.Host, root, CoreWebView2HostResourceAccessKind.Deny);
+        var s = web.Settings;
+#if !DEBUG
+        s.AreDevToolsEnabled = false;
+#endif
+        s.AreDefaultContextMenusEnabled = false;
+        s.AreBrowserAcceleratorKeysEnabled = false;
+        s.IsStatusBarEnabled = false;
+        s.IsZoomControlEnabled = false;
+        s.IsPinchZoomEnabled = false;
+        s.IsSwipeNavigationEnabled = false;
+        s.IsPasswordAutosaveEnabled = false;
+        s.IsGeneralAutofillEnabled = false;
+        s.IsReputationCheckingRequired = false;
+        s.AreHostObjectsAllowed = false;
+        web.NavigationStarting += (_, e) => e.Cancel |= !IsOurs(e.Uri);
+        web.FrameNavigationStarting += (_, e) => e.Cancel |= !IsOurs(e.Uri);
+        web.NewWindowRequested += (_, e) => e.Handled = true;
+        web.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
+        web.DownloadStarting += (_, e) => e.Cancel = true;
+        web.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
+        web.WebResourceRequested += (_, e) =>
+        {
+            if (!IsOurs(e.Request.Uri) && !e.Request.Uri.StartsWith("blob:", StringComparison.Ordinal) && !e.Request.Uri.StartsWith("data:", StringComparison.Ordinal))
+                e.Response = web.Environment.CreateWebResourceResponse(null, 403, "Kapali", "");
+        };
+        web.ProcessFailed += (_, e) =>
+        {
+            _log.LogError("Sahne süreci durdu: {Kind}", e.ProcessFailedKind);
+            if (e.ProcessFailedKind is CoreWebView2ProcessFailedKind.RenderProcessExited or CoreWebView2ProcessFailedKind.RenderProcessUnresponsive && ++_crashes <= 3) web.Reload();
+            else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) ShowProblem("problem.scene", "problem.sceneText", null, null);
+        };
+    }
+
+    private static bool IsOurs(string uri) => Uri.TryCreate(uri, UriKind.Absolute, out var u) && u.Scheme == "https" && u.Host == WebBridge.Host;
+
+    private void ShowProblem(string title, string text, string? action, Action? run)
+    {
+        Web.Visibility = Visibility.Collapsed;
+        Problem.Visibility = Visibility.Visible;
+        ProblemTitle.Text = _t[title];
+        ProblemText.Text = _t[text];
+        ProblemRetry.Content = _t["problem.retry"];
+        ProblemAction.Visibility = action is null ? Visibility.Collapsed : Visibility.Visible;
+        if (action is null) return;
+        ProblemAction.Content = _t[action];
+        ProblemAction.Click += (_, _) => run!();
+    }
+
+    private static void Open(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+}

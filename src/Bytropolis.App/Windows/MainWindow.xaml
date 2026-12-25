@@ -1,0 +1,17 @@
+<Window x:Class="Bytropolis.App.Windows.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Bytropolis" Width="1360" Height="860" MinWidth="560" MinHeight="420" WindowStartupLocation="CenterScreen">
+  <Grid>
+    <wv:WebView2 x:Name="Web" />
+    <Border x:Name="Problem" Visibility="Collapsed" Padding="48">
+      <StackPanel VerticalAlignment="Center" MaxWidth="520">
+        <TextBlock x:Name="ProblemTitle" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock x:Name="ProblemText" Margin="0,12,0,20" FontSize="15" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="ProblemAction" Margin="0,0,10,0" />
+          <Button x:Name="ProblemRetry" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

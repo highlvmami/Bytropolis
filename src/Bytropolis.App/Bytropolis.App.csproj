@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Bytropolis.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/bytropolis.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+    <StartupObject>Bytropolis.App.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.*" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.*" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Bytropolis.Core/Bytropolis.Core.csproj" />
+    <ProjectReference Include="../Bytropolis.Layout/Bytropolis.Layout.csproj" />
+    <ProjectReference Include="../Bytropolis.Storage/Bytropolis.Storage.csproj" />
+    <ProjectReference Include="../Bytropolis.Scanning/Bytropolis.Scanning.csproj" />
+    <ProjectReference Include="../Bytropolis.Operations/Bytropolis.Operations.csproj" />
+    <ProjectReference Include="../Bytropolis.Duplicates/Bytropolis.Duplicates.csproj" />
+    <ProjectReference Include="../Bytropolis.Updating/Bytropolis.Updating.csproj" />
+    <Resource Include="Assets/bytropolis.ico" />
+    <EmbeddedResource Include="../../CHANGELOG.md" LogicalName="CHANGELOG.md" />
+    <EmbeddedResource Include="../../LICENSE" LogicalName="LICENSE" />
+    <EmbeddedResource Include="../../THIRD-PARTY-NOTICES.md" LogicalName="THIRD-PARTY-NOTICES.md" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <!-- Web sahnesi derlenir ve uygulamanın yanına konur. İnternetten hiçbir dosya yüklenmez. -->
+  <PropertyGroup>
+    <WebRoot>$(MSBuildThisFileDirectory)../city-web/</WebRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <WebSource Include="$(WebRoot)src/**/*;$(WebRoot)index.html;$(WebRoot)package.json;$(WebRoot)vite.config.ts" />
+  </ItemGroup>
+  <Target Name="BuildWeb" BeforeTargets="AssignTargetPaths" Inputs="@(WebSource)" Outputs="$(WebRoot)dist/index.html">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(WebRoot)" Condition="!Exists('$(WebRoot)node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(WebRoot)" />
+  </Target>
+  <Target Name="CopyWeb" AfterTargets="BuildWeb" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <WebDist Include="$(WebRoot)dist/**/*" />
+      <ContentWithTargetPath Include="@(WebDist)" TargetPath="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>
