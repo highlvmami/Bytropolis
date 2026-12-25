@@ -46,8 +46,10 @@ public sealed partial class CityController
         if (t.Has(id, NodeFlags.AccessDenied | NodeFlags.Excluded)) return (false, _t["outcome.Unread"]);
         for (var n = t.Parent(id); n > 0; n = t.Parent(n)) if (_basket.Contains(n)) return (false, _t.Format("basket.inside", t.Name(n)));
         if (_demo) return (TagOf(t, id) & CityFlags.Protected) != 0 || ZoneIn(t, id) == Zone.Forbidden ? (false, _t["zone.system"]) : (true, null);
-        var zone = _policy.ZoneOf(t.PathOf(id));
-        return zone.Allowed ? (true, null) : (false, _t[zone.Reason]);
+        var path = t.PathOf(id);
+        var zone = _policy.ZoneOf(path);
+        if (!zone.Allowed) return (false, _t[zone.Reason]);
+        return _lastCopy.Refuse(ChangeTarget.Named(path), [.. _basket.Select(t.PathOf), path], final: false) is { } last ? (false, _t[last]) : (true, null);
     }
 
     private void AddToBasket(int id) => AddToBasket([id]);
@@ -135,7 +137,7 @@ public sealed partial class CityController
         if (plan.Count == 0) { SendBasket(); return; }
         // Denetim diski okur; büyük klasörde sürebilir.
         Toast("basket.checking");
-        var refused = await Task.Run(() => _changer.Review([.. plan.Select(p => p.Target)]));
+        var refused = await Task.Run(() => _changer.Review([.. plan.Select(p => p.Target)], move));
         plan = [.. plan.Select(p => p with { Refusal = refused.GetValueOrDefault(p.Target) })];
 
         var folder = await OnUi(() =>

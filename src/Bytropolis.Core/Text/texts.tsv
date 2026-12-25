@@ -39,7 +39,7 @@ lists.wasteAbout	Bilinen önbellekler ve yanında proje dosyası olan üretilmi�
 lists.abandonedAbout	En az {0} gündür kullanılmamış görünüyor. Bu bir tahmindir: Windows son erişim zamanını her sistemde güncellemez.	Looks unused for at least {0} days. This is an estimate: Windows does not update last access times on every system.
 lists.deniedAbout	Bu klasörler için iznin yok, bu yüzden içleri okunamadı.	You do not have permission for these folders, so they could not be read.
 twins.title	İkiz kuleler	Twin towers
-twins.about	İçeriği bayt bayt aynı olan dosyaları bulur. Bulut dosyalarına, hard link'lere ve yasak bölgelere bakmaz.	Finds files whose content is identical byte for byte. Skips cloud files, hard links and forbidden zones.
+twins.about	İçeriği bayt bayt aynı, 64 KB ve üstü dosyaları bulur. Bulut dosyalarına, hard link'lere, yasak bölgelere, uygulama verisine ve proje çıktılarına bakmaz.	Finds files of 64 KB or more whose content is identical byte for byte. Skips cloud files, hard links, forbidden zones, app data and build output.
 twins.start	Kopyaları ara	Look for duplicates
 twins.again	Yeniden ara	Search again
 twins.progress	{0} / {1} okundu	{0} of {1} read
@@ -51,7 +51,7 @@ twins.done	{0} grup kopya bulundu, {1} kazanılabilir	{0} groups of duplicates f
 twins.reason.oldest	Öneri: en eski olan kalsın. İlk kopya genellikle asıl dosyadır.	Suggestion: keep the oldest. The first copy is usually the original.
 twins.reason.shortest	Öneri: yolu en kısa olan kalsın. Tarihleri aynı, bu daha kolay bulunur.	Suggestion: keep the shortest path. The dates match and this one is easier to find.
 twins.added	{0} kopya sepete eklendi	{0} copies added to the basket
-twins.lastCopy	Bu, grubun kalan son kopyası. Sepete eklenemez.	This is the last remaining copy. It cannot be added to the basket.
+twins.lastCopy	Grubun kalan son kopyası, korunuyor. Yine de silmek istersen önce kopya sonuçlarını kapat.	The last remaining copy of its group, kept. To delete it anyway, close the duplicate results first.
 time.title	Zaman makinesi	Time machine
 time.empty	Zamanda gezmek için en az iki tarama gerekir. Şu an {0} tane var.	You need at least two scans to travel in time. You have {0} so far.
 time.slider	Tarih seç	Pick a date
@@ -79,7 +79,7 @@ badge.first.about	Bir binayı Geri Dönüşüm Kutusu'na gönder.	Send one build
 badge.renewal	Kentsel Dönüşüm	Urban Renewal
 badge.renewal.about	Toplam 10 GB temizle.	Clean up 10 GB in total.
 badge.twins	İkiz Avcısı	Twin Hunter
-badge.twins.about	Bir kopya araması bitir ve bir kopyayı temizle.	Finish a duplicate search and clean up one copy.
+badge.twins.about	İçeriği bayt bayt aynı, 64 KB ve üstü dosyaları bulur. Bulut dosyalarına, hard link'lere, yasak bölgelere, uygulama verisine ve proje çıktılarına bakmaz.	Finds files of 64 KB or more whose content is identical byte for byte. Skips cloud files, hard links, forbidden zones, app data and build output.
 badge.mayor	Belediye Başkanı	Mayor
 badge.mayor.about	Şehrini 30 gün arayla iki kez tara.	Scan your city twice, 30 days apart.
 basket.title	Temizlik sepeti	Cleaning basket
@@ -541,3 +541,8 @@ settings.protection	Koruma	Protection
 settings.builtIn	Windows, Program Files, ProgramData, sürücü ve kullanıcı kökleri, önyükleme dosyaları ve Bytropolis'in kendi klasörleri her zaman korunur. Bu kapatılamaz.	Windows, Program Files, ProgramData, drive and user roots, boot files and Bytropolis's own folders are always protected. This cannot be turned off.
 settings.protected	Senin korudukların	Your protected folders
 settings.protectedAbout	Buradaki klasörlerden hiçbir şey silinmez ve taşınmaz.	Nothing in these folders is deleted or moved.
+twins.differs	Kalacak kopyayla son karşılaştırmada fark çıktı, silinmedi	The final comparison with the copy to keep found a difference, not deleted
+twins.clear	Sonuçları kapat	Close results
+twins.more	En çok yer kaplayan {0} grup gösteriliyor, toplam {1}	Showing the {0} largest groups of {1}
+twins.wait	Tarama bitince kopya arayabilirsin.	You can look for duplicates once the scan finishes.
+twins.failed	Kopya araması tamamlanamadı. Dosyalarına dokunulmadı.	The duplicate search could not finish. Your files were not touched.

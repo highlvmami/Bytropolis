@@ -14,8 +14,9 @@ public sealed record ItemResult(ChangeTarget Target, Outcome Outcome, string? Re
 public interface IKeepRule
 {
     /// <param name="batch">Bu işlemde gidecek bütün yollar.</param>
+    /// <param name="final">Silmeden hemen önceki soru: içerik de okunup karşılaştırılır.</param>
     /// <returns>Silinebilirse null, değilse metin anahtarı.</returns>
-    string? Refuse(ChangeTarget target, IReadOnlyList<string> batch);
+    string? Refuse(ChangeTarget target, IReadOnlyList<string> batch, bool final);
 }
 
 /// <summary>
@@ -31,7 +32,7 @@ public sealed class FileChanger(Func<ProtectionPolicy> policy, IKeepRule? keep =
     public Task<IReadOnlyList<ItemResult>> RecycleAsync(IReadOnlyList<ChangeTarget> targets, Action<int, ItemResult> done, CancellationToken cancel) => OnSta(() =>
     {
         var batch = targets.Select(t => t.Path).ToList();
-        return Each(targets, done, cancel, t => Refuse(t, batch, out _) ?? Discard(t));
+        return Each(targets, done, cancel, t => Refuse(t, batch, out _, final: true) ?? Discard(t));
     });
 
     /// <summary>Başka sürücüye taşır: kopyala, içeriği doğrula, sonra eskisini kutuya gönder.</summary>
@@ -60,7 +61,7 @@ public sealed class FileChanger(Func<ProtectionPolicy> policy, IKeepRule? keep =
         }));
 
     /// <summary>Onaydan önceki toplu denetim. Reddedilenleri döner; kutunun toplamı da alıp alamayacağına bakar.</summary>
-    public IReadOnlyDictionary<ChangeTarget, ItemResult> Review(IReadOnlyList<ChangeTarget> targets)
+    public IReadOnlyDictionary<ChangeTarget, ItemResult> Review(IReadOnlyList<ChangeTarget> targets, bool move = false)
     {
         var batch = targets.Select(t => t.Path).ToList();
         var refused = new Dictionary<ChangeTarget, ItemResult>();
@@ -69,7 +70,7 @@ public sealed class FileChanger(Func<ProtectionPolicy> policy, IKeepRule? keep =
         {
             ItemResult? no;
             FolderFacts? facts = null;
-            try { no = Refuse(t, batch, out facts); }
+            try { no = Refuse(t, batch, out facts, move: move); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { no = new(t, Outcome.Unread); }
             if (no is null)
             {
@@ -84,7 +85,7 @@ public sealed class FileChanger(Func<ProtectionPolicy> policy, IKeepRule? keep =
     }
 
     /// <summary>İşlem yapılmadan bütün denetimler. Onay penceresi de bunu gösterir.</summary>
-    public ItemResult? Refuse(ChangeTarget t, IReadOnlyList<string> batch, out FolderFacts? facts)
+    public ItemResult? Refuse(ChangeTarget t, IReadOnlyList<string> batch, out FolderFacts? facts, bool final = false, bool move = false)
     {
         facts = null;
         if (!Path.Exists(LongPath.Extend(t.Path))) return new(t, Outcome.Gone);
@@ -104,7 +105,7 @@ public sealed class FileChanger(Func<ProtectionPolicy> policy, IKeepRule? keep =
         }
         else if (now.ModifiedUtcTicks != t.Modified || t.Size >= 0 && now.Size != t.Size) return new(t, Outcome.Changed);
 
-        if (keep?.Refuse(t, batch) is { } last) return new(t, Outcome.LastCopy, last);
+        if (!move && keep?.Refuse(t, batch, final) is { } last) return new(t, Outcome.LastCopy, last);
         return BinCheck(t.Path, facts?.Bytes ?? now.Size) is { } why ? new(t, Outcome.NoBin, why) : null;
     }
 
@@ -119,7 +120,8 @@ public sealed class FileChanger(Func<ProtectionPolicy> policy, IKeepRule? keep =
 
     private ItemResult MoveOne(ChangeTarget t, string folder, IReadOnlyList<string> batch, Action<long> copied, CancellationToken cancel)
     {
-        if (Refuse(t, batch, out var facts) is { } no) return no;
+        // Taşınan dosya yok olmaz, bu yüzden son kopya kuralı taşımaya uygulanmaz.
+        if (Refuse(t, batch, out var facts, move: true) is { } no) return no;
         if (facts?.HasLink == true) return new(t, Outcome.Failed, "move.link");
         var to = policy().ZoneOf(folder + "\\" + t.Name);
         if (!to.Allowed || policy().CheckForChange(folder) is { Allowed: false, Reason: not ("zone.root" or "zone.profile") }) return new(t, Outcome.Forbidden, "move.badFolder");

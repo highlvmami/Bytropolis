@@ -10,7 +10,7 @@ public sealed partial class CityController
     private readonly DiskTree? _past = null;
     private readonly DateTimeOffset? _pastAt = null;
 
-    private void WireChanges() => WireBasket();
+    private void WireChanges() { WireBasket(); WireTwins(); }
 
     /// <summary>Sahne çalıştı ve ekranda bir şey var: güncelleme bekçisi bu işareti bekler (G9).</summary>
     private void Healthy()
@@ -29,9 +29,8 @@ public sealed partial class CityController
     public void Tell(string key, bool bad = false, params object[] args) => Toast(key, bad, args);
 
     private void AfterStart() { }
-    private void ScanCompleted() { }
+    private void ScanCompleted() => SendTwins();
     private void StopWatching() { }
-    private void StopTwins() { }
     private void LeavePast() { }
     private void FlushLive() { }
 }

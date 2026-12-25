@@ -57,14 +57,14 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | B9 | Windows "son erişim" zamanını her sistemde güncellemez | 4 | Test edildi | FindTests |  |
 | B10 | Geliştirici atıkları | 4 | Test edildi | FindTests |  |
 | B11 | Bilinen önbellek ve geçici klasörler "geçici konut" olarak işaretlenir | 4 | Test edildi | FindTests |  |
-| K1 | Sıra | 7 | Bekliyor |  |  |
-| K2 | Silme teklifinden önce tam içerik eşleşmesi zorunlu | 7 | Bekliyor |  |  |
-| K3 | Hard link'ler, bulut dosyaları, 0 baytlık dosyalar ve korumalı bölgeler dışarıda kalır | 7 | Bekliyor |  |  |
-| K4 | Kopyalar aynı renkle parlar, aralarında ışık köprüsü çizilir | 7 | Bekliyor |  |  |
-| K5 | Hangisinin kalacağını kullanıcı seçer | 7 | Bekliyor |  |  |
-| K6 | Bir grubun bütün kopyaları asla birlikte silinemez | 7 | Bekliyor |  |  |
-| K7 | Kazanılacak alan doğru hesaplanır | 7 | Bekliyor |  |  |
-| K8 | Tarama düşük öncelikte çalışır, duraklatılabilir, sonuçları önbelleğe alınır | 7 | Bekliyor |  |  |
+| K1 | Sıra | 7 | Test edildi | TwinTests |  |
+| K2 | Silme teklifinden önce tam içerik eşleşmesi zorunlu | 7 | Test edildi | TwinTests |  |
+| K3 | Hard link'ler, bulut dosyaları, 0 baytlık dosyalar ve korumalı bölgeler dışarıda kalır | 7 | Test edildi | TwinTests |  |
+| K4 | Kopyalar aynı renkle parlar, aralarında ışık köprüsü çizilir | 7 | Bitti | Uygulamada görüldü |  |
+| K5 | Hangisinin kalacağını kullanıcı seçer | 7 | Bitti | Uygulamada görüldü |  |
+| K6 | Bir grubun bütün kopyaları asla birlikte silinemez | 7 | Test edildi | TwinTests |  |
+| K7 | Kazanılacak alan doğru hesaplanır | 7 | Test edildi | TwinTests |  |
+| K8 | Tarama düşük öncelikte çalışır, duraklatılabilir, sonuçları önbelleğe alınır | 7 | Test edildi | TwinTests |  |
 | D1 | Temizlik sepeti | 6 | Bitti | Uygulamada denendi | Onayda varsayılan düğme İptal |
 | D2 | Silmeden önce yerel WPF onay penceresi | 6 | Bitti | Uygulamada denendi | Onayda varsayılan düğme İptal |
 | D3 | Bütün silmeler Geri Dönüşüm Kutusu'na gider | 6 | Test edildi | ChangeTests | Gerçek kutuyla, geçici klasörde |

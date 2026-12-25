@@ -91,5 +91,8 @@ public sealed record ChangeTarget(string Path, bool IsDirectory, long Bytes, int
     public static ChangeTarget From(DiskTree t, int id) => new(t.PathOf(id), t.IsDirectory(id), t.Allocated(id), t.FileCount(id), t.FileId(id),
         t.IsDirectory(id) || t.Has(id, NodeFlags.HardLinkExtra) ? -1 : t.Logical(id), t.Modified(id), t.IsDirectory(id) ? FolderFacts.Of(t, id).Stamp : 0);
 
+    /// <summary>Yalnız yolu bilinen kayıt; kurallara sormak içindir, işleme verilirse kimliği tutmadığı için reddedilir.</summary>
+    public static ChangeTarget Named(string path) => new(path, false, 0, 0, 0, -1, 0, 0);
+
     public string Name => System.IO.Path.GetFileName(Path);
 }

@@ -50,6 +50,7 @@ public static class Program
             .AddSingleton<AppOwner>()
             .AddSingleton(_ => new Database())
             .AddSingleton<ChangeLog>()
+            .AddSingleton<HashCache>()
             .AddSingleton<WebBridge>()
             .AddSingleton<Appearance>()
             .AddSingleton<CityController>()

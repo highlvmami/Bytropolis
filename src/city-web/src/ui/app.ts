@@ -33,7 +33,7 @@ export class App {
   private readonly modal = h('div', { class: 'modal', hidden: true });
   private readonly basketButton: HTMLButtonElement; private readonly basketCount = h('b', { class: 'count', hidden: true });
   private tab: Tab = 'lists'; private listTab: keyof T.ListsMsg = 'files';
-  private lists?: T.ListsMsg; private basket: T.BasketMsg = { rows: [], bytes: 0, risk: 0 }; private twins: T.DupMsg = { state: 'idle', done: 0, total: 0, groups: [], saves: 0, buildings: [] };
+  private lists?: T.ListsMsg; private basket: T.BasketMsg = { rows: [], bytes: 0, risk: 0 }; private twins: T.DupMsg = { state: 'idle', done: 0, total: 0, groups: [], count: 0, saves: 0, buildings: [] };
   private report?: T.ReportMsg; private timeline?: T.TimeMsg; private growth?: T.GrowthMsg; private result?: T.SearchMsg; private hit = -1;
   private filter = { categories: new Set<number>(), minMb: 0, olderDays: 0, newerDays: 0, here: false };
   private searchTimer = 0; private lastScan?: T.ScanMsg; private smogShown = 0; private opened = new Set<number>(); private playing = 0;
@@ -274,7 +274,7 @@ export class App {
   }
   setLists(l: T.ListsMsg) { this.lists = l; if (this.tab === 'lists') this.renderSide(); }
   setBasket(b: T.BasketMsg) { this.basket = b; this.basketCount.hidden = b.rows.length === 0; this.basketCount.textContent = String(b.rows.length); if (this.tab === 'basket') this.renderSide(); }
-  setTwins(d: T.DupMsg) { const done = d.state === 'done' && this.twins.state !== 'done'; this.twins = d; if (d.state === 'done' && this.tab === 'twins' && !this.side.hidden) this.scene.setGroups(d.buildings); if (done) this.toast(t('twins.done', d.groups.length, size(d.saves))); if (this.tab === 'twins') this.renderSide(); }
+  setTwins(d: T.DupMsg) { const done = d.state === 'done' && this.twins.state !== 'done'; this.twins = d; if (d.state === 'done' && this.tab === 'twins' && !this.side.hidden) this.scene.setGroups(d.buildings); if (done) this.toast(t('twins.done', d.count, size(d.saves))); if (this.tab === 'twins') this.renderSide(); }
   setReport(r: T.ReportMsg) { this.report = r; if (this.tab === 'report') this.renderSide(); }
 
   private renderSide() {
@@ -322,12 +322,13 @@ export class App {
     out.push(button(t(d.state === 'done' ? 'twins.again' : 'twins.start'), () => send('twinsStart'), 'twins', 'wide primary'));
     if (d.state !== 'done') return out;
     if (d.groups.length === 0) { out.push(h('p', { class: 'empty' }, t('twins.none'))); return out; }
-    out.push(h('p', { class: 'total' }, t('twins.saves', size(d.saves))));
+    out.push(h('p', { class: 'total' }, t('twins.saves', size(d.saves))), button(t('twins.clear'), () => send('twinsClear'), 'close', 'quiet'));
+    if (d.count > d.groups.length) out.push(h('p', { class: 'about' }, t('twins.more', d.groups.length, d.count)));
     d.groups.forEach((g, gi) => {
       const name = `keep${gi}`; let keep = g.files.findIndex((f) => f.suggested); if (keep < 0) keep = 0;
       out.push(h('section', { class: 'group' }, h('h3', {}, t('twins.group', g.files.length, size(g.bytes))), h('p', { class: 'about' }, g.reason),
         h('ul', {}, ...g.files.map((f, i) => { const r = h('input', { type: 'radio', name, checked: i === keep, onchange: () => { keep = i; } }); return h('li', {}, h('label', { class: 'keep' }, r, h('span', {}, h('b', {}, f.name), h('small', { title: f.where }, f.where))), iconButton(t('card.show'), 'target', () => send('locate', { id: f.id }), 'mini')); })),
-        button(t('twins.addOthers', size(g.saves)), () => send('twinsAdd', { keep: g.files[keep]!.id, group: gi }), 'basket', 'quiet')));
+        button(t('twins.addOthers', size(g.saves)), () => send('twinsAdd', { keep: g.files[keep]!.id, group: g.key }), 'basket', 'quiet')));
     });
     return out;
   }

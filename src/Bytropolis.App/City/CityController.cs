@@ -46,11 +46,12 @@ public sealed partial class CityController
     private bool _stale, _demo, _wired, _visible = true, _ready;
 
     public CityController(WebBridge bridge, SettingsStore settings, Appearance appearance, TreeCache cache, KnownLocations places, FolderRules rules,
-        AppOwner owner, StartOptions start, ChangeLog history, ILogger<CityController> log)
+        AppOwner owner, StartOptions start, ChangeLog history, HashCache hashes, ILogger<CityController> log)
     {
         (_bridge, _settings, _appearance, _cache, _places, _rules, _owner, _start, _log) = (bridge, settings, appearance, cache, places, rules, owner, start, log);
         _policy = NewPolicy();
-        (_history, _warnings, _changer) = (history, new(rules, Warnings.CloudRoots()), new(() => _policy));
+        (_history, _warnings, _changer) = (history, new(rules, Warnings.CloudRoots()), new(() => _policy, _lastCopy));
+        _hashes = new(hashes);
         settings.Changed += _ => { _policy = NewPolicy(); _tags.Clear(); SendSettings(); };
         appearance.Changed += SendSettings;
         // Pencere ve WebView2 açılırken son şehir okunup planlanır, sahne hazır olunca yalnız gönderilir.
@@ -399,6 +400,7 @@ public sealed partial class CityController
                 past = _pastAt?.ToUnixTimeMilliseconds(), canGoUp = _root != DiskTree.Root,
             };
         }
+        if (_ready && _twinsDone) Post("twins", SendTwins);
         if (_ready) _bridge.SendBuffer("city", meta, packet);
         else _held = () => _bridge.SendBuffer("city", meta, packet);
     }

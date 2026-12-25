@@ -54,3 +54,11 @@ Aşama 3 öncesi iki yön gösterildi: (A) ahşap tabla üstünde sıcak renkli 
 ## K-10 Her öğe ayrı işlemdir
 
 Silme ve taşıma toplu değil öğe öğe yapılır. Biraz daha yavaştır, ama biri takılınca hangisinin gittiği kesin bilinir ve her öğe silinmeden hemen önce yeniden doğrulanır.
+
+## K-11 Kopya aramasının dışında kalanlar
+
+Şartnamedekilere ek olarak uygulama verisi (AppData), `node_modules` gibi yeniden üretilebilir çıktılar, önbellekler ve `.git` içi aranmaz. Oradaki kopyalar bilerek vardır; teki silinirse program ya da proje bozulur. 64 KB'tan küçük dosyalar da aranmaz, listeyi doldurup neredeyse hiç yer kazandırmazlar. İkisi de ekranda yazar.
+
+## K-12 Son kopya kuralı sonuçlar açıkken geçerlidir
+
+Arama bir grubu gösterdiği sürece grubun son kopyası tek başına da, klasörüyle birlikte de silinemez. Yoksa kural iki ayrı silmeyle aşılabilirdi. Kullanıcı kopya sonuçlarını kapatırsa dosya yeniden sıradan bir dosya olur.

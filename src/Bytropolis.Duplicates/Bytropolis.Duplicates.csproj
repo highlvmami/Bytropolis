@@ -6,5 +6,6 @@
   <ItemGroup>
     <ProjectReference Include="../Bytropolis.Core/Bytropolis.Core.csproj" />
     <ProjectReference Include="../Bytropolis.Scanning/Bytropolis.Scanning.csproj" />
+    <ProjectReference Include="../Bytropolis.Operations/Bytropolis.Operations.csproj" />
   </ItemGroup>
 </Project>

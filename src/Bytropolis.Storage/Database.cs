@@ -17,6 +17,7 @@ public sealed class Database
             bytes INTEGER NOT NULL, files INTEGER NOT NULL, outcome INTEGER NOT NULL, reason TEXT, bin TEXT, target TEXT);
         CREATE INDEX changes_batch ON changes (batch);
         """,
+        "CREATE TABLE hashes (volume INTEGER NOT NULL, file INTEGER NOT NULL, size INTEGER NOT NULL, modified INTEGER NOT NULL, partial BLOB, full BLOB, PRIMARY KEY (volume, file)) WITHOUT ROWID;",
     ];
 
     private readonly string _path;

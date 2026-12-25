@@ -208,7 +208,7 @@ public sealed class ChangeTests : IDisposable
     private sealed class Rule : IKeepRule
     {
         public IReadOnlyList<string>? Seen;
-        public string? Refuse(ChangeTarget target, IReadOnlyList<string> batch) { Seen = batch; return "twins.lastCopy"; }
+        public string? Refuse(ChangeTarget target, IReadOnlyList<string> batch, bool final) { Seen = batch; return "twins.lastCopy"; }
     }
 
     [Fact]

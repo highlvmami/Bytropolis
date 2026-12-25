@@ -19,6 +19,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - Yasak bölgeler: Windows, programlar, sürücü ve profil kökleri, önyükleme dosyaları ve kendi eklediklerin korunur
 - Temizlik sepeti, silmeden önce onay penceresi, Geri Dönüşüm Kutusu'na gönderme, geri alma ve işlem geçmişi
 - Başka sürücüye doğrulayarak taşıma
+- İkiz kuleler: içeriği bayt bayt aynı dosyalar bulunur, hangisinin kalacağını sen seçersin, son kopya silinemez
 
 ### Düzeltildi
 - Windows'un sıkıştırdığı dosyalar (ör. Edge) diskte 0 bayt görünüyordu
