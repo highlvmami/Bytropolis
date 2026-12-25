@@ -18,6 +18,13 @@ export class CityCamera {
   dragged = false;
   /** Oyun kolu: sağ, ileri, bakış yatay, bakış dikey, yakınlaş. */
   axes = [0, 0, 0, 0, 0];
+  /** Araba sürülüyor: tuşlar kamerayı değil arabayı yönetir. */
+  driven = false;
+  pedals(): [number, number] {
+    const on = (...k: string[]) => +k.some((c) => this.keys.has(c)), clamp = (v: number) => Math.min(1, Math.max(-1, v));
+    return [clamp(on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') + this.axes[4]!), clamp(on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + this.axes[0]!)];
+  }
+  follow(x: number, y: number, z: number, yaw: number, pitch: number) { this.eye.set(x, y, z); this.yaw = yaw; this.pitch = pitch; }
   onExitWalk = () => {};
   /** Kameranın altındaki zeminin yüksekliği; eğik bakışta tepenin içine girilmez. */
   floor = (_x: number, _z: number) => 0;
@@ -32,6 +39,7 @@ export class CityCamera {
       if (!this.dragged && Math.hypot(dx, dy) < 4) return;
       this.dragged = true;
       this.drag.x = e.clientX; this.drag.y = e.clientY;
+      if (this.driven) return;
       if (this.walking) this.look(-dx * 0.004, -dy * 0.003);
       else if (this.drag.button === 0 && !e.shiftKey) this.rotate(-dx * 0.005, -dy * 0.004);
       else this.pan(-dx, -dy);
@@ -119,8 +127,8 @@ export class CityCamera {
     const r = px + +(this.keys.has('KeyD') || this.keys.has('ArrowRight')) - +(this.keys.has('KeyA') || this.keys.has('ArrowLeft'));
     const q = +this.keys.has('KeyE') - +this.keys.has('KeyQ');
     if (this.walking) {
-      if (q || lx || ly) this.look((-q * 1.6 - lx * 2.4) * dt, -ly * dt * 1.7);
-      if (f || r) {
+      if (!this.driven && (q || lx || ly)) this.look((-q * 1.6 - lx * 2.4) * dt, -ly * dt * 1.7);
+      if (!this.driven && (f || r)) {
         const v = dt * (this.keys.has('ShiftLeft') ? 14 : 5), s = Math.sin(this.yaw), c = Math.cos(this.yaw);
         const dx = (-s * f + c * r) * v, dz = (-c * f - s * r) * v;
         if (!blocked(this.eye.x + dx, this.eye.z)) this.eye.x += dx;

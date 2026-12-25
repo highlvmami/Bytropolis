@@ -301,6 +301,13 @@ settings.cityTheme.modern	Modern	Modern
 settings.cityTheme.neon	Neon	Neon
 settings.cityTheme.pastel	Pastel	Pastel
 settings.cityTheme.winter	Kış	Winter
+settings.cityTheme.desert	Çöl	Desert
+settings.cityTheme.space	Uzay üssü	Space base
+settings.cityTheme.medieval	Orta çağ	Medieval
+live.ship	İndirilenler'e büyük bir dosya geldi, limana gemi yanaşıyor.	A large file arrived in Downloads, a ship is docking.
+live.plane	İndirilenler'e yeni dosya geldi, uçak iniyor.	A new file arrived in Downloads, a plane is landing.
+drive.start	Araba sür (C)	Drive a car (C)
+drive.help	W gaz, S fren ve geri, A ve D direksiyon, Esc ile in	W to accelerate, S to brake and reverse, A and D to steer, Esc to get out
 settings.quality	Kalite	Quality
 settings.quality.auto	Otomatik	Automatic
 settings.quality.low	Düşük	Low

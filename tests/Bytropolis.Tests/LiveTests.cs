@@ -52,6 +52,20 @@ public sealed class LiveTests : IDisposable
     }
 
     [Fact]
+    public async Task Arrival_is_a_finished_download_in_the_downloads_folder()
+    {
+        _t.File(@"Downloads\film.crdownload", 5000); _t.File(@"baska\x.txt", 10);
+        var tree = await Scan();
+        long? After(params string[] dirty) => Arrival.Of(tree, TreePatch.Apply(tree, [.. dirty.Select(d => _t.Path + "\\" + d)]), _t.Path + @"\downloads");
+        _t.File(@"Downloads\yarim.part", 5000); _t.File(@"baska\y.txt", 5000);
+        Assert.Null(After(@"Downloads\yarim.part", @"baska\y.txt"));
+        File.Move(_t.Path + @"\Downloads\film.crdownload", _t.Path + @"\Downloads\film.mp4");
+        Assert.True(After(@"Downloads\film.crdownload", @"Downloads\film.mp4") >= 5000);
+        _t.File(@"Downloads\belge.pdf", 9000);
+        Assert.True(After(@"Downloads\belge.pdf") >= 9000);
+    }
+
+    [Fact]
     public async Task Watched_tree_follows_a_burst_of_random_changes()
     {
         for (var i = 0; i < 30; i++) _t.File($@"d{i % 5}\{i}.bin", 1000 + i);

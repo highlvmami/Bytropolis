@@ -90,7 +90,7 @@ export class Ambience {
       if (this.cars.visible) this.place(this.cars, this.routes, dt);
       if (this.walkers.visible) this.place(this.walkers, this.steps, dt);
     }
-    const before = this.snow; this.setFall(weather ? Ambience.weather(new Date()) : 'clear');
+    const before = this.snow; this.setFall(weather && s.settings.theme !== 'space' && s.settings.theme !== 'desert' ? Ambience.weather(new Date()) : 'clear');
     if (before !== this.snow) s.light();
     if (this.fall) {
       const p = this.fall.geometry.getAttribute('position') as THREE.BufferAttribute, v = this.kind === 'rain' ? 1.4 : 0.09;

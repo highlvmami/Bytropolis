@@ -8,12 +8,15 @@ import { Ambience } from './ambience';
 import { Effects } from './effects';
 import { LAND, Surroundings } from './surroundings';
 import { Streets } from './streets';
+import { Town } from './town';
+import { Fireworks, seasonOf, type Holiday } from './season';
+import { Car } from './car';
 
 export type Quality = 'low' | 'medium' | 'high';
 export type ColorMode = 'type' | 'age' | 'size' | 'removable';
 export interface SceneSettings {
   theme: string; quality: Quality | 'auto'; colorMode: ColorMode; colorBlind: boolean; reduceMotion: boolean;
-  dayNight: boolean; weather: boolean; traffic: boolean; scenery: boolean; battery: boolean; fill: number; hour?: number;
+  dayNight: boolean; weather: boolean; traffic: boolean; scenery: boolean; battery: boolean; fill: number; hour?: number; month?: number; holiday?: Holiday;
 }
 const DETAIL_LIMIT: Record<Quality, number> = { low: 150, medium: 900, high: 2600 };
 const PLATE = 0.22;
@@ -35,7 +38,7 @@ export class CityScene {
   quality: Quality = 'medium';
   readonly effects: Effects;
   readonly ambience: Ambience;
-  readonly surroundings: Surroundings; private readonly streets: Streets; private drifted = 0;
+  readonly surroundings: Surroundings; private readonly streets: Streets; private readonly town: Town; private readonly fireworks: Fireworks; readonly car: Car; private night = 0; private drifted = 0; private towned = 0;
   private density = 0;
   onFrame = () => {}; onTick = () => {};
   /** Bina renkleri değişince çağrılır. */
@@ -71,6 +74,7 @@ export class CityScene {
     this.sun.castShadow = true;
     this.effects = new Effects(this.scene);
     this.ambience = new Ambience(this.scene);
+    this.town = new Town(this.scene); this.fireworks = new Fireworks(this.scene); this.car = new Car(this.scene);
     this.surroundings = new Surroundings(this.scene); this.streets = new Streets(this.scene);
     this.cam.floor = (x, z) => this.surroundings.floor(x, z, this.cam.side);
     const geometries = [...buildDetails(), buildApartmentDetail(), buildVines(), buildCrane()];
@@ -375,7 +379,7 @@ export class CityScene {
     const a = ((hour - 6) / 12) * Math.PI, up = Math.sin(a), day = THREE.MathUtils.smoothstep(up, -0.12, 0.25);
     const low = 1 - THREE.MathUtils.smoothstep(Math.abs(up), 0.05, 0.5);
     shared.uNight.value = 1 - day; shared.uEmissive.value = t.emissive; shared.uSaturation.value = t.saturation;
-    shared.uSnow.value = Math.max(t.snow, s.weather ? this.ambience.snow : 0);
+    shared.uSnow.value = Math.max(t.snow, s.weather && s.theme !== 'space' ? this.ambience.snow : 0);
     const e = Math.max(0.35, Math.abs(up)), dir = new THREE.Vector3(Math.cos(a) * 0.8, e, 0.45).normalize();
     this.sun.position.copy(dir.multiplyScalar(side * 1.6));
     this.sun.color.set(t.sun).lerp(new THREE.Color('#ff9a56'), low * day * 0.65).lerp(new THREE.Color('#8fb0ff'), 1 - day);
@@ -389,11 +393,12 @@ export class CityScene {
     const smog = s.fill >= 0.95 ? 1 : s.fill >= 0.85 ? 0.45 : 0;
     const dirt = new THREE.Color('#9a8f78').multiplyScalar(0.25 + day * 0.75);
     top.lerp(dirt, smog * 0.6); low2.lerp(dirt, smog * 0.75);
-    this.ambience.sky(top, low2, 1 - day);
-    const name = THEMES[s.theme] ? s.theme : 'miniature', snow = shared.uSnow.value;
+    this.ambience.sky(top, low2, s.theme === 'space' ? 1 : 1 - day);
+    const name = THEMES[s.theme] ? s.theme : 'miniature', snow = shared.uSnow.value, season = s.weather ? seasonOf(s.month ?? now.getMonth()) : 'summer', still = ['winter', 'space', 'neon', 'desert'].includes(name) || snow > 0.3; this.night = 1 - day;
     this.surroundings.group.visible = s.scenery;
-    if (s.scenery) this.surroundings.dress(name, snow, this.quality, side, 1 - day, low2);
-    this.streets.dress(LAND[name]!.leaf, snow > 0.3 && name !== 'winter', 1 - day);
+    if (s.scenery) this.surroundings.dress(name, snow, this.quality, side, 1 - day, low2, season, s.holiday);
+    this.streets.dress(LAND[name]!.leaf, snow > 0.3 && name !== 'winter', 1 - day, still ? 'summer' : season, s.holiday);
+    if (this.city && s.scenery) this.town.build(this, LAND[name]!.leaf);
     this.density = (smog ? 0.35 + smog * 0.75 : 0.12) / side;
     this.scene.fog = new THREE.FogExp2(low2.getHex(), this.density * this.cam.haze);
     this.renderer.toneMappingExposure = 0.95 + (1 - day) * 0.25;
@@ -439,10 +444,11 @@ export class CityScene {
     const gap = t - this.last;
     if (this.settings.battery && gap < 25) return;
     const dt = Math.min(0.1, gap / 1000); this.last = t;
-    this.onTick();
+    this.onTick(); this.car.update(dt, this);
     const moved = this.cam.update(dt, (x, z) => this.buildingAt(x, z) >= 0);
     const calm = this.settings.reduceMotion || this.quality === 'low';
-    const alive = this.effects.update(dt, this) || (!calm && this.ambience.update(dt, this)) || this.highlight !== undefined || this.selected >= 0;
+    const alive = this.effects.update(dt, this) || (!calm && this.ambience.update(dt, this)) || this.highlight !== undefined || this.selected >= 0 || (this.surroundings.busy && !calm);
+    const party = (this.settings.holiday === 'newyear' || this.settings.holiday === 'national') && this.night > 0.6 && !calm && this.settings.scenery;
     if (moved || this.detailDirty) {
       if (t - this.lastDetail > (moved ? 350 : 120)) { this.cam.camera.updateMatrixWorld(); this.updateDetails(); this.lastDetail = t; this.detailDirty = false; this.dirty = true; } else this.detailDirty = true;
     }
@@ -453,6 +459,7 @@ export class CityScene {
     const drift = !calm && this.settings.scenery && !this.settings.battery && !!this.city && document.hasFocus(), only = !moved && !alive && !this.dirty;
     if (only && (!drift || t - this.drifted < 64)) { this.frameStart = 0; return; }
     if (this.settings.scenery) { this.surroundings.move(calm ? 0 : Math.min(0.1, (t - this.drifted) / 1000), this.cam); this.drifted = t; }
+    this.town.update(calm ? 0 : Math.min(0.1, (t - this.towned) / 1000), this, this.settings.scenery); this.fireworks.update(Math.min(0.1, (t - this.towned) / 1000), party, this.cam.side, this.settings.holiday === 'national'); this.towned = t;
     this.streets.update(this, this.settings.scenery);
     this.dirty = false;
     if (!this.settings.reduceMotion) shared.uTime.value += dt;

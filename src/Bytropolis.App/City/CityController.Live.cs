@@ -111,6 +111,7 @@ public sealed partial class CityController
         // Uygulama günlerce açık kalırsa her güne bir kayıt düşer.
         if (DateTimeOffset.Now.Date != _lastShot.Date) TakeSnapshot();
         if (!shown || !_visible) return;
+        Arrivals(tree, changes);
 
         // Uzun süren bir derleme her seferinde az değişiklik getirir; son on saniyenin yoğunluğuna bakılır.
         _rush = _rush * Math.Exp(-Stopwatch.GetElapsedTime(_lastRush).TotalSeconds / 10) + changes.Count;
@@ -145,6 +146,13 @@ public sealed partial class CityController
         for (var i = 0; old is not null && i < old.Buildings.Count; i++)
             if (old.IsOwn(i, id)) { var b = old.Buildings[i]; return new { x = b.Rect.X, z = b.Rect.Z, w = b.Rect.W, d = b.Rect.D, h = b.Height }; }
         return null;
+    }
+
+    /// <summary>İndirilenler'e yeni dosya gelince limana gemi, havaalanına uçak (G3). Tarayıcı inerken geçici ad kullanır, bitince adını değiştirir.</summary>
+    private void Arrivals(DiskTree tree, List<TreeChange> changes)
+    {
+        lock (tree.Gate)
+            if (Arrival.Of(tree, changes, _places.Profile + @"\Downloads") is { } size) _bridge.Send("arrived", new { ship = size >= Arrival.Ship });
     }
 
     /// <summary>Haber balonu en çok üç saniyede bir çıkar.</summary>

@@ -7,7 +7,7 @@ public sealed record AppSettings
     public string Language { get; init; } = "system";
     /// <summary>system, light, dark</summary>
     public string Theme { get; init; } = "system";
-    /// <summary>modern, neon, pastel, winter, miniature</summary>
+    /// <summary>miniature, modern, neon, pastel, winter, desert, space, medieval</summary>
     public string CityTheme { get; init; } = "miniature";
     /// <summary>low, medium, high, auto</summary>
     public string Quality { get; init; } = "auto";

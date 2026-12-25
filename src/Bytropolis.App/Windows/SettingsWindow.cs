@@ -35,7 +35,7 @@ public sealed partial class SettingsWindow : Window
         Tab("settings.look",
             Choice("settings.language", S.Language, v => S with { Language = v }, ["system", "tr", "en"], restart: true),
             Choice("settings.theme", S.Theme, v => S with { Theme = v }, ["system", "light", "dark"], restart: true),
-            Choice("settings.cityTheme", S.CityTheme, v => S with { CityTheme = v }, ["miniature", "modern", "neon", "pastel", "winter"]),
+            Choice("settings.cityTheme", S.CityTheme, v => S with { CityTheme = v }, ["miniature", "modern", "neon", "pastel", "winter", "desert", "space", "medieval"]),
             Choice("settings.quality", S.Quality, v => S with { Quality = v }, ["auto", "low", "medium", "high"], replan: true),
             Check("settings.colorBlind", S.ColorBlind, v => S with { ColorBlind = v }),
             Check("settings.logical", S.ShowLogicalSize, v => S with { ShowLogicalSize = v }, replan: true),

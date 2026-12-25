@@ -37,6 +37,7 @@ try {
   on('basket', (m: T.BasketMsg) => app.setBasket(m));
   on('twins', (m: T.DupMsg) => app.setTwins(m));
   on('live', (m: T.LiveMsg) => { app.live(m); if (app.settings?.sound) chime(m.events[0]?.kind ?? 'grow'); });
+  on('arrived', (m: { ship: boolean }) => app.arrived(m.ship));
   on('timeline', (m: T.TimeMsg) => app.setTimeline(m));
   on('growth', (m: T.GrowthMsg) => app.setGrowth(m));
   on('preview', (m: T.PreviewMsg) => app.setPreview(m));

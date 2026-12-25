@@ -3,11 +3,12 @@ import { send, sendDropped } from '../bridge';
 import { Flag, raise, type Building, type City } from '../packet';
 import type { CityScene } from '../scene/city';
 import { AGE_COLORS, COLOR_BLIND, REMOVABLE_COLORS, SIZE_COLORS } from '../scene/themes';
+import { holiday } from '../scene/season';
 import { Drone, Recorder } from './tour';
 import { Pad } from './gamepad';
 import { pickFor } from './pick';
 import type * as T from '../types';
-import { button, date, dateTime, duration, h, icon, iconButton, num, size, t } from './dom';
+import { lang, button, date, dateTime, duration, h, icon, iconButton, num, size, t } from './dom';
 import { Labels, MiniMap, Plan2D } from './overlay';
 import { cityCard } from './citycard';
 
@@ -90,7 +91,7 @@ export class App {
         iconButton(t('view.plan'), 'map', () => this.togglePlan()), iconButton(t('photo.title'), 'camera', () => this.togglePhoto()),
         iconButton(t('settings.title'), 'gear', () => send('openSettings'))));
     this.corner.replaceChildren(
-      h('div', { class: 'zoom' }, iconButton(t('view.zoomIn'), 'plus', () => this.zoom(0.7)), iconButton(t('view.zoomOut'), 'minus', () => this.zoom(1.4)), iconButton(t('view.whole'), 'target', () => this.whole()), iconButton(t('walk.enter'), 'walk', () => this.walk()), iconButton(t('drone.start'), 'drone', () => this.fly())),
+      h('div', { class: 'zoom' }, iconButton(t('view.zoomIn'), 'plus', () => this.zoom(0.7)), iconButton(t('view.zoomOut'), 'minus', () => this.zoom(1.4)), iconButton(t('view.whole'), 'target', () => this.whole()), iconButton(t('walk.enter'), 'walk', () => this.walk()), iconButton(t('drive.start'), 'car', () => this.drive()), iconButton(t('drone.start'), 'drone', () => this.fly())),
       this.map.canvas);
     this.renderLegend(); this.renderCrumbs(); this.renderSide(); this.renderStart();
   }
@@ -277,6 +278,9 @@ export class App {
   private closeMenu() { this.menu.hidden = true; this.menuAt = undefined; }
 
   // ---- Drone ve video (K4, K5) ----
+  private drive() { if (!this.scene.city || !this.plan.canvas.hidden || this.scene.car.active) return; this.drone.stop(); this.scene.car.start(this.scene); this.scene.canvas.focus(); this.toast(t('drive.help')); }
+  /** İndirilenler'e dosya geldi (G3). */
+  arrived(ship: boolean) { const s = this.scene; if (s.settings.reduceMotion || s.quality === 'low' || !s.settings.scenery) return; if (s.surroundings.arrive(ship ? 'ship' : 'plane')) this.toast(t(ship ? 'live.ship' : 'live.plane')); }
   private fly() { if (!this.scene.city || !this.plan.canvas.hidden) return; if (this.drone.running) { this.drone.stop(); return; } if (this.drone.start()) this.toast(t('drone.help')); }
   private film() {
     if (!this.scene.city || !this.plan.canvas.hidden) return;
@@ -473,7 +477,7 @@ export class App {
   // ---- Görünüm ----
   setSettings(s: T.SettingsMsg) {
     this.settings = s; document.body.classList.toggle('dark', s.dark); document.body.classList.toggle('calm', s.reduceMotion);
-    this.scene.apply({ theme: s.cityTheme, quality: s.quality, colorMode: s.colorMode, colorBlind: s.colorBlind, reduceMotion: s.reduceMotion, dayNight: s.dayNight, weather: s.weather, traffic: s.traffic, scenery: s.scenery, battery: s.battery });
+    this.scene.apply({ theme: s.cityTheme, quality: s.quality, colorMode: s.colorMode, colorBlind: s.colorBlind, reduceMotion: s.reduceMotion, dayNight: s.dayNight, weather: s.weather, traffic: s.traffic, scenery: s.scenery, holiday: holiday(new Date(), lang), battery: s.battery });
     this.plan.draw(); this.renderLegend(); this.renderCrumbs();
   }
   private zoom(f: number) { if (this.plan.canvas.hidden) this.scene.cam.zoom(f); else this.plan.zoom(1 / f); }
@@ -555,7 +559,7 @@ export class App {
       if (e.key === 'Enter' && this.scene.selected >= 0) { const b = this.scene.city!.buildings[this.scene.selected]!; this.enter(b.index, b.x + b.w / 2, b.z + b.d / 2); return; }
       // N ve P ile binadan binaya geçilir: fare olmadan da her bina seçilebilir.
       if ((e.key === 'n' || e.key === 'p') && this.scene.city) { this.stepBuilding(e.key === 'n' ? 1 : -1); return; }
-      if (e.key === '+' || e.key === '=') this.zoom(0.8); if (e.key === '-') this.zoom(1.25); if (e.key === '0') this.whole(); if (e.code === 'KeyV') this.walk(); if (e.code === 'KeyM') this.togglePlan(); if (e.code === 'KeyT') { this.fly(); return; }
+      if (e.key === '+' || e.key === '=') this.zoom(0.8); if (e.key === '-') this.zoom(1.25); if (e.key === '0') this.whole(); if (e.code === 'KeyV') this.walk(); if (e.code === 'KeyM') this.togglePlan(); if (e.code === 'KeyC') { this.drive(); return; } if (e.code === 'KeyT') { this.fly(); return; }
       if (!this.plan.canvas.hidden) { const m = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; if (m) { e.preventDefault(); this.plan.pan(m[0]!, m[1]!); } return; }
       if (/^(Arrow|Key[WASDQE]|ShiftLeft)/.test(e.code)) { e.preventDefault(); this.scene.cam.key(e.code, true); this.scene.invalidate(); }
     });

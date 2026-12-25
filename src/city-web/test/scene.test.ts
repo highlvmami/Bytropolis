@@ -3,6 +3,9 @@ import { raise, readCity } from '../src/packet';
 import { declutter, overlaps } from '../src/ui/overlay';
 import { ageBucket, sizeBucket, THEMES } from '../src/scene/themes';
 import { Ambience } from '../src/scene/ambience';
+import { holiday, seasonOf } from '../src/scene/season';
+import { step } from '../src/scene/car';
+import { openSpots } from '../src/scene/town';
 import { pickFor } from '../src/ui/pick';
 import { LAND, landHeight } from '../src/scene/surroundings';
 
@@ -18,6 +21,30 @@ function packet(names: string[]): ArrayBuffer {
   v.setInt32(72 + 40, at[1]!, true); v.setInt32(72 + 44, 0, true);
   return b;
 }
+
+describe('mevsim ve özel günler', () => {
+  it('yılbaşı herkese, ulusal bayram Türkçe arayüzedir', () => {
+    expect(holiday(new Date(2026, 11, 31), 'en')).toBe('newyear'); expect(holiday(new Date(2026, 11, 25), 'tr')).toBe('lights');
+    expect(holiday(new Date(2026, 9, 29), 'tr')).toBe('national'); expect(holiday(new Date(2026, 9, 29), 'en')).toBeUndefined(); expect(holiday(new Date(2026, 6, 3), 'tr')).toBeUndefined();
+    expect([0, 3, 6, 9].map(seasonOf)).toEqual(['winter', 'spring', 'summer', 'autumn']);
+  });
+});
+
+describe('araba', () => {
+  const run = (gas: number, steer: number, n: number, wall = (_x: number, _z: number) => false) => { let c = { x: 0, z: 0, yaw: 0, speed: 0 }; for (let i = 0; i < n; i++) c = step(c, gas, steer, 1 / 60, wall); return c; };
+  it('gazla ileri gider, hızı sınırlıdır, dururken dönmez', () => {
+    expect(run(1, 0, 60).z).toBeLessThan(-2); expect(run(1, 0, 3000).speed).toBeLessThanOrEqual(19); expect(run(0, 1, 60).yaw).toBe(0);
+  });
+  it('binanın içine girmez', () => { let deepest = 0; const c = run(1, 0, 600, (_x, z) => { if (z >= -5) deepest = Math.min(deepest, z); return z < -5; }); expect(c.z).toBeGreaterThan(-5); expect(deepest).toBeLessThan(-4); });
+});
+
+describe('parklar', () => {
+  it('yalnız boş yere kurulur ve birbirine değmez', () => {
+    const d = { index: 0, depth: 0, x: -50, z: -50, w: 100, d: 100 } as never, free = (x: number, _z: number) => x > 0, spots = openSpots({ side: 100 } as never, free, (x, z) => (Math.abs(x) <= 50 && Math.abs(z) <= 50 ? d : undefined), 10);
+    expect(spots.length).toBe(10); for (const p of spots) expect(p.x - p.r).toBeGreaterThan(0);
+    spots.forEach((p, i) => spots.slice(i + 1).forEach((q) => expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(p.r + q.r)));
+  });
+});
 
 describe('yer aç', () => {
   const step = (...b: [number, number][]) => ({ rows: b.map(([id, bytes]) => ({ id, bytes })) }) as never;
@@ -90,7 +117,7 @@ describe('renk ve hava', () => {
     for (let i = 1; i < 31; i++) expect(Ambience.weather(new Date(2026, 6, i))).not.toBe('snow');
   });
   it('beş tema on bina türünün hepsini boyar', () => {
-    expect(Object.keys(THEMES)).toEqual(['miniature', 'modern', 'neon', 'pastel', 'winter']);
+    expect(Object.keys(THEMES)).toEqual(['miniature', 'modern', 'neon', 'pastel', 'desert', 'space', 'medieval', 'winter']);
     for (const t of Object.values(THEMES)) expect(new Set(t.styles).size).toBe(10);
   });
 });

@@ -8,6 +8,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - Şehir artık bir adada: tepeler, ormanlar, deniz, yelkenliler, bulutlar, kuşlar, balonlar, rüzgâr gülleri, deniz feneri ve çevre yolu; beş temanın her birinin kendi arazisi var
 - Kaldırımlarda ağaçlar ve gece yanan sokak lambaları
 - Bunların hepsi Ayarlar > Şehir'den kapatılabilir
+- Boş alanlarda fıskiyeli parklar, yaya geçitleri, büyük mahallelerin çevresinde dolaşan havai tramvay
+- Liman ve havaalanı: canlı izleme açıkken İndirilenler'e büyük dosya gelince gemi yanaşır, küçük dosya gelince uçak iner
+- Mevsimler: ağaçlar ilkbaharda çiçek açar, sonbaharda sararır; yılbaşında ve bayram gecelerinde havai fişek, aralık sonunda ışıklar
+- Üç yeni tema: çöl, uzay üssü, orta çağ
+- Araba sürme (C): sokaklarda ve adada
 - Temizlik sihirbazı: geçici dosyalar, yeniden üretilebilenler, kopyalar, eski kurulumlar, boş klasörler ve uzun süredir açılmayan büyük dosyalar; "10 GB yer aç" en az riskliden başlayarak önerir, seçilenler yalnız sepete girer
 - Boş alan sınırın altına inince uyarı ve haftalık özet
 - Fotoğraf, video ve metin önizlemesi; sağ tık menüsü
