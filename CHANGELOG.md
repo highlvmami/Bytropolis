@@ -28,7 +28,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - Bellek kullanımı azaldı: 665 bin dosyalı bir diskte 712 MB yerine yaklaşık 595 MB; pencere küçükken tarayıcı da önbelleğini bırakır
 
 ### Düzeltildi
-- Masaüstü ya da Başlat kısayolu istemeden kurmak, başka klasördeki bir Bytropolis kopyasının kısayolunu silmez
+- Masaüstü ya da Başlat kısayolu istemeden kurmak, başka klasördeki bir Bytropolis kopyasının kısayolunu, sağ tık menüsünü ve açılışta başlama ayarını silmez
 
 ## [0.1.0] - 2026-12-25
 

@@ -17,4 +17,12 @@ public sealed class ShortcutTests : IDisposable
         Integration.Link(link, other, on: false);
         Assert.False(File.Exists(link));
     }
+
+    [Fact]
+    public void A_registry_command_belongs_only_to_the_copy_it_opens()
+    {
+        Assert.True(Integration.Opens("\"C:\\P\\Kopya\\current\\Bytropolis.exe\" --tray", @"c:\p\kopya"));
+        Assert.False(Integration.Opens("\"C:\\P\\Kopya 2\\current\\Bytropolis.exe\" --tray", @"C:\P\Kopya"));
+        Assert.False(Integration.Opens(null, @"C:\P\Kopya"));
+    }
 }

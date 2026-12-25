@@ -30,8 +30,14 @@ public static class Integration
     {
         foreach (var key in MenuKeys)
         {
+            if (!on)
+            {
+                using (var old = Registry.CurrentUser.OpenSubKey(key + @"\command"))
+                    if (old is not null && !Opens(old.GetValue("") as string, root)) continue;
+                Registry.CurrentUser.DeleteSubKeyTree(key, throwOnMissingSubKey: false);
+                continue;
+            }
             Registry.CurrentUser.DeleteSubKeyTree(key, throwOnMissingSubKey: false);
-            if (!on) continue;
             using var k = Registry.CurrentUser.CreateSubKey(key);
             k.SetValue("", text);
             k.SetValue("Icon", "\"" + LauncherIn(root) + "\"");
@@ -45,7 +51,7 @@ public static class Integration
     {
         using var k = Registry.CurrentUser.CreateSubKey(RunKey);
         if (on) k.SetValue(Name, "\"" + LauncherIn(root) + "\" --tray");
-        else k.DeleteValue(Name, throwOnMissingValue: false);
+        else if (Opens(k.GetValue(Name) as string, root)) k.DeleteValue(Name, throwOnMissingValue: false);
     }
 
     /// <summary>Ayarlar &gt; Uygulamalar'daki "Kaldır" düğmesi önce bizim sorumuzu açar (W9).</summary>
@@ -78,11 +84,14 @@ public static class Integration
     {
         foreach (var link in new[] { DesktopLink, StartLink })
             RemoveOwn(link, root);
-        foreach (var key in MenuKeys) Registry.CurrentUser.DeleteSubKeyTree(key, throwOnMissingSubKey: false);
+        ExplorerMenu(root, false, "");
         AutoStart(root, false);
     }
 
     private static bool SamePath(string a, string b) => string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Kayıttaki komut bu kopyayı mı açıyor?</summary>
+    internal static bool Opens(string? command, string root) => command?.StartsWith("\"" + LauncherIn(root) + "\"", StringComparison.OrdinalIgnoreCase) == true;
 
     /// <summary>Yalnız bu kopyayı açan kısayol silinir. Başka klasördeki kopyanınki ya da nereye gittiği okunamayan kalır.</summary>
     private static void RemoveOwn(string file, string root)
