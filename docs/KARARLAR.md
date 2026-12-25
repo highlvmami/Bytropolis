@@ -70,3 +70,11 @@ Windows'un "oluştu, değişti, silindi" bilgisi sırasız ve eksik gelebilir. O
 ## K-14 İzleme taşarsa ağacın tamamı yeniden taranır
 
 Windows taşmanın hangi klasörde olduğunu söylemez. Tek klasörü tarayıp geçmek olayı sessizce atlamak olurdu. Taşma sürüyorsa taramalar en az 60 saniye arayla yapılır.
+
+## K-15 Anlık görüntüde ne saklanır
+
+Ayardaki sınırdan (varsayılan 10 MB) büyük dosyalar ve bunun onda birinden büyük klasörler adıyla saklanır; kalanlar klasör başına tek toplamdır. Toplamlar kuruşu kuruşuna tutar. 660 bin dosyalık bir diskin kaydı 200 KB'tır. Küçük klasör taranırsa sınır kendiliğinden düşer.
+
+## K-16 Doluluk tahmini
+
+Son 100 günün günlük değerlerinden düz bir çizgi geçirilir. En az dört ayrı gün ve iki haftalık geçmiş yoksa tahmin gösterilmez, doluluk azalıyorsa "yakın zamanda dolmaz" denir.

@@ -46,6 +46,30 @@ public static class Demo
         return t;
     }
 
+    /// <summary>Örnek şehrin o günkü hali: sonradan oluşan dosyalar yoktur, silinmiş birkaç eski dosya durur.</summary>
+    public static DiskTree CreateAt(DateTimeOffset at)
+    {
+        var now = Create();
+        var then = new DiskTree(RootPath, now.Count);
+        var map = new Dictionary<int, int> { [DiskTree.Root] = DiskTree.Root };
+        foreach (var id in now.Walk(DiskTree.Root))
+        {
+            if (id == DiskTree.Root || !now.IsDirectory(id) && now.Created(id) > at.UtcTicks) continue;
+            map[id] = then.Add(map[now.Parent(id)], new()
+            {
+                Name = now.Name(id), Flags = now.Flags(id), Created = now.Created(id), Modified = now.Modified(id), Accessed = Math.Min(now.Accessed(id), at.UtcTicks),
+                Logical = now.Logical(id), Allocated = now.Allocated(id),
+            });
+        }
+        var downloads = then.Find(RootPath + @"\Users\Deniz\Downloads");
+        for (var i = 1; i <= 5; i++)
+        {
+            var gone = Epoch.AddDays(-50 * i);
+            if (at.UtcDateTime < gone && at.UtcDateTime > gone.AddDays(-160)) File(then, downloads, $"eski-kurulum-{i}.iso", 3500 + 900 * i, 50 * i + 160);
+        }
+        return then;
+    }
+
     /// <summary>Verilen sayıda düğümlük, her çalıştırmada aynı olan sahte ağaç.</summary>
     public static DiskTree CreateLarge(int nodes, int seed = 1)
     {

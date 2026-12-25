@@ -549,3 +549,11 @@ twins.failed	Kopya araması tamamlanamadı. Dosyalarına dokunulmadı.	The dupli
 live.lost	Canlı izleme durdu: klasöre ulaşılamıyor. Sürücü çıkarılmış olabilir.	Live watching stopped: the folder is unreachable. The drive may have been removed.
 live.unavailable	Bu konum canlı izlenemiyor. Yenilemek için yeniden tara.	This location cannot be watched live. Rescan to refresh.
 settings.live	Değişiklikleri canlı izle	Watch changes live
+time.failed	Bugünün şehri geçmişe kaydedilemedi. Diskte yer kalmamış olabilir.	Today's city could not be saved to history. The disk may be full.
+time.broken	Bu günün kaydı okunamıyor.	The record of that day cannot be read.
+settings.historyAbout	Her taramadan sonra klasör toplamları ve büyük dosyaların adı ile boyutu saklanır. Dosya içeriği hiçbir zaman okunmaz ve saklanmaz. Son 30 gün günlük, sonraki altı ay haftalık, daha eskisi aylık tutulur.	After each scan, folder totals and the names and sizes of large files are kept. File contents are never read or stored. The last 30 days are kept daily, the next six months weekly, older ones monthly.
+settings.snapshotLimit	Geçmiş için en çok kullanılacak yer (MB)	Most space to use for history (MB)
+settings.snapshotFile	Tek tek saklanacak en küçük dosya (MB)	Smallest file kept individually (MB)
+settings.snapshotUsed	Şu an {0} kullanılıyor.	Currently using {0}.
+settings.snapshotClear	Geçmişi sil	Delete history
+settings.snapshotClearAsk	Şehrinin geçmiş kayıtları silinir. Dosyalarına dokunulmaz. Bu işlem geri alınamaz.	Your city's past records will be deleted. Your files are not touched. This cannot be undone.

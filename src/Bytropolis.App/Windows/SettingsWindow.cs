@@ -50,6 +50,12 @@ public sealed partial class SettingsWindow : Window
         Tab("settings.scan",
             Paths("settings.excluded", "settings.excludedAbout", S.Excluded, v => S with { Excluded = v }, patterns: true),
             Ui.Buttons(Ui.Button(_t["settings.rescan"], (_, _) => { _city.Rescan(); Close(); })));
+        Tab("time.title",
+            Ui.Text(_t["settings.historyAbout"]),
+            Number("settings.snapshotLimit", S.SnapshotLimitMb, 10, 5000, v => S with { SnapshotLimitMb = v }),
+            Number("settings.snapshotFile", S.SnapshotMinFileMb, 1, 1000, v => S with { SnapshotMinFileMb = v }),
+            Ui.Text(_t.Format("settings.snapshotUsed", ByteSize.Format(_city.HistoryBytes(), _t.Culture))),
+            Ui.Buttons(Ui.Button(_t["settings.snapshotClear"], (_, _) => { if (System.Windows.MessageBox.Show(this, _t["settings.snapshotClearAsk"], _t["settings.snapshotClear"], MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes) { _city.ClearHistory(); Build(((System.Windows.Controls.TabControl)Content).SelectedIndex); } })));
         Tab("settings.protection",
             Ui.Text(_t["settings.builtIn"]),
             Paths("settings.protected", "settings.protectedAbout", S.UserProtected, v => S with { UserProtected = v }, patterns: false));

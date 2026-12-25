@@ -108,6 +108,8 @@ public sealed partial class CityController
             matters = seen.Count > 0 || dying.Count > 0 || _undrawn * 200 > tree.Allocated(_root);
         }
         if (_basket.Count > 0) SendBasket();
+        // Uygulama günlerce açık kalırsa her güne bir kayıt düşer.
+        if (DateTimeOffset.Now.Date != _lastShot.Date) TakeSnapshot();
         if (!shown || !_visible) return;
 
         // Uzun süren bir derleme her seferinde az değişiklik getirir; son on saniyenin yoğunluğuna bakılır.

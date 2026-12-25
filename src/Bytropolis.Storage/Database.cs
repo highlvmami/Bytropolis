@@ -18,6 +18,10 @@ public sealed class Database
         CREATE INDEX changes_batch ON changes (batch);
         """,
         "CREATE TABLE hashes (volume INTEGER NOT NULL, file INTEGER NOT NULL, size INTEGER NOT NULL, modified INTEGER NOT NULL, partial BLOB, full BLOB, PRIMARY KEY (volume, file)) WITHOUT ROWID;",
+        """
+        CREATE TABLE snapshots (id INTEGER PRIMARY KEY, root TEXT NOT NULL, at INTEGER NOT NULL, used INTEGER NOT NULL, total INTEGER NOT NULL, bytes INTEGER NOT NULL, data BLOB NOT NULL);
+        CREATE INDEX snapshots_root ON snapshots (root, at);
+        """,
     ];
 
     private readonly string _path;

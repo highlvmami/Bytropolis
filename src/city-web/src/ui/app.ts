@@ -131,7 +131,7 @@ export class App {
     if (!meta.keep) { this.card.hidden = true; }
     if (city.buildings.length === 0 && !meta.scanning) this.toast(t('city.empty'));
     if (this.result?.active) this.query();
-    if (!this.time.hidden) this.renderTime();
+    if (!this.time.hidden) { if (this.growth) send('growth', { days: 30 }); this.renderTime(); }
   }
 
   private lift = 1;
@@ -359,7 +359,7 @@ export class App {
     const at = this.meta?.past ? pts.findIndex((p) => p.at === this.meta!.past) : pts.length - 1;
     const range = h('input', { type: 'range', min: '0', max: String(pts.length - 1), value: String(at < 0 ? pts.length - 1 : at), 'aria-label': t('time.slider'), onchange: () => go(+range.value), oninput: () => { label.textContent = dateTime(pts[+range.value]!.at); } });
     const label = h('b', {}, dateTime(pts[+range.value]!.at));
-    const go = (i: number) => { if (i >= pts.length - 1) send('timeNow'); else send('timeGo', { snapshot: pts[i]!.id }); };
+    const go = (i: number) => { this.growth = undefined; if (i >= pts.length - 1) send('timeNow'); else send('timeGo', { snapshot: pts[i]!.id }); };
     const play = () => { if (this.playing) { this.stopPlay(); this.renderTime(); return; } let i = 0; const step = () => { go(i); if (++i < pts.length) this.playing = window.setTimeout(step, 1100); else { this.playing = 0; this.renderTime(); } }; this.playing = 1; step(); };
     const g = this.growth;
     this.time.replaceChildren(head, spark(pts), h('div', { class: 'row' }, button(t(this.playing ? 'scan.pause' : 'time.play'), play, this.playing ? 'pause' : 'play', 'quiet'), range, label, button(t('time.growth'), () => send('growth', { days: 30 }), 'chart', 'quiet')),
@@ -482,7 +482,7 @@ function marks(b: Building): string[] {
 }
 function spark(pts: T.TimeMsg['points']): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), w = 600, hh = 70, t0 = pts[0]!.at, t1 = pts.at(-1)!.at, top = Math.max(...pts.map((p) => p.total || p.used)) || 1;
-  s.setAttribute('viewBox', `0 0 ${w} ${hh}`); s.setAttribute('class', 'spark'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', t('time.chart', size(pts[0]!.used), size(pts.at(-1)!.used)));
+  s.setAttribute('viewBox', `0 0 ${w} ${hh}`); s.setAttribute('class', 'spark'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', t('time.chart', size(pts[0]!.used), size(pts.at(-1)!.used)));
   const xy = pts.map((p) => `${(((p.at - t0) / Math.max(1, t1 - t0)) * w).toFixed(1)},${(hh - 4 - (p.used / top) * (hh - 10)).toFixed(1)}`);
   const area = document.createElementNS(ns, 'polygon'); area.setAttribute('points', `0,${hh} ${xy.join(' ')} ${w},${hh}`);
   const line = document.createElementNS(ns, 'polyline'); line.setAttribute('points', xy.join(' ')); s.append(area, line); return s;

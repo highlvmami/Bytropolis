@@ -51,6 +51,7 @@ public static class Program
             .AddSingleton(_ => new Database())
             .AddSingleton<ChangeLog>()
             .AddSingleton<HashCache>()
+            .AddSingleton<SnapshotStore>()
             .AddSingleton<WebBridge>()
             .AddSingleton<Appearance>()
             .AddSingleton<CityController>()

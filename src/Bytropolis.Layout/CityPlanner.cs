@@ -117,7 +117,7 @@ public static class CityPlanner
             foreach (var c in tree.Children(id))
             {
                 var size = Size(c);
-                if (size < Threshold && !tree.Has(c, NodeFlags.AccessDenied | NodeFlags.Excluded))
+                if (tree.Has(c, NodeFlags.Rest) || size < Threshold && !tree.Has(c, NodeFlags.AccessDenied | NodeFlags.Excluded))
                 {
                     if (tree.FileCount(c) == 0) continue;
                     small += size;

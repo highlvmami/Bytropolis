@@ -23,7 +23,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - Canlı şehir: dosya oluşunca inşaat, büyüyünce yeni kat, silinince yıkım, taşınınca uçarak yeni mahalleye gitme; yoğun değişiklikte özet
 - İzleme olay kaçırırsa bunu söyler ve yeniden tarar; canlı izleme ayardan kapatılabilir
 - Gece-gündüz, hava durumu, trafik ve disk doldukça kirlenen hava
+- Zaman makinesi: her taramadan sonra küçük bir kayıt, geçmişteki şehre dönme, hızlandırılmış oynatma, "son bir ayda ne büyüdü" görünümü
+- Disk doluluk grafiği ve yeterli geçmiş varsa dolma tahmini; geçmişin boyut sınırı ayarlanabilir, geçmiş silinebilir
 
 ### Düzeltildi
+- `C:` yazılarak açılan sürücünün yerine o an içinde bulunulan klasör taranıyordu
 - Windows'un sıkıştırdığı dosyalar (ör. Edge) diskte 0 bayt görünüyordu
 - Aynı dosyaya giden hard link'lerde alanı taşıyan yol taramadan taramaya değişebiliyordu

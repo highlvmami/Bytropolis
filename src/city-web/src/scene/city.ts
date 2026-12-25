@@ -251,7 +251,10 @@ export class CityScene {
   }
 
   setHighlight(set?: Set<number>) { this.highlight = set; this.paint(); }
+  /** Mahallelerin farkı eksi sayılı anahtarla gelir: -1 ilk mahalle. */
   setDelta(map?: Map<number, number>) { this.delta = map; this.paint(); }
+  /** Büyüme görünümü kapalıysa undefined. */
+  deltaOf(key: number) { return this.delta ? (this.delta.get(key) ?? 0) : undefined; }
 
   /** Aynı grubun binalarını aynı renkle boyar, aralarına ışık köprüsü çeker (K4). */
   setGroups(groups?: number[][]) {

@@ -84,12 +84,12 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | Y5 | AppData "dikkat bölgesi"dir | 6 | Test edildi | ProtectionTests |  |
 | Y6 | Kullanıcı kendi korumalı klasörlerini ekleyebilir | 6 | Test edildi | ProtectionTests |  |
 | Y7 | Kural belirsizse reddet | 6 | Test edildi | ProtectionTests |  |
-| Z1 | Tarama sonrası anlık görüntü | 9 | Bekliyor |  |  |
-| Z2 | Alttaki zaman çubuğuyla geçmişe gidilir, şehir o günkü haline döner | 9 | Bekliyor |  |  |
-| Z3 | "Geçen aydan beri ne büyüdü?" görünümü | 9 | Bekliyor |  |  |
-| Z4 | Disk doluluk grafiği ve basit tahmin | 9 | Bekliyor |  |  |
-| Z5 | Saklama kuralı | 9 | Bekliyor |  |  |
-| Z6 | Şehrin büyümesini hızlandırılmış oynatma | 9 | Bekliyor |  |  |
+| Z1 | Tarama sonrası anlık görüntü | 9 | Test edildi | TimeTests | C: için kayıt 196 KB, 96 ms |
+| Z2 | Alttaki zaman çubuğuyla geçmişe gidilir, şehir o günkü haline döner | 9 | Test edildi | elle | Örnek şehirde denendi |
+| Z3 | "Geçen aydan beri ne büyüdü?" görünümü | 9 | Test edildi | TimeTests |  |
+| Z4 | Disk doluluk grafiği ve basit tahmin | 9 | Test edildi | TimeTests | En az 4 gün ve iki haftalık geçmiş yoksa tahmin gösterilmez |
+| Z5 | Saklama kuralı | 9 | Test edildi | TimeTests | C: için kayıt 196 KB, 96 ms |
+| Z6 | Şehrin büyümesini hızlandırılmış oynatma | 9 | Test edildi | elle | Örnek şehirde denendi |
 | E1 | Şehir kartı | 10 | Bekliyor |  |  |
 | E2 | Kartta dosya ve klasör adları varsayılan olarak gizli | 10 | Bekliyor |  |  |
 | E3 | Belediye raporu | 10 | Bekliyor |  |  |

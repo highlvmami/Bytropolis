@@ -21,6 +21,8 @@ public enum NodeFlags : ushort
     Excluded = 1024,
     /// <summary>Bulutla eşitlenen bir klasörün parçası (yerelde de var).</summary>
     CloudSynced = 2048,
+    /// <summary>Anlık görüntüde tek tek saklanmayan küçük dosyaların toplamı.</summary>
+    Rest = 4096,
 }
 
 public enum FileCategory : byte

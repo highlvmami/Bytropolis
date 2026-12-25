@@ -46,12 +46,13 @@ public sealed partial class CityController
     private bool _stale, _demo, _wired, _visible = true, _ready;
 
     public CityController(WebBridge bridge, SettingsStore settings, Appearance appearance, TreeCache cache, KnownLocations places, FolderRules rules,
-        AppOwner owner, StartOptions start, ChangeLog history, HashCache hashes, ILogger<CityController> log)
+        AppOwner owner, StartOptions start, ChangeLog history, HashCache hashes, SnapshotStore snapshots, ILogger<CityController> log)
     {
         (_bridge, _settings, _appearance, _cache, _places, _rules, _owner, _start, _log) = (bridge, settings, appearance, cache, places, rules, owner, start, log);
         _policy = NewPolicy();
         (_history, _warnings, _changer) = (history, new(rules, Warnings.CloudRoots()), new(() => _policy, _lastCopy));
         _hashes = new(hashes);
+        _snapshots = snapshots;
         settings.Changed += _ => { _policy = NewPolicy(); _tags.Clear(); SendSettings(); Post("live-setting", LiveSettingChanged); };
         appearance.Changed += SendSettings;
         // Pencere ve WebView2 açılırken son şehir okunup planlanır, sahne hazır olunca yalnız gönderilir.
@@ -144,7 +145,6 @@ public sealed partial class CityController
         SendSettings();
         SendDrives();
         SendBasket();
-        AfterStart();
         if (_start.Demo) { Healthy(); OpenDemo(); return; }
         if (_start.Path is { } p) { Healthy(); OpenPath(p); return; }
         // Son bakılan şehir önbellekten hemen açılır, arkada yenilenir.
@@ -219,6 +219,8 @@ public sealed partial class CityController
 
     public void OpenPath(string path) => Post("open", () =>
     {
+        // "C:" Windows için sürücü kökü değil, o sürücüdeki geçerli klasördür.
+        if (path.EndsWith(':')) path += "\\";
         if (!Directory.Exists(path)) { Toast("scan.missing", bad: true); return; }
         Open(path);
     });
@@ -293,6 +295,7 @@ public sealed partial class CityController
         _log.LogInformation("Tarama {State}: {Files} dosya, {Folders} klasör, {Denied} erişilemedi, {Ms:0} ms", state, p.Files, p.Folders, p.Denied, p.Elapsed.TotalMilliseconds);
         if (state != ScanState.Completed) { if (fresh) SendCity(keep: true); return; }
 
+        LeavePast();
         var focus = fresh || _tree is null ? null : _tree.PathOf(_root);
         ResetBasketFor(scan.Tree);
         (_tree, _volume, _scannedAt, _stale, _denied) = (scan.Tree, scan.Volume is null ? null : Volumes.For(scan.Tree.PathOf(0)), DateTimeOffset.Now, false, p.Denied);
@@ -354,7 +357,7 @@ public sealed partial class CityController
     // ---- Çizim ----
     private PlanOptions Options(DiskTree tree) => new()
     {
-        Root = _root, UseLogicalSize = _settings.Current.ShowLogicalSize, AbandonedDays = _settings.Current.AbandonedDays, Tag = id => TagOf(tree, id),
+        Root = _root, UseLogicalSize = _settings.Current.ShowLogicalSize, AbandonedDays = _settings.Current.AbandonedDays, Tag = id => TagOf(tree, id), NowUtc = _pastShot?.At.UtcDateTime ?? DateTime.UtcNow,
         MaxBuildings = _settings.Current.Quality switch { "low" => 12_000, "high" => 60_000, _ => 32_000 },
     };
 
@@ -397,8 +400,8 @@ public sealed partial class CityController
             {
                 path, bytes = tree.Allocated(_root), logical = tree.Logical(_root), files = tree.FileCount(_root), denied = _denied,
                 unaccounted = whole && !scanning && _past is null ? _volume!.Used - tree.Allocated(0) : (long?)null,
-                scannedAt = _scannedAt?.ToUnixTimeMilliseconds(), stale = _stale, scanning, live = _live, keep, used = _volume?.Used ?? 0, total = _volume?.Total ?? 0,
-                past = _pastAt?.ToUnixTimeMilliseconds(), canGoUp = _root != DiskTree.Root,
+                scannedAt = _scannedAt?.ToUnixTimeMilliseconds(), stale = _stale, scanning, live = _live, keep, used = _pastShot?.Used ?? _volume?.Used ?? 0, total = _pastShot?.Total ?? _volume?.Total ?? 0,
+                past = _pastShot?.At.ToUnixTimeMilliseconds(), canGoUp = _root != DiskTree.Root,
             };
         }
         if (_ready && _twinsDone) Post("twins", SendTwins);

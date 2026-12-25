@@ -3,13 +3,10 @@ using Bytropolis.Core.Model;
 
 namespace Bytropolis.App.City;
 
-/// <summary>Silme, kopyalar, canlı izleme ve zaman makinesi sonraki aşamalarda buraya bağlanır.</summary>
+/// <summary>Uygulamanın geri kalanının şehirden öğrendikleri ve tarama bitince yapılanlar.</summary>
 public sealed partial class CityController
 {
-    private readonly DiskTree? _past = null;
-    private readonly DateTimeOffset? _pastAt = null;
-
-    private void WireChanges() { WireBasket(); WireTwins(); }
+    private void WireChanges() { WireBasket(); WireTwins(); WireTime(); }
 
     /// <summary>Sahne çalıştı ve ekranda bir şey var: güncelleme bekçisi bu işareti bekler (G9).</summary>
     private void Healthy()
@@ -27,13 +24,12 @@ public sealed partial class CityController
 
     public void Tell(string key, bool bad = false, params object[] args) => Toast(key, bad, args);
 
-    private void AfterStart() { }
     private void ScanCompleted()
     {
         SendTwins();
+        TakeSnapshot();
         _undrawn = 0;
         // Tarama sürerken olanlar şimdi uygulanır.
         Post("live", FlushLive);
     }
-    private void LeavePast() { }
 }

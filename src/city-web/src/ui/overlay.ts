@@ -39,10 +39,10 @@ export class Labels {
   }
 
   private choose(s: CityScene): Shown[] {
-    const hh = s.height, all: (Shown & { rank: number; mb: number })[] = [], city = s.city!;
+    const hh = s.height, all: (Shown & { rank: number; mb: number; delta: number | undefined })[] = [], city = s.city!;
     const { x: ex, y: ey, z: ez } = s.cam.position, px = hh / (2 * Math.tan((s.cam.camera.fov * Math.PI) / 360));
-    const put = (ax: number, ay: number, az: number, dy: number, lw: number, lh: number, text: string, mb: number, cls: string, rank: number) => {
-      const p = this.project(s, ax, ay, az); if (p) all.push({ ax, ay, az, dx: -lw / 2, dy, x: p.x - lw / 2, y: p.y + dy, w: lw, h: lh, text, sub: '', mb, cls, rank });
+    const put = (ax: number, ay: number, az: number, dy: number, lw: number, lh: number, text: string, mb: number, cls: string, rank: number, delta?: number) => {
+      const p = this.project(s, ax, ay, az); if (p) all.push({ ax, ay, az, dx: -lw / 2, dy, x: p.x - lw / 2, y: p.y + dy, w: lw, h: lh, text, sub: '', mb, cls, rank, delta });
     };
     if (s.cam.walking) {
       // Sokakta yalnız gerçekten görülen yakın binaların adı yazar.
@@ -63,18 +63,18 @@ export class Labels {
       const a = d.x + d.w / 2 - ex, c = d.z + d.d / 2 - ez, wide = (Math.min(d.w, d.d) / root(a * a + ey * ey + c * c)) * px;
       if (wide < 60 || wide > hh * 1.6) continue;
       const text = this.tagged(d);
-      put(d.x + d.w / 2, s.plateTop(d.depth) + 0.5, d.z + d.d, -18, Math.min(200, text.length * 7.6 + 20), 36, text, d.mb, d.flags & Flag.Protected ? 'district guarded' : 'district', wide * (d.depth === 1 ? 3 : 1.4));
+      put(d.x + d.w / 2, s.plateTop(d.depth) + 0.5, d.z + d.d, -18, Math.min(200, text.length * 7.6 + 20), 36, text, d.mb, d.flags & Flag.Protected ? 'district guarded' : 'district', wide * (d.depth === 1 ? 3 : 1.4), s.deltaOf(-1 - city.districts.indexOf(d)));
     }
     for (const b of city.buildings) {
       const chosen = b.index === s.selected || b.index === s.hovered, w = b.w > b.d ? b.w : b.d, a = b.x + b.w / 2 - ex, y = ey - b.h, c = b.z + b.d / 2 - ez;
       if (!chosen && w * w * px * px < 5476 * (a * a + y * y + c * c)) continue;
       const wide = (w / root(a * a + y * y + c * c)) * px, text = b.flags & Flag.Apartment ? t('city.apartment', b.count) : b.name;
-      put(b.x + b.w / 2, s.baseY[b.index]! + b.h + Math.min(b.w, b.d) * 0.7, b.z + b.d / 2, -30, Math.min(190, text.length * 6.6 + 16), 32, text, b.mb, chosen ? 'building chosen' : 'building', chosen ? 1e9 : wide);
+      put(b.x + b.w / 2, s.baseY[b.index]! + b.h + Math.min(b.w, b.d) * 0.7, b.z + b.d / 2, -30, Math.min(190, text.length * 6.6 + 16), 32, text, b.mb, chosen ? 'building chosen' : 'building', chosen ? 1e9 : wide, s.deltaOf(b.index));
     }
     all.sort((a, b) => b.rank - a.rank);
     // Boyut metni yalnız görünecek etiketler için üretilir, biçimlendirme pahalıdır.
     const kept = declutter(all.slice(0, 500), 46);
-    for (const l of kept) l.sub = size(l.mb * 1048576);
+    for (const l of kept) l.sub = l.delta === undefined ? size(l.mb * 1048576) : l.delta === 0 ? '' : `${l.delta > 0 ? '+' : '−'}${size(Math.abs(l.delta))}`;
     return kept;
   }
 

@@ -60,7 +60,7 @@ public sealed class DiskTree
     public FileCategory Category(int id) => _category[id];
 
     /// <summary>Klasörde: altındaki dosya sayısı. Dosyada: 1.</summary>
-    public int FileCount(int id) => IsDirectory(id) ? _fileCount[id] : 1;
+    public int FileCount(int id) => Has(id, NodeFlags.Directory | NodeFlags.Rest) ? _fileCount[id] : 1;
 
     public bool IsDirectory(int id) => (_flags[id] & NodeFlags.Directory) != 0;
     public bool Has(int id, NodeFlags flag) => (_flags[id] & flag) != 0;
@@ -134,6 +134,14 @@ public sealed class DiskTree
     }
 
     public int Add(int parent, DiskEntry entry) => AddChildren(parent, new ReadOnlySpan<DiskEntry>(ref entry));
+
+    /// <summary>Klasöre tek tek bilinmeyen dosyaların toplamını ekler.</summary>
+    public void AddRest(int parent, long logical, long allocated, int files)
+    {
+        var id = AddChildren(parent, [new DiskEntry { Name = "", Flags = NodeFlags.Rest, Logical = logical, Allocated = allocated }]);
+        _fileCount[id] = files;
+        Propagate(parent, 0, 0, files - 1);
+    }
 
     public void UpdateFile(int id, in DiskEntry e)
     {
