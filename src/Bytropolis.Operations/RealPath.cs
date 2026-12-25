@@ -21,6 +21,9 @@ internal static unsafe partial class RealPath
         return self is null ? null : folder.TrimEnd('\\') + "\\" + Path.GetFileName(self);
     }
 
+    /// <summary>Klasörün bağlar izlenince vardığı yer; yoksa null.</summary>
+    public static string? Target(string path) => path.Length == 0 ? null : Final(path, follow: true);
+
     private static string? Final(string path, bool follow)
     {
         using var h = CreateFile(LongPath.Extend(path), 0, 7, null, 3, 0x02000000u | (follow ? 0 : 0x00200000u | 0x00100000u), 0);

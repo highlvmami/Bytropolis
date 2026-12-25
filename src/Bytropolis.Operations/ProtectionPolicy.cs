@@ -38,7 +38,11 @@ public sealed class ProtectionPolicy
         _sealed.AddRange([at.Windows, .. at.ProgramFolders, at.ProgramData, .. at.Own]);
         _users = Path.GetDirectoryName(at.Profile) ?? at.Profile;
         _exact.AddRange([_users, at.Profile, at.LocalAppData, at.RoamingAppData, at.Profile + @"\AppData", at.Profile + @"\AppData\LocalLow", at.Temp, .. at.ShellFolders]);
-        _user = [.. (userProtected ?? []).Select(p => Normalize(p) ?? "").Where(p => p.Length > 0)];
+        // Korunan yer bir bağsa gösterdiği gerçek klasör de korunur.
+        _sealed.AddRange([.. _sealed.Select(RealPath.Target).OfType<string>()]);
+        _exact.AddRange([.. _exact.Select(RealPath.Target).OfType<string>()]);
+        var user = (userProtected ?? []).Select(p => Normalize(p) ?? "").Where(p => p.Length > 0).ToList();
+        _user = [.. user.Concat(user.Select(RealPath.Target).OfType<string>()).Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
     /// <summary>Yalnız yola bakar, diske dokunmaz. Görünüm ve ilk eleme içindir.</summary>
@@ -100,7 +104,14 @@ public sealed class ProtectionPolicy
         if (string.IsNullOrWhiteSpace(raw) || raw.Contains('\0')) return null;
         var path = LongPath.Strip(raw.Replace('/', '\\'));
         if (path.Length < 3 || !char.IsAsciiLetter(path[0]) || path[1] != ':' || path[2] != '\\' || path.IndexOf(':', 2) >= 0) return null;
-        try { return Path.GetFullPath(path) is { Length: > 3 } full ? full.TrimEnd('\\') : path[..3]; }
+        try
+        {
+            var full = Path.GetFullPath(path);
+            if (full.Length <= 3) return path[..3];
+            full = full.TrimEnd('\\');
+            // Sonunda boşluk ya da nokta olan klasör adını Windows'un farklı katmanları farklı okur.
+            return full.Contains(" \\", StringComparison.Ordinal) || full.Contains(".\\", StringComparison.Ordinal) ? null : full;
+        }
         catch (Exception e) when (e is ArgumentException or PathTooLongException or NotSupportedException) { return null; }
     }
 
