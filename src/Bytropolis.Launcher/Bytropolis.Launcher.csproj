@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Paketin ana programı ve güncelleme bekçisi (K-02). .NET Framework 4.8 Windows ile gelir; asıl uygulama hiç açılamasa bile bu çalışır. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Bytropolis</AssemblyName>
+    <RootNamespace>Bytropolis.Launcher</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationManifest>../Bytropolis.App/app.manifest</ApplicationManifest>
+    <ApplicationIcon>../Bytropolis.App/Assets/bytropolis.ico</ApplicationIcon>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Net.Http" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Compile Include="../Shared/*.cs" />
+    <Compile Include="../Bytropolis.Core/Texts.cs;../Bytropolis.Core/ByteSize.cs" />
+    <EmbeddedResource Include="../Bytropolis.Core/Text/texts.tsv" LogicalName="Bytropolis.Core.Text.texts.tsv" />
+  </ItemGroup>
+</Project>

@@ -19,7 +19,7 @@ Velopack önceki sürüme inmeyi destekler ama "yeni sürüm sağlıklı açıld
 
 1. Paketin ana programı `Bytropolis.exe`, yani başlatıcıdır (.NET Framework 4.8, bağımlılığı yok). Asıl uygulama yanında `Bytropolis.App.exe` olarak durur.
 2. Güncellemeden önce uygulama ayarları ve veritabanını yedekler, kurulu sürümün tam paketini `BytropolisData\guard` altına koyar.
-3. Başlatıcı her açılışta denemeyi `health.json` dosyasına yazar. Uygulama penceresi ve sahnesi açılınca "sağlıklı" işareti koyar.
+3. Başlatıcı her açılışta denemeyi `guard\state.txt` dosyasına yazar (başlatıcı .NET Framework olduğu için JSON kitaplığı taşımaz, düz satırlar yeter). Uygulama penceresi ve sahnesi açılınca "sağlıklı" işareti koyar.
 4. İşaretsiz iki açılıştan sonra başlatıcı yedeği geri yükler, saklanan paketi `Update.exe apply` ile kurar ve bozuk sürümü engelli listesine yazar.
 5. Yeni paketteki başlatıcı da bozuk olabilir. Bu yüzden güncellemeyi **eski sürümün** `guard` altındaki başlatıcı kopyası uygular ve ilk açılışları o izler.
 
@@ -46,3 +46,11 @@ Aşama 3 öncesi iki yön gösterildi: (A) ahşap tabla üstünde sıcak renkli 
 ## K-08 Çok küçük dosya sınırı (S5)
 
 Şehrin toplam boyutunun milyonda birinden küçük dosyalar apartmana girer. Dosya sayısı kalite seviyesinin bina sınırını aşarsa sınır yükselir. Apartman yaklaşınca açılır ve içindeki en büyük 600 dosyayı gösterir.
+
+## K-09 Kutuya sığma denetimi
+
+`SHFileOperation` ve `IFileOperation` kutuya koyamadığı dosyayı kalıcı silebilir. Bu yüzden üç kat denetim var: önce sürücü türü, kutu ayarı ve sınırı okunur; sonra Windows'un `PreDeleteItem` bildirimi "kutuya gitmiyor" derse işlem iptal edilir; en son dosyanın kutudaki kopyası aranır. Kutu zaten doluysa da reddedilir, çünkü Windows yer açmak için eski öğeleri kalıcı silerdi.
+
+## K-10 Her öğe ayrı işlemdir
+
+Silme ve taşıma toplu değil öğe öğe yapılır. Biraz daha yavaştır, ama biri takılınca hangisinin gittiği kesin bilinir ve her öğe silinmeden hemen önce yeniden doğrulanır.

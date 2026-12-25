@@ -250,7 +250,6 @@ tour.3.title	Bul	Find
 tour.3.text	Ctrl+F ile ara. Sarmaşıklı binalar uzun süredir kullanılmamış, duvarlı mahalleler ise dokunulamayan sistem klasörleridir.	Press Ctrl+F to search. Buildings with ivy look long unused, and walled districts are system folders that cannot be touched.
 tour.4.title	Güvenle temizle	Clean up safely
 tour.4.text	Seçtiklerin önce sepete gider. Onaylamadan hiçbir şey silinmez ve silinen her şey Geri Dönüşüm Kutusu'na taşınır.	What you pick goes to the basket first. Nothing is deleted until you confirm, and everything goes to the Recycle Bin.
-basket.soon	Bu sürümde temizlik henüz açık değil.	Cleaning is not available in this version yet.
 demo.only	Bu bir örnek şehir. Gerçek dosya yok.	This is a sample city. There are no real files.
 note.synced	OneDrive ile eşitleniyor. Silersen buluttan ve diğer cihazlarından da silinir.	Synced with OneDrive. Deleting it also removes it from the cloud and your other devices.
 error.request	Bu istek tamamlanamadı. Dosyalarına dokunulmadı.	That request could not be completed. Your files were not touched.
@@ -326,3 +325,219 @@ scan.canceledOld	Yenileme iptal edildi. Önceki taramadaki şehir duruyor.	Refre
 nav.about	Bu mahallenin kartını aç	Open this district's card
 marks.title	Yer imleri	Bookmarks
 marks.key	{0} tuşu da götürür	Press {0} to fly here
+
+# Kaldırma
+uninstall.title	Bytropolis'i kaldır	Uninstall Bytropolis
+uninstall.text	Bytropolis bu bilgisayardan kaldırılacak. Taradığın klasörlere ve dosyalarına dokunulmaz.	Bytropolis will be removed from this computer. The folders and files you scanned will not be touched.
+uninstall.wipe	Ayarlarımı ve şehir geçmişimi de sil	Also delete my settings and city history
+uninstall.go	Kaldır	Uninstall
+uninstall.running	Bytropolis hâlâ açık. Kapatıp yeniden dene.	Bytropolis is still running. Close it and try again.
+
+# Güncelleme
+settings.update	Güncelleme	Updates
+settings.windows	Windows	Windows
+update.check	Sürümü kontrol et	Check for updates
+update.restart	Şimdi yeniden başlat	Restart now
+update.skip	Bu sürümü atla	Skip this version
+update.auto	Yeni sürümleri arka planda indir	Download new versions in the background
+update.channel	Kanal	Channel
+update.channel.stable	Kararlı	Stable
+update.channel.beta	Beta	Beta
+update.installed	Kurulu sürüm: {0}	Installed version: {0}
+update.last	Son kontrol: {0}	Last check: {0}
+update.never	henüz yapılmadı	not yet
+update.checking	Kontrol ediliyor…	Checking…
+update.upToDate	Güncelsin.	You are up to date.
+update.available	{0} sürümü var.	Version {0} is available.
+update.downloading	{0} sürümü iniyor: %{1}	Downloading version {0}: {1}%
+update.ready	{0} sürümü hazır. Bir sonraki açılışta kurulur.	Version {0} is ready. It will be installed the next time you open the app.
+update.readyToast	{0} sürümü indi, bir sonraki açılışta kurulacak.	Version {0} is downloaded and will be installed next time.
+update.couldNot	Kontrol edilemedi.	Could not check.
+update.reason.offline	İnternete ya da GitHub'a ulaşılamadı.	The internet or GitHub could not be reached.
+update.reason.limit	GitHub bir süreliğine isteği geri çevirdi. Bir saat sonra yeniden dene.	GitHub turned the request down for now. Try again in an hour.
+update.reason.integrity	İnen paket doğrulanamadı, kurulmadı.	The downloaded package failed verification and was not installed.
+update.reason.space	Diskte yeterli yer yok.	There is not enough disk space.
+update.reason.other	Beklenmeyen bir hata oldu, ayrıntı günlükte.	An unexpected error occurred; details are in the log.
+update.notInstalled	Bu kopya kurulum sihirbazıyla kurulmamış, kendini güncelleyemez.	This copy was not installed with the setup wizard and cannot update itself.
+update.busy	Tarama ya da dosya işlemi sürüyor. Bitince yeniden başlatabilirsin.	A scan or file operation is running. You can restart when it finishes.
+update.fullScreen	Tam ekran bir uygulama açık. Onu kapatınca yeniden dene.	A full-screen app is open. Close it and try again.
+update.rolledBack	Önceki sürüme dönüldü	Went back to the previous version
+update.rolledBackText	{0} sürümü iki kez açılamadı. {1} sürümü ve güncellemeden önceki ayarların geri yüklendi. {0} bir daha önerilmeyecek.	Version {0} failed to open twice. Version {1} and your settings from before the update were restored. {0} will not be offered again.
+update.failed	Güncelleme kurulamadı	The update was not installed
+update.problem.missing	İndirilen paket yerinde değildi. Uygulama eskisi gibi çalışıyor, sonraki kontrolde yeniden inecek.	The downloaded package was missing. The app still works as before and will download it again.
+update.problem.hash	İndirilen paket değişmiş, bu yüzden kurulmadı. Sonraki kontrolde yeniden inecek.	The downloaded package had changed, so it was not installed. It will be downloaded again.
+update.problem.previous	Geri dönüş paketi hazır olmadığı için kurulmadı. Sonraki kontrolde yeniden denenecek.	It was not installed because the fallback package was not ready. It will be tried again.
+update.problem.apply	Kurulum tamamlanamadı, eski sürüm yerinde kaldı.	The installation could not finish; the old version is still in place.
+update.problem.rollback	Yeni sürüm açılamadı ve önceki sürüme dönülemedi. Kurulum sihirbazını yeniden indirip çalıştırman gerekebilir. Ayarların duruyor.	The new version could not open and the previous one could not be restored. You may need to download and run the setup wizard again. Your settings are kept.
+news.title	Yenilikler	What's new
+news.heading	{0} sürümündeki yenilikler	What's new in version {0}
+windows.menu	Gezgin'de klasörlere sağ tıklayınca "Bytropolis'te aç" görünsün	Show "Open in Bytropolis" when right-clicking folders in Explorer
+windows.menuText	Bytropolis'te aç	Open in Bytropolis
+windows.start	Windows ile birlikte arka planda başlat	Start with Windows in the background
+
+# Kurulum sihirbazı
+setup.title	Bytropolis Kurulumu	Bytropolis Setup
+setup.name.welcome	Hoş geldin	Welcome
+setup.name.license	Lisans	License
+setup.name.folder	Konum	Location
+setup.name.parts	Bileşenler	Components
+setup.name.summary	Özet	Summary
+setup.name.working	Kurulum	Installing
+setup.name.done	Bitti	Done
+setup.next	İleri	Next
+setup.back	Geri	Back
+setup.install	Kur	Install
+setup.finish	Bitir	Finish
+setup.close	Kapat	Close
+setup.welcome.title	Diskin bir şehre dönüşmek üzere	Your disk is about to become a city
+setup.welcome.text	Bytropolis klasörlerini mahalle, dosyalarını bina olarak gösterir. Kurulum birkaç adım sürer ve hiçbir dosyana dokunmaz.	Bytropolis shows your folders as neighborhoods and your files as buildings. Setup takes a few steps and does not touch any of your files.
+setup.welcome.version	Kurulacak sürüm: {0}	Version to install: {0}
+setup.newer.text	Daha yeni bir sürüm var: {0}. Bu dosya {1} sürümünü kurar.	A newer version is available: {0}. This file installs {1}.
+setup.newer.get	{0} sürümünü indir ve onu kur	Download and install {0}
+setup.newer.title	Yeni sürüm indiriliyor	Downloading the new version
+setup.license.title	Lisans	License
+setup.license.text	Bytropolis açık kaynaklıdır ve MIT lisansıyla dağıtılır.	Bytropolis is open source and released under the MIT license.
+setup.license.accept	Kabul ediyorum	I accept
+setup.folder.title	Nereye kurulsun?	Where should it be installed?
+setup.folder.text	Yalnız senin hesabına kurulur, yönetici izni gerekmez.	It is installed for your account only and needs no administrator rights.
+setup.folder.pick	Başka klasör seç	Choose another folder
+setup.folder.space	Gereken: {0}. Boş: {1}.	Needed: {0}. Free: {1}.
+setup.bad.path	Bu klasöre kurulamaz. Bu bilgisayardaki bir klasörün tam yolunu yaz.	Cannot install here. Enter the full path of a folder on this computer.
+setup.bad.long	Klasör yolu çok uzun. Daha kısa bir yer seç.	The folder path is too long. Choose a shorter one.
+setup.bad.full	Bu klasörde başka dosyalar var. Onlara karışmamak için boş ya da yeni bir klasör seç.	This folder already has other files. Choose an empty or new folder so they are left alone.
+setup.bad.space	Bu diskte yeterli boş alan yok.	There is not enough free space on this disk.
+setup.bad.denied	Bu klasöre yazma iznin yok.	You do not have permission to write to this folder.
+setup.parts.title	Neler kurulsun?	What should be installed?
+setup.parts.app	Bytropolis (zorunlu)	Bytropolis (required)
+setup.parts.desktop	Masaüstü kısayolu	Desktop shortcut
+setup.parts.start	Başlat menüsü kısayolu	Start menu shortcut
+setup.parts.menu	Gezgin sağ tık menüsü: "Bytropolis'te aç"	Explorer right-click menu: "Open in Bytropolis"
+setup.parts.auto	Windows ile birlikte başlat	Start with Windows
+setup.summary.title	Hazır	Ready
+setup.summary.where	Konum	Location
+setup.summary.what	Kurulacaklar	To be installed
+setup.summary.over	Bu klasördeki Bytropolis'in yerine kurulacak. Ayarların ve geçmişin korunur.	This replaces the Bytropolis in this folder. Your settings and history are kept.
+setup.summary.webview	Şehri çizmek için gereken Microsoft Edge WebView2 Runtime da Microsoft'tan indirilip kurulacak.	Microsoft Edge WebView2 Runtime, needed to draw the city, will also be downloaded from Microsoft and installed.
+setup.summary.admin	Yönetici izni istenmez.	Administrator rights are not requested.
+setup.working.title	Şehir kuruluyor	Building the city
+setup.step.unpack	Kurulum paketi hazırlanıyor	Preparing the package
+setup.step.copy	Dosyalar yerleştiriliyor	Placing files
+setup.step.webview	Microsoft Edge WebView2 Runtime kuruluyor	Installing Microsoft Edge WebView2 Runtime
+setup.step.links	Kısayollar ekleniyor	Adding shortcuts
+setup.step.undo	Yapılanlar geri alınıyor	Undoing changes
+setup.step.done	Tamamlandı	Finished
+setup.left	Yaklaşık {0} saniye kaldı	About {0} seconds left
+setup.askCancel	Kurulum yarıda kesilsin mi? Şimdiye kadar yapılanlar geri alınır.	Stop the installation? What has been done so far will be undone.
+setup.cannotCancel	Var olan kurulumun üzerine yazılıyor. Uygulama yarım kalmasın diye bu adım kesilemez, az sonra biter.	The existing installation is being replaced. This step cannot be stopped so the app is not left half-installed; it will finish shortly.
+setup.canceled	Kurulumu sen durdurdun.	You stopped the installation.
+setup.done.title	Bytropolis kuruldu	Bytropolis is installed
+setup.done.text	İlk açılışta gezmek istediğin diski ya da klasörü seçeceksin.	The first time it opens, you will choose the disk or folder to explore.
+setup.done.launch	Bytropolis'i şimdi aç	Open Bytropolis now
+setup.failed.title	Kurulum tamamlanmadı	Setup did not finish
+setup.failed.text	Yapılan değişiklikler geri alındı. Dosyalarına dokunulmadı.	The changes were undone. Your files were not touched.
+setup.error.payload	Bu dosya kurulum paketini içermiyor. Yeniden indir.	This file does not contain the installation package. Download it again.
+setup.error.install	Dosyalar yerleştirilemedi (kod {0}). Virüs programı engellemiş ya da disk dolmuş olabilir.	The files could not be placed (code {0}). An antivirus may have blocked it, or the disk may be full.
+setup.error.webview	Microsoft Edge WebView2 Runtime kurulamadı. İnternet bağlantını kontrol edip yeniden dene.	Microsoft Edge WebView2 Runtime could not be installed. Check your internet connection and try again.
+setup.error.signature	İndirilen WebView2 dosyasının Microsoft imzası doğrulanamadı, çalıştırılmadı.	The Microsoft signature of the downloaded WebView2 file could not be verified, so it was not run.
+setup.error.hash	İndirilen dosya doğrulanamadı, çalıştırılmadı.	The downloaded file could not be verified, so it was not run.
+setup.error.other	Beklenmeyen bir hata oldu.	An unexpected error occurred.
+basket.past	Geçmişteki bir şehirde değişiklik yapılamaz. Bugüne dön.	A past city cannot be changed. Return to today.
+basket.scanning	Tarama bitince sepete ekleyebilirsin.	You can add this once the scan finishes.
+basket.inside	{0} zaten sepette, bu da onun içinde.	{0} is already in the basket, and this is inside it.
+basket.checking	Sepettekiler diskte yeniden kontrol ediliyor.	Rechecking the basket on disk.
+zone.root	Sürücünün kökü silinemez ve taşınamaz.	The root of a drive cannot be deleted or moved.
+zone.system	Windows'a ya da programlara ait. Silinemez ve taşınamaz.	Belongs to Windows or installed programs. It cannot be deleted or moved.
+zone.own	Bytropolis'in kendi dosyaları. Silinemez ve taşınamaz.	Bytropolis's own files. They cannot be deleted or moved.
+zone.profile	Kullanıcı klasörünün temel yerlerinden biri. İçindekiler tek tek seçilebilir.	One of the main folders of the user profile. You can pick items inside it.
+zone.user	Bunu koruma listene sen ekledin ya da içinde koruduğun bir yer var.	You added this to your protected list, or it contains a place you protect.
+zone.appData	Uygulama verisi	App data
+zone.unclear	Yolun gerçekte nereyi gösterdiği anlaşılamadı, bu yüzden dokunulmadı.	It is not clear where this path really points, so it was left alone.
+zone.link	Bu bir bağ, başka bir yeri gösteriyor. Bağlara dokunulmaz.	This is a link to another place. Links are left alone.
+warn.cloud	Bu dosya buluttan ve diğer cihazlarından da silinir.	This file will also be deleted from the cloud and your other devices.
+warn.git	İçinde Git deposu var. Gönderilmemiş değişiklikler ve bütün geçmiş gider.	Contains a Git repository. Unpushed changes and the whole history would go.
+warn.project	Bir Git projesinin içinde. Kaydedilmemiş değişiklik olabilir.	Inside a Git project. There may be uncommitted changes.
+warn.appData	Uygulama verisi. Silinirse bir programın ayarları ya da kayıtları kaybolabilir.	App data. Deleting it may lose a program's settings or saved data.
+outcome.Done	Tamam	Done
+outcome.Forbidden	Yasak bölgede, dokunulmadı	In a forbidden zone, left alone
+outcome.Changed	Taramadan beri değişmiş, atlandı	Changed since the scan, skipped
+outcome.Gone	Artık yerinde değil	No longer there
+outcome.InUse	Kullanımda, bir program açık tutuyor	In use by a program
+outcome.Denied	Windows izin vermedi	Windows denied access
+outcome.NoBin	Geri Dönüşüm Kutusu'na gideceği kesin değil	Not certain to reach the Recycle Bin
+outcome.Unread	Okunamıyor ya da içinde okunamayan bir yer var	Cannot be read, or contains a part that cannot be read
+outcome.CloudOnly	Yalnız bulutta olan dosya içeriyor	Contains files that are only in the cloud
+outcome.LastCopy	Son kopya, korunuyor	Last copy, kept
+outcome.NoSpace	Hedefte yeterli yer yok	Not enough space at the destination
+outcome.Exists	Orada aynı adda bir şey var, üstüne yazılmadı	Something with the same name is there, not overwritten
+outcome.Canceled	Durduruldu, dokunulmadı	Stopped, left alone
+outcome.Failed	Windows işlemi tamamlayamadı	Windows could not complete the operation
+outcome.NotRecycled	Silindi ama Geri Dönüşüm Kutusu'nda bulunamadı	Deleted, but not found in the Recycle Bin
+bin.drive	Bu sürücüde Geri Dönüşüm Kutusu yok, Windows kalıcı silerdi	This drive has no Recycle Bin, Windows would delete permanently
+bin.off	Geri Dönüşüm Kutusu bu sürücüde kapalı, Windows kalıcı silerdi	The Recycle Bin is off for this drive, Windows would delete permanently
+bin.unknown	Geri Dönüşüm Kutusu ayarı okunamadı, işlem durduruldu	The Recycle Bin setting could not be read, so nothing was done
+bin.tooBig	Geri Dönüşüm Kutusu'na sığmıyor, Windows kalıcı silerdi	Too big for the Recycle Bin, Windows would delete permanently
+bin.full	Geri Dönüşüm Kutusu'nda yeterli yer yok. Eklenirse eskiler kalıcı silinirdi	Not enough room in the Recycle Bin. Adding it would permanently delete older items
+bin.refused	Windows kutuya koyamayacağını bildirdi, işlem iptal edildi	Windows reported it could not recycle this, so it was canceled
+bin.open	Geri Dönüşüm Kutusu'nu aç	Open Recycle Bin
+undo.gone	Kutuda bulunamadı. Kutu boşaltılmış olabilir.	Not found in the bin. It may have been emptied.
+undo.exists	Eski yerinde aynı adda başka bir şey var, üstüne yazılmadı	Something else with the same name is at the old place, not overwritten
+undo.nothing	Geri alınacak bir şey kalmamış	There is nothing left to undo
+undo.partly	Hepsi geri alınamadı	Not everything could be restored
+undo.openBin	Geri Dönüşüm Kutusu'nu açıp elle bakabilirsin.	You can open the Recycle Bin and look for yourself.
+undo.done	{0} öğe eski yerine döndü.	{0} items are back in place.
+undo.doneMove	{0} öğe eski yerine döndü. Taşınan kopya yeni yerinde de duruyor.	{0} items are back in place. The moved copy is still at the new place too.
+move.pick	Nereye taşınsın?	Where should it go?
+move.link	İçinde bağ (junction ya da sembolik bağ) var, taşınmadı	Contains a link (junction or symbolic link), not moved
+move.badFolder	Bu klasöre taşınamaz, korunan bir yer	Cannot move into this folder, it is protected
+move.sameDrive	Zaten bu sürücüde. Taşıma yalnız başka bir sürücüye yapılır	Already on this drive. Moving only works to another drive
+move.exists	Hedefte aynı adda bir şey var, üstüne yazılmadı	Something with the same name exists at the destination, not overwritten
+move.leftover	Hedefte yarım kalmış bir kopya var, önce ona bak	There is an unfinished copy at the destination, check it first
+move.mismatch	Kopya aslıyla aynı çıkmadı. Kopya kaldırıldı, aslına dokunulmadı	The copy did not match. It was removed and the original left alone
+move.leftOriginal	Kopyalandı ama aslı kutuya gönderilemedi, iki yerde de duruyor	Copied, but the original could not be recycled, so it is in both places
+confirm.title	Silmeden önce son bakış	A last look before deleting
+confirm.moveTitle	Taşımadan önce son bakış	A last look before moving
+confirm.head	{0} öğe, {1:N0} dosya, {2}	{0} items, {1:N0} files, {2}
+confirm.moveHead	{0} öğe taşınacak: {1:N0} dosya, {2}	Moving {0} items: {1:N0} files, {2}
+confirm.none	Hiçbiri işleme alınamıyor	None of these can be processed
+confirm.about	Bunlar Geri Dönüşüm Kutusu'na gidecek. Kutuyu boşaltana kadar geri alabilirsin, alan da o zaman boşalır.	These will go to the Recycle Bin. You can undo until you empty it, and that is when the space is freed.
+confirm.moveAbout	Hedef: {0}. Önce kopyalanır, içeriği karşılaştırılır, sonra eskisi Geri Dönüşüm Kutusu'na gider.	Destination: {0}. Files are copied, compared, and then the originals go to the Recycle Bin.
+confirm.item	Öğe	Item
+confirm.where	Yeri	Location
+confirm.files	Dosya	Files
+confirm.size	Boyut	Size
+confirm.note	Uyarı	Warning
+confirm.list	İşleme alınacaklar	Items to process
+confirm.stayList	Dokunulmayacaklar	Items left alone
+confirm.warnCount	{0} öğe:	{0} items:
+confirm.stay	{0} öğeye dokunulmayacak:	{0} items will be left alone:
+confirm.yes	{0} öğeyi kutuya gönder	Recycle {0} items
+confirm.moveYes	{0} öğeyi taşı	Move {0} items
+work.recycling	Geri Dönüşüm Kutusu'na gönderiliyor	Sending to the Recycle Bin
+work.moving	Taşınıyor	Moving
+work.stop	Durdur	Stop
+work.stopAbout	Durdurursan sıradaki öğelere dokunulmaz, bitenler yerinde kalır.	If you stop, the remaining items are left alone and finished ones stay as they are.
+work.recycled	{0} öğe kutuya gitti, {1}	{0} items recycled, {1}
+work.moved	{0} öğe taşındı, {1}	{0} items moved, {1}
+result.title	İşlem sonucu	Result
+result.recycled	{0} öğe kutuya gitti, {1} öğe kaldı	{0} items recycled, {1} left
+result.moved	{0} öğe taşındı, {1} öğe kaldı	{0} items moved, {1} left
+result.group	{0} öğe: {1}	{0} items: {1}
+result.lost	Bazı öğeler silindi ama kutuda bulunamadı. Bunlar geri alınamayabilir.	Some items were deleted but are not in the bin. They may not be recoverable.
+result.why	Neden	Reason
+history.empty	Henüz hiçbir şey silinmedi ya da taşınmadı.	Nothing has been deleted or moved yet.
+history.about	Yalnız bu bilgisayarda durur. Bir satır seçip o işlemi bütünüyle geri alabilirsin.	Kept only on this computer. Pick a row to undo that whole operation.
+history.when	Zaman	When
+history.what	İşlem	Operation
+history.result	Sonuç	Result
+history.Recycle	Silme	Delete
+history.Move	Taşıma	Move
+history.Restore	Silme	Delete
+history.restored	Geri alındı	Undone
+history.unfinished	Yarıda kaldı, sonucu bilinmiyor	Interrupted, result unknown
+history.undo	Bu işlemi geri al	Undo this operation
+history.clear	Geçmişi sil	Clear history
+history.clearAsk	Geçmiş silinirse buradan geri alma da kalkar. Kutudaki dosyalara dokunulmaz.	Clearing the history also removes undo from here. Files in the bin are not touched.
+settings.protection	Koruma	Protection
+settings.builtIn	Windows, Program Files, ProgramData, sürücü ve kullanıcı kökleri, önyükleme dosyaları ve Bytropolis'in kendi klasörleri her zaman korunur. Bu kapatılamaz.	Windows, Program Files, ProgramData, drive and user roots, boot files and Bytropolis's own folders are always protected. This cannot be turned off.
+settings.protected	Senin korudukların	Your protected folders
+settings.protectedAbout	Buradaki klasörlerden hiçbir şey silinmez ve taşınmaz.	Nothing in these folders is deleted or moved.

@@ -8,6 +8,7 @@ using Bytropolis.Core;
 using Bytropolis.Core.Rules;
 using Bytropolis.Operations;
 using Bytropolis.Storage;
+using Bytropolis.Updating;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -17,12 +18,16 @@ namespace Bytropolis.App;
 
 public static class Program
 {
+    public static IServiceProvider Services { get; private set; } = null!;
+
     [STAThread]
     public static int Main(string[] args)
     {
         var start = StartOptions.Parse(args);
         using var single = new SingleInstance(start);
         if (!single.IsFirst) return 0;
+        // İndirilen sürümü Velopack değil bekçi kurar; geri dönüş ancak böyle güvence altında (K-02).
+        Velopack.VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
 
         Directory.CreateDirectory(AppPaths.Logs);
         Log.Logger = new LoggerConfiguration()
@@ -43,14 +48,23 @@ public static class Program
             .AddSingleton(_ => KnownLocations.FromSystem())
             .AddSingleton<FolderRules>()
             .AddSingleton<AppOwner>()
+            .AddSingleton(_ => new Database())
+            .AddSingleton<ChangeLog>()
             .AddSingleton<WebBridge>()
             .AddSingleton<Appearance>()
             .AddSingleton<CityController>()
+            .AddSingleton<UpdateService>()
+            .AddSingleton<UpdateUi>()
             .AddSingleton<MainWindow>();
         using var host = builder.Build();
+        Services = host.Services;
 
         var app = new App();
         app.InitializeComponent();
+#if DEBUG
+        // Görünmeyen masaüstünde alınan ekran görüntüleri ancak böyle dolu çıkar.
+        if (Environment.GetEnvironmentVariable("BYTROPOLIS_DEBUG_PORT") is { Length: > 0 }) System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+#endif
         app.DispatcherUnhandledException += (_, e) => { e.Handled = true; Crash(e.Exception); };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Fatal(e.ExceptionObject as Exception, "Yakalanmamış hata");
         TaskScheduler.UnobservedTaskException += (_, e) => { Log.Error(e.Exception, "Gözlenmemiş görev hatası"); e.SetObserved(); };
@@ -61,9 +75,13 @@ public static class Program
         Log.Information("Bytropolis {Version} açıldı", AppInfo.Version);
 
         var window = host.Services.GetRequiredService<MainWindow>();
+        _ = host.Services.GetRequiredService<UpdateUi>();
+        if (new Shared.Install(Path.GetDirectoryName(AppContext.BaseDirectory.TrimEnd('\\'))!) is { Exists: true } install) Shared.Integration.OwnUninstall(install.Root);
         single.Listen(o => app.Dispatcher.BeginInvoke(() => window.BringForward(o)));
         window.Show();
         var code = app.Run();
+        // Şehir görünmeden kullanıcı kapattıysa bu bozuk açılış sayılmaz.
+        Shared.GuardState.MarkClosed(AppPaths.Guard);
         Log.CloseAndFlush();
         return code;
     }

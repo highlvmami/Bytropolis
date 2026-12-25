@@ -2,9 +2,14 @@
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Yalnız deneme paketleri: dotnet publish -p:TrialFeed=true. Yayın paketinde başka kaynak seçme yolu derlenmez (G7). -->
+    <DefineConstants Condition="'$(TrialFeed)' == 'true'">$(DefineConstants);TRIAL_FEED</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/*.cs" />
     <ProjectReference Include="../Bytropolis.Core/Bytropolis.Core.csproj" />
+    <ProjectReference Include="../Bytropolis.Storage/Bytropolis.Storage.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.*" />
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 </Project>

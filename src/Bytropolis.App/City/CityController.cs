@@ -46,10 +46,11 @@ public sealed partial class CityController
     private bool _stale, _demo, _wired, _visible = true, _ready;
 
     public CityController(WebBridge bridge, SettingsStore settings, Appearance appearance, TreeCache cache, KnownLocations places, FolderRules rules,
-        AppOwner owner, StartOptions start, ILogger<CityController> log)
+        AppOwner owner, StartOptions start, ChangeLog history, ILogger<CityController> log)
     {
         (_bridge, _settings, _appearance, _cache, _places, _rules, _owner, _start, _log) = (bridge, settings, appearance, cache, places, rules, owner, start, log);
         _policy = NewPolicy();
+        (_history, _warnings, _changer) = (history, new(rules, Warnings.CloudRoots()), new(() => _policy));
         settings.Changed += _ => { _policy = NewPolicy(); _tags.Clear(); SendSettings(); };
         appearance.Changed += SendSettings;
         // Pencere ve WebView2 açılırken son şehir okunup planlanır, sahne hazır olunca yalnız gönderilir.
@@ -143,8 +144,8 @@ public sealed partial class CityController
         SendDrives();
         SendBasket();
         AfterStart();
-        if (_start.Demo) { OpenDemo(); return; }
-        if (_start.Path is { } p) { OpenPath(p); return; }
+        if (_start.Demo) { Healthy(); OpenDemo(); return; }
+        if (_start.Path is { } p) { Healthy(); OpenPath(p); return; }
         // Son bakılan şehir önbellekten hemen açılır, arkada yenilenir.
         if (_held is { } city && _tree is { } t)
         {
@@ -155,6 +156,7 @@ public sealed partial class CityController
             return;
         }
         _held = null;
+        Healthy();
         if (_settings.Current.LastTarget is { } last && _cache.ScannedAt(last) is not null && Directory.Exists(last)) Open(last);
         else _bridge.Send("start", new { });
     }

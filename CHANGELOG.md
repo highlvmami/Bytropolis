@@ -13,6 +13,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - 2D plan görünümü ve listeler: en büyük dosyalar, klasörler, türler, geçici ve terk edilmiş olanlar
 - Gezinme: fare ve klavye, sokakta yürüyüş, anında arama, birleşen filtreler, bina ve mahalle kartı, yer imleri (1–9 tuşları)
 - Terk edilmiş binalar, geliştirici çıktıları ve bilinen önbellekler işaretlenir, her birinin ne olduğu yazar
+- Kurulum sihirbazı: dil, lisans, konum, bileşenler, ilerleme ve geri alma; yönetici izni istemez
+- Güncelleme: arka planda kontrol ve indirme, sürüm atlama, beta kanalı, Yenilikler kartı
+- Açılamayan sürümden kendiliğinden geri dönüş; ayarlar ve geçmiş yedekten gelir
+- Yasak bölgeler: Windows, programlar, sürücü ve profil kökleri, önyükleme dosyaları ve kendi eklediklerin korunur
+- Temizlik sepeti, silmeden önce onay penceresi, Geri Dönüşüm Kutusu'na gönderme, geri alma ve işlem geçmişi
+- Başka sürücüye doğrulayarak taşıma
 
 ### Düzeltildi
 - Windows'un sıkıştırdığı dosyalar (ör. Edge) diskte 0 bayt görünüyordu

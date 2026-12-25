@@ -65,25 +65,25 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | K6 | Bir grubun bütün kopyaları asla birlikte silinemez | 7 | Bekliyor |  |  |
 | K7 | Kazanılacak alan doğru hesaplanır | 7 | Bekliyor |  |  |
 | K8 | Tarama düşük öncelikte çalışır, duraklatılabilir, sonuçları önbelleğe alınır | 7 | Bekliyor |  |  |
-| D1 | Temizlik sepeti | 6 | Bekliyor |  |  |
-| D2 | Silmeden önce yerel WPF onay penceresi | 6 | Bekliyor |  |  |
-| D3 | Bütün silmeler Geri Dönüşüm Kutusu'na gider | 6 | Bekliyor |  |  |
-| D4 | Dosya kutuya sığmıyorsa, kutu kapalıysa veya sürücü desteklemiyorsa (ağ sürücüsü, bazı USB'ler) Windows dosyayı kalıcı silebilir | 6 | Bekliyor |  |  |
-| D5 | Silme anında dosyayı yeniden doğrula | 6 | Bekliyor |  |  |
-| D6 | Yolu gerçek hedefine çözüp kontrol et | 6 | Bekliyor |  |  |
-| D7 | Yıkılan binalar için "Geri al" | 6 | Bekliyor |  |  |
-| D8 | İşlem geçmişi | 6 | Bekliyor |  |  |
-| D9 | Kısmi başarısızlık net raporlanır | 6 | Bekliyor |  |  |
-| D10 | OneDrive klasöründeki dosyalar için ayrı uyarı | 6 | Bekliyor |  |  |
-| D11 | `.git` klasörleri ve içinde kaydedilmemiş değişiklik olabilecek projeler için ek uyarı | 6 | Bekliyor |  |  |
-| D12 | Taşıma seçeneği | 6 | Bekliyor |  |  |
-| Y1 | Buralarda silme ve taşıma tamamen kapalıdır | 6 | Bekliyor |  |  |
-| Y2 | Bu yolları sabit "C:\Windows" diye yazma, sistemden öğren | 6 | Bekliyor |  |  |
-| Y3 | Görünüm | 6 | Bekliyor |  |  |
-| Y4 | Kontrol çekirdek katmandadır | 6 | Bekliyor |  |  |
-| Y5 | AppData "dikkat bölgesi"dir | 6 | Bekliyor |  |  |
-| Y6 | Kullanıcı kendi korumalı klasörlerini ekleyebilir | 6 | Bekliyor |  |  |
-| Y7 | Kural belirsizse reddet | 6 | Bekliyor |  |  |
+| D1 | Temizlik sepeti | 6 | Bitti | Uygulamada denendi | Onayda varsayılan düğme İptal |
+| D2 | Silmeden önce yerel WPF onay penceresi | 6 | Bitti | Uygulamada denendi | Onayda varsayılan düğme İptal |
+| D3 | Bütün silmeler Geri Dönüşüm Kutusu'na gider | 6 | Test edildi | ChangeTests | Gerçek kutuyla, geçici klasörde |
+| D4 | Dosya kutuya sığmıyorsa, kutu kapalıysa veya sürücü desteklemiyorsa (ağ sürücüsü, bazı USB'ler) Windows dosyayı kalıcı silebilir | 6 | Test edildi | ChangeTests | Kapalı ve dolu kutu taklit edildi; USB ve ağda denenmedi |
+| D5 | Silme anında dosyayı yeniden doğrula | 6 | Test edildi | ChangeTests | Gerçek kutuyla, geçici klasörde |
+| D6 | Yolu gerçek hedefine çözüp kontrol et | 6 | Test edildi | ChangeTests | Gerçek kutuyla, geçici klasörde |
+| D7 | Yıkılan binalar için "Geri al" | 6 | Test edildi | ChangeTests | Gerçek kutuyla, geçici klasörde |
+| D8 | İşlem geçmişi | 6 | Test edildi | StorageTests |  |
+| D9 | Kısmi başarısızlık net raporlanır | 6 | Test edildi | ChangeTests |  |
+| D10 | OneDrive klasöründeki dosyalar için ayrı uyarı | 6 | Test edildi | StorageTests | Gerçek OneDrive dosyasıyla denenmedi |
+| D11 | `.git` klasörleri ve içinde kaydedilmemiş değişiklik olabilecek projeler için ek uyarı | 6 | Test edildi | StorageTests | Gerçek OneDrive dosyasıyla denenmedi |
+| D12 | Taşıma seçeneği | 6 | Yapılıyor | ChangeTests | İkinci sürücü olmadığı için uçtan uca denenmedi |
+| Y1 | Buralarda silme ve taşıma tamamen kapalıdır | 6 | Test edildi | ProtectionTests |  |
+| Y2 | Bu yolları sabit "C:\Windows" diye yazma, sistemden öğren | 6 | Test edildi | ProtectionTests |  |
+| Y3 | Görünüm | 6 | Bitti | Uygulamada görüldü |  |
+| Y4 | Kontrol çekirdek katmandadır | 6 | Test edildi | ProtectionTests |  |
+| Y5 | AppData "dikkat bölgesi"dir | 6 | Test edildi | ProtectionTests |  |
+| Y6 | Kullanıcı kendi korumalı klasörlerini ekleyebilir | 6 | Test edildi | ProtectionTests |  |
+| Y7 | Kural belirsizse reddet | 6 | Test edildi | ProtectionTests |  |
 | Z1 | Tarama sonrası anlık görüntü | 9 | Bekliyor |  |  |
 | Z2 | Alttaki zaman çubuğuyla geçmişe gidilir, şehir o günkü haline döner | 9 | Bekliyor |  |  |
 | Z3 | "Geçen aydan beri ne büyüdü?" görünümü | 9 | Bekliyor |  |  |
@@ -97,29 +97,29 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | E5 | Şehir temaları | 10 | Bekliyor |  |  |
 | E6 | Fotoğraf modu | 10 | Bekliyor |  |  |
 | E7 | Küçük sürpriz | 10 | Bekliyor |  |  |
-| G1 | Her açılışta, ilk açılış dahil, arka planda sürüm kontrolü | 5 | Bekliyor |  |  |
-| G2 | Uygulama açık kaldıkça 6 saatte bir kontrol | 5 | Bekliyor |  |  |
-| G3 | Ayarlarda "Sürümü kontrol et" düğmesi | 5 | Bekliyor |  |  |
-| G4 | Ayarlarda kurulu sürüm, son kontrol zamanı ve kanal (kararlı / beta) görünür | 5 | Bekliyor |  |  |
-| G5 | Yeni sürüm arka planda iner | 5 | Bekliyor |  |  |
-| G6 | Otomatik güncelleme kapatılabilir, "bu sürümü atla" seçeneği vardır | 5 | Bekliyor |  |  |
-| G7 | Yalnızca bu repodan ve HTTPS ile indirilir | 5 | Bekliyor |  |  |
-| G8 | Uygulamaya GitHub token'ı gömme | 5 | Bekliyor |  |  |
-| G9 | Bozuk güncellemede geri dönüş | 5 | Bekliyor |  |  |
-| G10 | G9 kontrolü ana uygulama hiç açılamasa bile çalışmalı | 5 | Bekliyor |  |  |
-| G11 | Veritabanı şeması sürümlü olsun, geçişler işlem (transaction) içinde yapılsın | 5 | Bekliyor |  |  |
-| G12 | Güncelleme sonrası bir kez "Yenilikler" kartı | 5 | Bekliyor |  |  |
-| W1 | Markalı, sade, TR/EN sihirbaz | 5 | Bekliyor |  |  |
-| W2 | Konum seçimi, gereken alan ve boş alan | 5 | Bekliyor |  |  |
-| W3 | Bileşenler ve boyutları | 5 | Bekliyor |  |  |
-| W4 | Gerçek ilerleme, o anki işlem ve kalan süre | 5 | Bekliyor |  |  |
-| W5 | Sihirbaz açılırken daha yeni bir sürüm var mı diye bakar, varsa onu kurmayı önerir | 5 | Bekliyor |  |  |
-| W6 | Varsayılan kurulum kullanıcıya özel, yönetici izni istemez | 5 | Bekliyor |  |  |
-| W7 | İptal veya hata durumunda yarım kalan kurulumu geri alır | 5 | Bekliyor |  |  |
-| W8 | WebView2 Runtime yoksa resmi kaynaktan kurar | 5 | Bekliyor |  |  |
-| W9 | Kaldırırken ayar ve geçmişin silinip silinmeyeceğini sorar | 5 | Bekliyor |  |  |
-| W10 | Velopack'in hazır kurulumu sihirbaz ekranı sunmayabilir | 5 | Bekliyor |  |  |
-| W11 | Kod imzası yoksa SmartScreen "bilinmeyen yayıncı" uyarısı çıkabilir | 5 | Bekliyor |  |  |
+| G1 | Her açılışta, ilk açılış dahil, arka planda sürüm kontrolü | 5 | Bitti | Yerel yayın kaynağıyla denendi |  |
+| G2 | Uygulama açık kaldıkça 6 saatte bir kontrol | 5 | Bitti | Yerel yayın kaynağıyla denendi |  |
+| G3 | Ayarlarda "Sürümü kontrol et" düğmesi | 5 | Yapılıyor | Kod var | Ayar sekmesi elle denenecek |
+| G4 | Ayarlarda kurulu sürüm, son kontrol zamanı ve kanal (kararlı / beta) görünür | 5 | Yapılıyor | Kod var | Ayar sekmesi elle denenecek |
+| G5 | Yeni sürüm arka planda iner | 5 | Bitti | Yerel yayın kaynağıyla denendi |  |
+| G6 | Otomatik güncelleme kapatılabilir, "bu sürümü atla" seçeneği vardır | 5 | Yapılıyor | Kod var | Ayar sekmesi elle denenecek |
+| G7 | Yalnızca bu repodan ve HTTPS ile indirilir | 5 | Yapılıyor | Bozuk paket denendi | GitHub yayını olmadan canlı denenemez |
+| G8 | Uygulamaya GitHub token'ı gömme | 5 | Yapılıyor | Bozuk paket denendi | GitHub yayını olmadan canlı denenemez |
+| G9 | Bozuk güncellemede geri dönüş | 5 | Test edildi | GuardTests | Gerçek paketle de denendi |
+| G10 | G9 kontrolü ana uygulama hiç açılamasa bile çalışmalı | 5 | Test edildi | GuardTests | Gerçek paketle de denendi |
+| G11 | Veritabanı şeması sürümlü olsun, geçişler işlem (transaction) içinde yapılsın | 5 | Test edildi | StorageTests |  |
+| G12 | Güncelleme sonrası bir kez "Yenilikler" kartı | 5 | Bitti | Gerçek paketle görüldü |  |
+| W1 | Markalı, sade, TR/EN sihirbaz | 5 | Bitti | Gerçek paketle denendi |  |
+| W2 | Konum seçimi, gereken alan ve boş alan | 5 | Bitti | Gerçek paketle denendi |  |
+| W3 | Bileşenler ve boyutları | 5 | Bitti | Gerçek paketle denendi |  |
+| W4 | Gerçek ilerleme, o anki işlem ve kalan süre | 5 | Bitti | Gerçek paketle denendi |  |
+| W5 | Sihirbaz açılırken daha yeni bir sürüm var mı diye bakar, varsa onu kurmayı önerir | 5 | Yapılıyor | Kod var | Yayımlanmış sürüm olmadan denenemez |
+| W6 | Varsayılan kurulum kullanıcıya özel, yönetici izni istemez | 5 | Bitti | Gerçek paketle denendi |  |
+| W7 | İptal veya hata durumunda yarım kalan kurulumu geri alır | 5 | Yapılıyor | Kod var | İptal ve WebView2 olmayan bilgisayar denenmedi |
+| W8 | WebView2 Runtime yoksa resmi kaynaktan kurar | 5 | Yapılıyor | Kod var | İptal ve WebView2 olmayan bilgisayar denenmedi |
+| W9 | Kaldırırken ayar ve geçmişin silinip silinmeyeceğini sorar | 5 | Bitti | Gerçek paketle denendi |  |
+| W10 | Velopack'in hazır kurulumu sihirbaz ekranı sunmayabilir | 5 | Bitti | Gerçek paketle denendi |  |
+| W11 | Kod imzası yoksa SmartScreen "bilinmeyen yayıncı" uyarısı çıkabilir | 5 | Bekliyor |  | README'de açıklanacak |
 | A1 | İlk açılış turu | 10 | Bekliyor |  |  |
 | A2 | Türkçe ve İngilizce arayüz | 1 | Bitti | CoreTests |  |
 | A3 | Açık, koyu ve sistem teması | 1 | Bitti | CoreTests |  |

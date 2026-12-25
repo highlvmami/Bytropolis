@@ -30,6 +30,9 @@ public sealed class WebBridge(ILogger<WebBridge> log)
         };
     }
 
+    /// <summary>Pencere kapanırken: bundan sonra yollanan her şey sessizce düşer.</summary>
+    public void Detach() => _web = null;
+
     internal bool Receive(string json, IReadOnlyList<object> objects)
     {
         try

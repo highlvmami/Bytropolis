@@ -42,6 +42,7 @@ public partial class MainWindow : Window
     {
         if (!Quitting && _settings.Current.Tray) { e.Cancel = true; Hide(); return; }
         _city.Stop();
+        _bridge.Detach();
         Web.Dispose();
         System.Windows.Application.Current.Shutdown();
     }
@@ -80,7 +81,12 @@ public partial class MainWindow : Window
             if (Environment.GetEnvironmentVariable("BYTROPOLIS_DEBUG_PORT") is { Length: > 0 } port) options.AdditionalBrowserArguments += " --remote-debugging-port=" + int.Parse(port, System.Globalization.CultureInfo.InvariantCulture);
 #endif
             var environment = await CoreWebView2Environment.CreateAsync(null, AppPaths.Browser, options);
-            await Web.EnsureCoreWebView2Async(environment);
+            for (var tries = 0; ; tries++)
+            {
+                try { await Web.EnsureCoreWebView2Async(environment); break; }
+                // Yeniden başlatmada önceki kopyanın tarayıcı süreçleri klasörü bir süre bırakmayabilir.
+                catch (System.Runtime.InteropServices.COMException e) when (e.HResult == unchecked((int)0x800700AA) && tries < 20) { await Task.Delay(500); }
+            }
             var web = Web.CoreWebView2;
             Harden(web, root);
             _bridge.Attach(web);

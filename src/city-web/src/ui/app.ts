@@ -370,7 +370,7 @@ export class App {
   live(m: T.LiveMsg) {
     for (const e of m.events) {
       if (e.building >= 0) this.scene.effects.play(this.scene, e.building, e.kind === 'create' ? 'build' : e.kind === 'delete' ? 'demolish' : 'grow');
-      if (m.events.length <= 3) this.toast(t(`live.${e.kind}`, e.name));
+      if (!m.quiet && m.events.length <= 3) this.toast(t(`live.${e.kind}`, e.name));
     }
     if (m.summary) this.toast(t('live.many', m.summary.name, m.summary.count));
   }

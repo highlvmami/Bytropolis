@@ -3,9 +3,11 @@
     <Project Path="src/Bytropolis.App/Bytropolis.App.csproj" />
     <Project Path="src/Bytropolis.Core/Bytropolis.Core.csproj" />
     <Project Path="src/Bytropolis.Duplicates/Bytropolis.Duplicates.csproj" />
+    <Project Path="src/Bytropolis.Launcher/Bytropolis.Launcher.csproj" />
     <Project Path="src/Bytropolis.Layout/Bytropolis.Layout.csproj" />
     <Project Path="src/Bytropolis.Operations/Bytropolis.Operations.csproj" />
     <Project Path="src/Bytropolis.Scanning/Bytropolis.Scanning.csproj" />
+    <Project Path="src/Bytropolis.Setup/Bytropolis.Setup.csproj" />
     <Project Path="src/Bytropolis.Storage/Bytropolis.Storage.csproj" />
     <Project Path="src/Bytropolis.Updating/Bytropolis.Updating.csproj" />
   </Folder>

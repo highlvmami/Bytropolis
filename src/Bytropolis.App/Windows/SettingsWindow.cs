@@ -49,6 +49,9 @@ public sealed partial class SettingsWindow : Window
         Tab("settings.scan",
             Paths("settings.excluded", "settings.excludedAbout", S.Excluded, v => S with { Excluded = v }, patterns: true),
             Ui.Buttons(Ui.Button(_t["settings.rescan"], (_, _) => { _city.Rescan(); Close(); })));
+        Tab("settings.protection",
+            Ui.Text(_t["settings.builtIn"]),
+            Paths("settings.protected", "settings.protectedAbout", S.UserProtected, v => S with { UserProtected = v }, patterns: false));
         AddTabs((k, r) => Tab(k, r));
         tabs.SelectedIndex = tab;
         Content = tabs;
