@@ -15,34 +15,67 @@ export function declutter<T extends Placed>(items: T[], max: number): T[] {
 
 interface Label extends Placed { text: string; sub: string; cls: string }
 
-/** Mahalle ve bina adları (S9). */
+interface Shown extends Label { ax: number; ay: number; az: number; dx: number; dy: number }
+const V = new THREE.Vector3(), root = Math.sqrt;
+
+/** Mahalle ve bina adları (S9). Hangi adların görüneceği seyrek, yerleri her karede hesaplanır. */
 export class Labels {
   readonly el = h('div', { class: 'labels', 'aria-hidden': 'true' });
-  private pool: HTMLElement[] = []; private last = 0; enabled = true;
+  private pool: HTMLElement[] = []; private last = 0; private shown: Shown[] = []; private city?: City; private mark = ''; enabled = true;
 
   update(s: CityScene) {
-    const now = performance.now(); if (now - this.last < 60) return; this.last = now;
-    if (!s.city || !this.enabled) { this.show([]); return; }
-    const cam = s.cam.camera, w = s.canvas.clientWidth, hh = s.canvas.clientHeight, v = new THREE.Vector3(), all: (Label & { rank: number })[] = [];
-    const project = (x: number, y: number, z: number) => { v.set(x, y, z).project(cam); return v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 ? { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * hh } : null; };
-    const eye = s.cam.position, px = hh / (2 * Math.tan((cam.fov * Math.PI) / 360));
-    for (const d of s.city.districts) {
-      if (d.depth === 0) continue;
-      const dist = Math.hypot(d.x + d.w / 2 - eye.x, eye.y, d.z + d.d / 2 - eye.z), wide = (Math.min(d.w, d.d) / dist) * px;
-      if (wide < 60 || wide > hh * 1.6) continue;
-      const p = project(d.x + d.w / 2, s.plateTop(d.depth) + 0.5, d.z + d.d); if (!p) continue;
-      const text = this.tagged(d), lw = Math.min(200, text.length * 7.6 + 20);
-      all.push({ x: p.x - lw / 2, y: p.y - 18, w: lw, h: 36, text, sub: size(d.mb * 1048576), cls: d.flags & Flag.Protected ? 'district guarded' : 'district', rank: wide * (d.depth === 1 ? 3 : 1.4) });
+    if (!s.city || !this.enabled) { if (this.shown.length) this.show([]); return; }
+    const now = performance.now(), mark = `${s.selected},${s.hovered}`;
+    if (now - this.last > 160 || this.city !== s.city || this.mark !== mark) { this.last = now; this.city = s.city; this.mark = mark; this.show(this.choose(s)); }
+    this.shown.forEach((l, i) => {
+      const e = this.pool[i]!, p = this.project(s, l.ax, l.ay, l.az);
+      if (p) e.style.transform = `translate(${(p.x + l.dx).toFixed(1)}px,${(p.y + l.dy).toFixed(1)}px)`; else e.hidden = true;
+    });
+  }
+
+  private project(s: CityScene, x: number, y: number, z: number) {
+    V.set(x, y, z).project(s.cam.camera);
+    return V.z < 1 && V.x > -1 && V.x < 1 && V.y > -1 && V.y < 1 ? { x: (V.x * 0.5 + 0.5) * s.width, y: (-V.y * 0.5 + 0.5) * s.height } : null;
+  }
+
+  private choose(s: CityScene): Shown[] {
+    const hh = s.height, all: (Shown & { rank: number; mb: number })[] = [], city = s.city!;
+    const { x: ex, y: ey, z: ez } = s.cam.position, px = hh / (2 * Math.tan((s.cam.camera.fov * Math.PI) / 360));
+    const put = (ax: number, ay: number, az: number, dy: number, lw: number, lh: number, text: string, mb: number, cls: string, rank: number) => {
+      const p = this.project(s, ax, ay, az); if (p) all.push({ ax, ay, az, dx: -lw / 2, dy, x: p.x - lw / 2, y: p.y + dy, w: lw, h: lh, text, sub: '', mb, cls, rank });
+    };
+    if (s.cam.walking) {
+      // Sokakta yalnız gerçekten görülen yakın binaların adı yazar.
+      const near = city.buildings.filter((b) => (b.x + b.w / 2 - ex) ** 2 + (b.z + b.d / 2 - ez) ** 2 < (12 + Math.max(b.w, b.d)) ** 2).sort((a, b) => (a.x + a.w / 2 - ex) ** 2 + (a.z + a.d / 2 - ez) ** 2 - (b.x + b.w / 2 - ex) ** 2 - (b.z + b.d / 2 - ez) ** 2).slice(0, 24);
+      const box = s.canvas.getBoundingClientRect();
+      for (const b of near) {
+        const y = Math.min(s.baseY[b.index]! + b.h * 0.7, ey + 1.2), cx = Math.min(Math.max(ex, b.x + b.w * 0.2), b.x + b.w * 0.8), cz = Math.min(Math.max(ez, b.z + b.d * 0.2), b.z + b.d * 0.8), p = this.project(s, cx, y, cz);
+        if (!p || s.pick(p.x + box.left, p.y + box.top) !== b.index) continue;
+        const text = b.flags & Flag.Apartment ? t('city.apartment', b.count) : b.name;
+        put(cx, y, cz, -16, Math.min(190, text.length * 6.6 + 16), 32, text, b.mb, 'building', 100 - near.indexOf(b));
+      }
+      all.sort((a, b) => b.rank - a.rank);
+      const seen = declutter(all, 10); for (const l of seen) l.sub = size(l.mb * 1048576);
+      return seen;
     }
-    for (const b of s.city.buildings) {
-      const dist = Math.hypot(b.x + b.w / 2 - eye.x, eye.y - b.h, b.z + b.d / 2 - eye.z), wide = (Math.max(b.w, b.d) / dist) * px, chosen = b.index === s.selected || b.index === s.hovered;
-      if (wide < 74 && !chosen) continue;
-      const p = project(b.x + b.w / 2, s.baseY[b.index]! + b.h + Math.min(b.w, b.d) * 0.7, b.z + b.d / 2); if (!p) continue;
-      const text = b.flags & Flag.Apartment ? t('city.apartment', b.count) : b.name, lw = Math.min(190, text.length * 6.6 + 16);
-      all.push({ x: p.x - lw / 2, y: p.y - 30, w: lw, h: 32, text, sub: size(b.mb * 1048576), cls: chosen ? 'building chosen' : 'building', rank: chosen ? 1e9 : wide });
+    for (const d of city.districts) {
+      if (d.depth === 0) continue;
+      const a = d.x + d.w / 2 - ex, c = d.z + d.d / 2 - ez, wide = (Math.min(d.w, d.d) / root(a * a + ey * ey + c * c)) * px;
+      if (wide < 60 || wide > hh * 1.6) continue;
+      const text = this.tagged(d);
+      put(d.x + d.w / 2, s.plateTop(d.depth) + 0.5, d.z + d.d, -18, Math.min(200, text.length * 7.6 + 20), 36, text, d.mb, d.flags & Flag.Protected ? 'district guarded' : 'district', wide * (d.depth === 1 ? 3 : 1.4));
+    }
+    for (const b of city.buildings) {
+      const chosen = b.index === s.selected || b.index === s.hovered, w = b.w > b.d ? b.w : b.d, a = b.x + b.w / 2 - ex, y = ey - b.h, c = b.z + b.d / 2 - ez;
+      if (!chosen && w * w * px * px < 5476 * (a * a + y * y + c * c)) continue;
+      const wide = (w / root(a * a + y * y + c * c)) * px, text = b.flags & Flag.Apartment ? t('city.apartment', b.count) : b.name;
+      put(b.x + b.w / 2, s.baseY[b.index]! + b.h + Math.min(b.w, b.d) * 0.7, b.z + b.d / 2, -30, Math.min(190, text.length * 6.6 + 16), 32, text, b.mb, chosen ? 'building chosen' : 'building', chosen ? 1e9 : wide);
     }
     all.sort((a, b) => b.rank - a.rank);
-    this.show(declutter(all, 46));
+    // Boyut metni yalnız görünecek etiketler için üretilir, biçimlendirme pahalıdır.
+    const kept = declutter(all.slice(0, 500), 46);
+    for (const l of kept) l.sub = size(l.mb * 1048576);
+    return kept;
   }
 
   private tagged(d: District) {
@@ -50,15 +83,18 @@ export class Labels {
     if (d.flags & Flag.Waste && d.name === 'node_modules') return t('city.wasteSign');
     return d.name;
   }
-  private show(list: Label[]) {
+  private show(list: Shown[]) {
+    this.shown = list;
     list.forEach((l, i) => {
       let e = this.pool[i];
       if (!e) { e = h('div', {}, h('b'), h('small')); this.pool.push(e); this.el.append(e); }
-      e.className = `label ${l.cls}`; e.hidden = false;
-      e.style.transform = `translate(${Math.round(l.x)}px,${Math.round(l.y)}px)`; e.style.width = `${Math.round(l.w)}px`;
+      const key = `${l.cls}|${l.text}|${l.sub}`;
+      if (e.hidden) e.hidden = false;
+      if (e.dataset['k'] === key) return;
+      e.dataset['k'] = key; e.className = `label ${l.cls}`; e.style.width = `${Math.round(l.w)}px`;
       e.firstElementChild!.textContent = l.text; e.lastElementChild!.textContent = l.sub;
     });
-    for (let i = list.length; i < this.pool.length; i++) this.pool[i]!.hidden = true;
+    for (let i = list.length; i < this.pool.length; i++) if (!this.pool[i]!.hidden) this.pool[i]!.hidden = true;
   }
 }
 
@@ -148,10 +184,14 @@ export class Plan2D {
       g.restore();
     }
     g.font = '600 13px "Segoe UI Variable Text","Segoe UI",sans-serif';
+    const placed: { x: number; y: number; w: number }[] = [];
     for (const d of city.districts) {
-      if (d.depth === 0 || d.depth > 3) continue;
+      if (d.depth === 0) continue;
       const x = d.x * this.k + this.ox, y = d.z * this.k + this.oy, ww = d.w * this.k; if (ww < 90 || d.d * this.k < 60 || x > w || y > hh || x + ww < 0 || y + d.d * this.k < 0) continue;
       const text = d.name, tw = Math.min(ww - 8, g.measureText(text).width + 12);
+      // İç içe mahallelerin tabelaları birbirini örtmez; yaklaşınca içtekiler görünür.
+      if (placed.some((p) => x < p.x + p.w && x + tw > p.x && Math.abs(y - p.y) < 21)) continue;
+      placed.push({ x, y, w: tw });
       g.fillStyle = 'rgba(23,50,58,.86)'; g.fillRect(x + 3, y + 3, tw, 20); g.save(); g.beginPath(); g.rect(x + 3, y + 3, tw, 20); g.clip(); g.fillStyle = '#fff'; g.fillText(text, x + 9, y + 6); g.restore();
     }
   }

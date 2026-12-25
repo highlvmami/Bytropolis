@@ -52,7 +52,10 @@ public static class CityPlanner
         return new CityPlan(options.Root, Math.Max(area.W, area.D), [], ctx.Buildings);
     }
 
-    /// <summary>En büyük N dosyanın tek tek çizilebileceği alt sınırı bulur.</summary>
+    /// <summary>
+    /// Tek başına çizilecek en küçük dosya. Şehrin milyonda birinden küçük dosya görünmeyecek kadar ufak olduğu için
+    /// apartmana girer (S5); dosya çoksa sınır, en büyük N dosya sığacak kadar yükselir.
+    /// </summary>
     public static long FindThreshold(DiskTree tree, PlanOptions options)
     {
         Span<int> buckets = stackalloc int[1024];
@@ -63,14 +66,15 @@ public static class CityPlanner
             files++;
             buckets[Bucket(options.UseLogicalSize ? tree.Logical(id) : tree.Allocated(id))]++;
         }
-        if (files <= options.MaxBuildings) return 1;
+        var floor = files < 500 ? 1 : Math.Max(1, (options.UseLogicalSize ? tree.Logical(options.Root) : tree.Allocated(options.Root)) / 1_000_000);
+        if (files <= options.MaxBuildings) return floor;
         var sum = 0;
         for (var b = buckets.Length - 1; b >= 0; b--)
         {
             sum += buckets[b];
-            if (sum > options.MaxBuildings) return (long)Math.Pow(2, (b + 1) / 16.0);
+            if (sum > options.MaxBuildings) return Math.Max(floor, (long)Math.Pow(2, (b + 1) / 16.0));
         }
-        return 1;
+        return floor;
     }
 
     private static int Bucket(long size) => size <= 1 ? 0 : Math.Min(1023, (int)(Math.Log2(size) * 16));

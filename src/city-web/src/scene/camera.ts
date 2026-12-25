@@ -81,9 +81,9 @@ export class CityCamera {
   home(instant = false) { if (instant) { this.apply([0, 0, 0, this.side * 1.25, 0.95, Math.PI / 4]); this.flight = undefined; } else this.flyTo(0, 0, 0, this.side * 1.25, 0.95); }
   private apply(v: number[]) { this.target.set(v[0]!, v[1]!, v[2]!); this.distance = v[3]!; this.polar = v[4]!; this.azimuth = v[5]!; this.moved = true; }
 
-  enterWalk() {
+  enterWalk(x: number, y: number, z: number, yaw: number) {
     this.flight = undefined; this.walking = true;
-    this.eye.set(this.target.x, 1.1, this.target.z); this.yaw = this.azimuth; this.pitch = 0; this.moved = true;
+    this.eye.set(x, y, z); this.yaw = yaw; this.pitch = 0; this.moved = true;
   }
   leaveWalk() {
     if (!this.walking) return;

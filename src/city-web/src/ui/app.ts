@@ -1,3 +1,4 @@
+import { Color } from 'three';
 import { send, sendDropped } from '../bridge';
 import { Flag, type Building, type City } from '../packet';
 import type { CityScene } from '../scene/city';
@@ -56,7 +57,8 @@ export class App {
     this.wireStage(); this.wireKeys(); this.wireDrop();
   }
 
-  private css(i: number) { const b = this.scene.city!.buildings[i]!; return `#${this.scene.colorOf(b, new (this.scene.scene.fog!.color.constructor as any)()).getHexString()}`; }
+  private css(i: number) { const b = this.scene.city!.buildings[i]!; return `#${this.scene.colorOf(b, this.ink).getHexString()}`; }
+  private readonly ink = new Color();
 
   /** Metinler geldikten sonra sabit parçaları kurar. Dil değişince yeniden çağrılır. */
   render() {
@@ -136,16 +138,16 @@ export class App {
   detail(city: City, home: number) {
     const s = this.scene, base = s.city, b = base?.buildings[home]; if (!base || !b) return;
     const y = s.baseY[home]!, start = base.buildings.length;
-    const added = city.buildings.map((n, i) => ({ ...n, index: start + i, district: b.district }));
+    const added = city.buildings.map((n, i) => ({ ...n, name: n.name, index: start + i, district: b.district }));
     const next: City = { ...base, buildings: [...base.buildings, ...added] };
     const { selected } = s;
-    next.buildings[home] = { ...b, h: 0.05 };
+    next.buildings[home] = { ...b, name: b.name, h: 0.05 };
     const matches = this.result?.active;
     s.build(next, true); void y; if (selected >= 0) s.select(selected);
     this.map.build(next, (i) => this.css(i)); this.plan.build(next); if (matches) this.query();
   }
   private openNear() {
-    const s = this.scene, i = s.hovered; if (!s.city || this.lastScan?.state === 'running') return;
+    const s = this.scene, i = s.hovered >= 0 ? s.hovered : s.buildingAt(s.cam.spot.x, s.cam.spot.z); if (!s.city || this.lastScan?.state === 'running') return;
     const b = s.city.buildings[i]; if (!b || !(b.flags & Flag.Apartment) || this.opened.has(i)) return;
     const d = Math.hypot(b.x + b.w / 2 - s.cam.position.x, s.cam.position.y - b.h, b.z + b.d / 2 - s.cam.position.z);
     if (d < Math.max(b.w, b.d) * 4.5 + 4) { this.opened.add(i); send('openApartment', { building: i }); }
@@ -376,7 +378,7 @@ export class App {
   }
   private zoom(f: number) { if (this.plan.canvas.hidden) this.scene.cam.zoom(f); else this.plan.zoom(1 / f); }
   private whole() { if (this.plan.canvas.hidden) this.scene.cam.home(); else this.plan.fit(); }
-  private walk() { if (!this.scene.city || !this.plan.canvas.hidden) return; this.scene.cam.enterWalk(); this.scene.canvas.focus(); this.toast(t('walk.help')); }
+  private walk() { if (!this.scene.city || !this.plan.canvas.hidden) return; this.scene.walk(); this.scene.canvas.focus(); this.toast(t('walk.help')); }
   togglePlan() {
     const p = this.plan.canvas, on = p.hidden; p.hidden = !on; this.labels.el.hidden = !!on; this.scene.paused = !!on; this.map.canvas.hidden = !!on;
     if (on) { this.plan.fit(); p.focus(); } else this.scene.invalidate();

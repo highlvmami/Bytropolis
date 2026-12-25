@@ -38,3 +38,11 @@ TR ve EN metinler tek dosyada, `Bytropolis.Core/Text/texts.tsv` içinde yan yana
 ## K-06 Paket sürümleri
 
 .NET 10 LTS üzerinde kalındığı için `Microsoft.Extensions.*` ve `Microsoft.Data.Sqlite` 10.x serisindedir; 11.x yayımlanmış olsa da LTS ile aynı destek takvimi tercih edildi.
+
+## K-07 Görsel yön: minyatür maket
+
+Aşama 3 öncesi iki yön gösterildi: (A) ahşap tabla üstünde sıcak renkli minyatür maket, (B) cam ve gri tonlu modern şehir. Seçim yapılmadığı için önerilen (A) varsayılan oldu. (B) silinmedi, "Modern" teması olarak ayarlarda durur; varsayılanı değiştirmek tek satırdır.
+
+## K-08 Çok küçük dosya sınırı (S5)
+
+Şehrin toplam boyutunun milyonda birinden küçük dosyalar apartmana girer. Dosya sayısı kalite seviyesinin bina sınırını aşarsa sınır yükselir. Apartman yaklaşınca açılır ve içindeki en büyük 600 dosyayı gösterir.

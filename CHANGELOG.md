@@ -8,6 +8,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - Uygulama iskeleti: WPF penceresi, WebView2 içinde Three.js sahnesi, sürümlü mesajlaşma, TR ve EN arayüz, açık ve koyu tema
 - Tarama: sürücü veya klasör seçme, canlı ilerleme, duraklatma ve iptal, hariç tutulanlar, erişilemeyen yerlerin sayısı
 - Son tarama önbellekten açılır, arkada yenilenir
+- 3D şehir: klasör mahalle, dosya bina; dosya türüne göre bina, küçük dosyalar apartmanı, mini harita, yol çubuğu
+- Renk modları (tür, yaş, boyut, silinebilirlik) ve renk körlüğüne uygun palet
+- 2D plan görünümü ve listeler: en büyük dosyalar, klasörler, türler, geçici ve terk edilmiş olanlar
 
 ### Düzeltildi
 - Windows'un sıkıştırdığı dosyalar (ör. Edge) diskte 0 bayt görünüyordu

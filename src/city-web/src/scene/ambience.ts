@@ -8,7 +8,7 @@ interface Car { d: District; at: number; speed: number; lane: number }
 
 /** Süs katmanı: gökyüzü, yıldızlar, arabalar, yayalar, kar ve yağmur. Dosya bilgisi taşımaz. */
 export class Ambience {
-  snow = 0;
+  snow = 0; private readonly paint = new THREE.MeshLambertMaterial();
   private readonly dome: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   private cars?: THREE.InstancedMesh; private walkers?: THREE.InstancedMesh; private routes: Car[] = []; private steps: Car[] = [];
   private fall?: THREE.Points; private kind = ''; private top = (_: number) => 0; private side = 100;
@@ -49,7 +49,7 @@ export class Ambience {
     const route = (n: number, speed: number, lane: number): Car[] => wide.length === 0 ? [] : Array.from({ length: n }, (_, i) => ({ d: wide[i % wide.length]!, at: (i * 0.618) % 1, speed: speed * (0.7 + ((i * 37) % 10) / 16) * (i % 2 ? 1 : -1), lane }));
     this.routes = route(Math.min(220, wide.length * 6), 6, 0.3); this.steps = route(Math.min(260, wide.length * 7), 0.9, 0.75);
     const make = (g: THREE.BufferGeometry, n: number, colors: string[]) => {
-      const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.6 }), Math.max(1, n));
+      const m = new THREE.InstancedMesh(g, this.paint, Math.max(1, n));
       m.count = n; m.frustumCulled = false;
       for (let i = 0; i < n; i++) m.setColorAt(i, new THREE.Color(colors[i % colors.length]!));
       this.scene.add(m); return m;

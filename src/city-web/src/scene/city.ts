@@ -16,6 +16,12 @@ export interface SceneSettings {
 const DETAIL_LIMIT: Record<Quality, number> = { low: 150, medium: 900, high: 2600 };
 const PLATE = 0.22;
 const M = new THREE.Matrix4(), C = new THREE.Color();
+/** Tabanı olmayan birim kutu: alt yüz hiç görünmez. */
+function openBox(): THREE.BufferGeometry {
+  const g = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), at = Array.from(g.index!.array);
+  g.setIndex([...at.slice(0, 18), ...at.slice(24)]); g.clearGroups();
+  return g;
+}
 
 export class CityScene {
   readonly renderer: THREE.WebGLRenderer;
@@ -29,8 +35,11 @@ export class CityScene {
   readonly ambience: Ambience;
   onFrame = () => {};
   onQuality = (_: Quality) => {};
-  fps = 0; paused = false; photo = false;
+  fps = 0; paused = false; photo = false; width = 1; height = 1;
 
+  private readonly bodyMaterial = buildingMaterial(false, 0.8); private readonly bodyDepth = depthMaterial(false);
+  private readonly ground = new THREE.MeshLambertMaterial(); private readonly boardMaterial = new THREE.MeshLambertMaterial(); private readonly wallMaterial = new THREE.MeshLambertMaterial({ color: '#5d6167' });
+  private readonly mistMaterial = new THREE.MeshBasicMaterial({ color: '#dfe5e8', transparent: true, opacity: 0.42, depthWrite: false });
   private body?: THREE.InstancedMesh; private plates?: THREE.InstancedMesh; private walls?: THREE.InstancedMesh; private mist?: THREE.InstancedMesh;
   private bridges?: THREE.InstancedMesh;
   private info = new Float32Array();
@@ -75,6 +84,7 @@ export class CityScene {
 
   resize() {
     const p = this.canvas.parentElement!, w = Math.max(1, p.clientWidth), h = Math.max(1, p.clientHeight);
+    this.width = w; this.height = h;
     const ratio = Math.min(devicePixelRatio, this.quality === 'high' ? 2 : this.quality === 'medium' ? 1.25 : 0.85);
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h, false);
@@ -109,15 +119,23 @@ export class CityScene {
     this.city = city;
     this.hovered = -1; this.selected = -1; this.hidden.clear();
     this.highlight = undefined; this.groups = undefined; this.delta = undefined;
-    for (const m of [this.body, this.plates, this.walls, this.mist, this.bridges]) if (m) { this.root.remove(m); m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); }
+    // Malzemeler saklanır: her yeni planda gölgelendirici yeniden derlenirse sahne takılır.
+    for (const m of [this.plates, this.walls, this.mist, this.bridges]) if (m) { this.root.remove(m); m.geometry.dispose(); m.dispose(); }
+    this.bridges?.material && (this.bridges.material as THREE.Material).dispose();
     this.bridges = undefined;
     this.buildGround(city);
     const n = city.buildings.length;
-    const g = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-    this.info = new Float32Array(n * 4);
-    g.setAttribute('aInfo', new THREE.InstancedBufferAttribute(this.info, 4));
-    const body = new THREE.InstancedMesh(g, buildingMaterial(false, this.theme.roughness), Math.max(1, n));
-    body.count = n; body.castShadow = true; body.receiveShadow = true; body.frustumCulled = false; body.customDepthMaterial = depthMaterial(false);
+    let body = this.body;
+    if (!body || body.instanceMatrix.count < n) {
+      if (body) { this.root.remove(body); body.geometry.dispose(); body.dispose(); }
+      const room = Math.max(64, Math.ceil(n * 1.3)), g = openBox();
+      this.info = new Float32Array(room * 4);
+      g.setAttribute('aInfo', new THREE.InstancedBufferAttribute(this.info, 4));
+      body = new THREE.InstancedMesh(g, this.bodyMaterial, room);
+      body.castShadow = true; body.receiveShadow = true; body.frustumCulled = false; body.customDepthMaterial = this.bodyDepth;
+      this.root.add(body);
+    }
+    this.bodyMaterial.roughness = this.theme.roughness; body.count = n; body.instanceMatrix.needsUpdate = true;
     this.baseY = new Float32Array(n);
     this.grid.clear(); this.cell = Math.max(2, city.side / 120);
     for (const b of city.buildings) {
@@ -130,7 +148,7 @@ export class CityScene {
           if (a) a.push(b.index); else this.grid.set(k, [b.index]);
         }
     }
-    this.body = body; this.root.add(body);
+    this.body = body;
     this.cam.side = city.side;
     if (!keepCamera) this.cam.home(true);
     this.paint(); this.light();
@@ -148,30 +166,33 @@ export class CityScene {
     const t = this.theme;
     if (this.board) { this.root.remove(this.board); this.board.geometry.dispose(); }
     const s = city.side;
-    this.board = new THREE.Mesh(new THREE.BoxGeometry(s * 1.08, s * 0.035, s * 1.08), new THREE.MeshStandardMaterial({ color: t.board, roughness: 0.8 }));
+    this.board = new THREE.Mesh(new THREE.BoxGeometry(s * 1.08, s * 0.035, s * 1.08), this.boardMaterial);
+    this.boardMaterial.color.set(t.board); this.board.renderOrder = 2;
     this.board.position.y = -s * 0.0176; this.board.receiveShadow = true;
     this.root.add(this.board);
-    const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-    const plates = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ roughness: 0.95 }), Math.max(1, city.districts.length));
+    const box = openBox();
+    const nd = city.districts.length, plates = new THREE.InstancedMesh(box, this.ground, Math.max(1, nd));
     const guarded: District[] = [], foggy: { x: number; z: number; w: number; d: number; y: number }[] = [];
     for (const d of city.districts) {
       const top = this.plateTop(d.depth);
       M.set(d.w, 0, 0, d.x + d.w / 2, 0, top, 0, 0, 0, 0, d.d, d.z + d.d / 2, 0, 0, 0, 1);
-      plates.setMatrixAt(d.index, M);
+      // En üstteki tabla önce çizilir; altında kalanlar derinlik testinde elenir, üst üste boyama olmaz.
+      const slot = nd - 1 - d.index;
+      plates.setMatrixAt(slot, M);
       C.set(d.depth === 0 ? t.road : t.plate[(d.depth - 1) % t.plate.length]!);
       if (d.flags & Flag.Protected) C.lerp(new THREE.Color('#7b7f86'), 0.55);
       else if (d.flags & Flag.Waste) C.lerp(new THREE.Color('#b58a5a'), 0.5);
       else if (d.flags & Flag.Temporary) C.lerp(new THREE.Color('#7fb0a8'), 0.45);
-      plates.setColorAt(d.index, C);
+      plates.setColorAt(slot, C);
       const parent = city.districts[d.parent];
       if (d.flags & Flag.Protected && !(parent && parent.flags & Flag.Protected)) guarded.push(d);
       if (d.flags & Flag.Fog) foggy.push({ ...d, y: top });
     }
-    plates.count = city.districts.length; plates.receiveShadow = true; plates.frustumCulled = false;
+    plates.count = nd; plates.renderOrder = 1; plates.receiveShadow = true; plates.frustumCulled = false;
     this.plates = plates; this.root.add(plates);
 
     // Yasak bölgenin çevresi duvarlıdır.
-    const walls = new THREE.InstancedMesh(box.clone(), new THREE.MeshStandardMaterial({ color: '#5d6167', roughness: 0.9 }), Math.max(1, guarded.length * 4));
+    const walls = new THREE.InstancedMesh(box.clone(), this.wallMaterial, Math.max(1, guarded.length * 4));
     let i = 0;
     for (const d of guarded) {
       const y = this.plateTop(d.depth), t2 = Math.max(0.12, Math.min(d.w, d.d) * 0.012), h = Math.max(1.2, Math.min(d.w, d.d) * 0.05);
@@ -182,7 +203,7 @@ export class CityScene {
     this.walls = walls; this.root.add(walls);
 
     for (const b of city.buildings) if (b.flags & Flag.Fog) foggy.push({ x: b.x, z: b.z, w: b.w, d: b.d, y: this.plateTop(city.districts[b.district]?.depth ?? 0) });
-    const mist = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 14, 8), new THREE.MeshBasicMaterial({ color: '#dfe5e8', transparent: true, opacity: 0.42, depthWrite: false }), Math.max(1, foggy.length));
+    const mist = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 14, 8), this.mistMaterial, Math.max(1, foggy.length));
     foggy.forEach((f, k) => mist.setMatrixAt(k, M.set(f.w, 0, 0, f.x + f.w / 2, 0, Math.max(2, Math.min(f.w, f.d) * 0.5), 0, f.y, 0, 0, f.d, f.z + f.d / 2, 0, 0, 0, 1)));
     mist.count = foggy.length; mist.frustumCulled = false;
     this.mist = mist; this.root.add(mist);
@@ -206,12 +227,12 @@ export class CityScene {
       default:
         out.set(b.flags & (Flag.Apartment | Flag.FolderBlock) ? '#cbbfa8' : palette[b.style] ?? palette[0]!);
         // Aynı türden komşular tek parça görünmesin.
-        return out.offsetHSL(0, 0, (((b.id * 2654435761) >>> 0) / 4294967296 - 0.5) * 0.09);
+        return out.offsetHSL(0, 0, (b.seed - 0.5) * 0.09);
     }
   }
 
   private infoOf(b: Building, o: Float32Array, at: number) {
-    o[at] = ((b.id * 2654435761) >>> 0) / 4294967296;
+    o[at] = b.seed;
     // Yakında kullanılan dosyanın ışığı daha çok yanar (C8).
     o[at + 1] = b.flags & Flag.Cloud ? 0.08 : b.ageDays < 7 ? 0.85 : b.ageDays < 30 ? 0.6 : b.ageDays < 180 ? 0.35 : b.ageDays < 365 ? 0.18 : 0.04;
     o[at + 2] = b.flags & Flag.Abandoned ? 1 : 0;
@@ -280,6 +301,32 @@ export class CityScene {
     const size = Math.max(b.w, b.d, b.h * 0.8);
     this.cam.flyTo(b.x + b.w / 2, this.baseY[b.index]! + b.h * 0.4, b.z + b.d / 2, Math.max(9, size * 5), 1.02);
   }
+  /** Bulunulan yere en yakın sokakta yürüyüşe başlar (B2). */
+  walk() {
+    const from = this.cam.target, step = Math.max(0.4, this.cell / 4); let best = new THREE.Vector3(from.x, 0, from.z);
+    // Önce geniş sokak aranır, bulunamazsa daralan boşluğa razı olunur.
+    search: for (const room of [1.4, 0.8, 0.4]) for (let r = 0; r < 160; r++) for (let a = 0, n = r ? 6 * r : 1; a < n; a++) {
+      const x = from.x + Math.cos((a / n) * 6.2832) * r * step, z = from.z + Math.sin((a / n) * 6.2832) * r * step, half = this.cam.side / 2;
+      if (Math.abs(x) < half && Math.abs(z) < half && [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]].every(([dx, dz]) => this.buildingAt(x + dx! * room, z + dz! * room) < 0)) { best = new THREE.Vector3(x, 0, z); break search; }
+    }
+    // Duvara değil, sokağın en uzun göründüğü yöne bakılır.
+    let yaw = this.cam.azimuth, far = 0;
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * 6.2832; let r = 0.5; const half = this.cam.side / 2;
+      while (r < 60) { const x = best.x - Math.sin(a) * r, z = best.z - Math.cos(a) * r; if (Math.abs(x) > half || Math.abs(z) > half || this.buildingAt(x, z) >= 0) break; r += 0.5; }
+      const x = best.x - Math.sin(a) * r, z = best.z - Math.cos(a) * r, open = Math.abs(x) > half || Math.abs(z) > half; if (open) r *= 0.5;
+      if (r > far) { far = r; yaw = a; }
+    }
+    const d = this.districtAt(best.x, best.z);
+    this.cam.enterWalk(best.x, this.plateTop(d?.depth ?? 0) + 1.1, best.z, yaw);
+  }
+  /** Şehir gelmeden önce gölgelendiricileri derler, ilk şehir takılmadan görünür. */
+  warmUp() {
+    const one = { rootId: 0, side: 10, districts: [{ index: 0, id: 0, parent: -1, flags: Flag.Protected | Flag.Fog, depth: 0, mb: 1, count: 1, name: '', x: -5, z: -5, w: 10, d: 10 }],
+      buildings: [{ index: 0, id: 0, x: 0, z: 0, w: 1, d: 1, h: 1, flags: 0, style: 1, mb: 1, ageDays: 0, count: 1, name: '', district: 0, seed: 0 }] } as City;
+    this.build(one, false); this.cam.update(0, () => false); this.cam.camera.updateMatrixWorld(); this.updateDetails();
+    this.renderer.shadowMap.needsUpdate = true; this.renderer.render(this.scene, this.cam.camera); this.city = undefined; this.body!.count = 0; this.grid.clear();
+  }
   flyToDistrict(d: District) { this.cam.flyTo(d.x + d.w / 2, 0, d.z + d.d / 2, Math.max(d.w, d.d) * 1.35 + 4, 0.9); }
 
   /** Işını ızgara üzerinden yürüterek ilk çarpan binayı bulur. */
@@ -302,6 +349,7 @@ export class CityScene {
     return best;
   }
   buildingAt(x: number, z: number): number {
+    if (!this.city) return -1;
     for (const i of this.grid.get(Math.floor(x / this.cell) * 100003 + Math.floor(z / this.cell)) ?? []) {
       const b = this.city!.buildings[i]!;
       if (!this.hidden.has(i) && x > b.x - 0.12 && x < b.x + b.w + 0.12 && z > b.z - 0.12 && z < b.z + b.d + 0.12) return i;
@@ -340,12 +388,12 @@ export class CityScene {
   private updateDetails() {
     const { city } = this; if (!city) return;
     const p = this.cam.position, limit = DETAIL_LIMIT[this.quality], frustum = new THREE.Frustum().setFromProjectionMatrix(M.multiplyMatrices(this.cam.camera.projectionMatrix, this.cam.camera.matrixWorldInverse));
-    const picks: { b: Building; s: number }[] = [], v = new THREE.Vector3();
+    const picks: { b: Building; s: number }[] = [], ball = new THREE.Sphere();
     for (const b of city.buildings) {
-      if (this.hidden.has(b.index)) continue;
-      v.set(b.x + b.w / 2, b.h / 2, b.z + b.d / 2);
-      const s = Math.min(b.w, b.d) / Math.max(1, v.distanceTo(p));
-      if (s > 0.012 && frustum.intersectsSphere(new THREE.Sphere(v, Math.max(b.w, b.d, b.h)))) picks.push({ b, s });
+      const w = b.w < b.d ? b.w : b.d, x = b.x + b.w / 2, z = b.z + b.d / 2, dx = x - p.x, dy = b.h / 2 - p.y, dz = z - p.z, far = Math.max(1, dx * dx + dy * dy + dz * dz);
+      if (w * w < 0.000144 * far || this.hidden.has(b.index)) continue;
+      ball.center.set(x, b.h / 2, z); ball.radius = Math.max(b.w, b.d, b.h);
+      if (frustum.intersectsSphere(ball)) picks.push({ b, s: (w * w) / far });
     }
     if (picks.length > limit) { picks.sort((a, b) => b.s - a.s); picks.length = limit; }
     for (const m of this.details) m.count = 0;
@@ -364,22 +412,26 @@ export class CityScene {
       m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
       m.geometry.getAttribute('aInfo').needsUpdate = true;
     }
-    this.renderer.shadowMap.needsUpdate = true;
+    this.shadowDirty = true;
   }
+  private shadowDirty = true; private still = 0;
   refreshDetails() { this.detailDirty = true; this.invalidate(); }
 
   private frame(t: number) {
     requestAnimationFrame((n) => this.frame(n));
     if (this.paused || document.hidden) { this.last = t; this.frameStart = 0; return; }
     const gap = t - this.last;
-    if (this.settings.battery && gap < 32) return;
+    if (this.settings.battery && gap < 25) return;
     const dt = Math.min(0.1, gap / 1000); this.last = t;
     const moved = this.cam.update(dt, (x, z) => this.buildingAt(x, z) >= 0);
     const calm = this.settings.reduceMotion || this.quality === 'low';
     const alive = this.effects.update(dt, this) || (!calm && this.ambience.update(dt, this)) || this.highlight !== undefined || this.selected >= 0;
     if (moved || this.detailDirty) {
-      if (t - this.lastDetail > 220) { this.cam.camera.updateMatrixWorld(); this.updateDetails(); this.lastDetail = t; this.detailDirty = false; this.dirty = true; } else this.detailDirty = true;
+      if (t - this.lastDetail > (moved ? 350 : 120)) { this.cam.camera.updateMatrixWorld(); this.updateDetails(); this.lastDetail = t; this.detailDirty = false; this.dirty = true; } else this.detailDirty = true;
     }
+    // Gölge haritası pahalıdır: kamera dönerken eskisi kullanılır, durunca bir kez yenilenir.
+    if (moved) this.still = t; else if (this.shadowDirty && t - this.still > 120) { this.shadowDirty = false; this.renderer.shadowMap.needsUpdate = true; this.dirty = true; }
+    if (!moved && this.shadowDirty) this.dirty = true;
     if (!moved && !alive && !this.dirty) { this.frameStart = 0; return; }
     this.dirty = false;
     if (!this.settings.reduceMotion) shared.uTime.value += dt;

@@ -50,6 +50,7 @@ try {
   Object.assign(window, { bytropolis: { stats: () => ({ fps: scene.fps, quality: scene.quality, buildings: scene.city?.buildings.length ?? 0, calls: scene.renderer.info.render.calls, triangles: scene.renderer.info.render.triangles }), timing, scene, app } });
   connect();
   send('ready');
+  scene.warmUp();
 } catch (e) {
   fail(e instanceof Error ? e.message : String(e)); void t;
 }

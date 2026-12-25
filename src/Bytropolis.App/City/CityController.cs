@@ -52,13 +52,14 @@ public sealed partial class CityController
         _policy = NewPolicy();
         settings.Changed += _ => { _policy = NewPolicy(); _tags.Clear(); SendSettings(); };
         appearance.Changed += SendSettings;
-        // Pencere ve WebView2 açılırken son şehir diskten okunur, böylece ikisi birbirini beklemez.
+        // Pencere ve WebView2 açılırken son şehir okunup planlanır, sahne hazır olunca yalnız gönderilir.
         if (!start.Demo && start.Path is null && settings.Current.LastTarget is { } last && cache.ScannedAt(last) is not null)
-            _preload = (last, Task.Run(() => cache.Load(last)));
+            Post("preload", () => { if (Directory.Exists(last)) ShowCached(last); });
         _ = Task.Run(PumpAsync);
     }
 
-    private (string Path, Task<DiskTree?> Tree)? _preload;
+    /// <summary>Sahne hazır olmadan çizilen şehir burada bekler.</summary>
+    private Action? _held;
     private Action? _afterPaint;
 
     /// <summary>İşi şehir ekranda görününce başlatır; sahne haber vermezse en geç üç saniye sonra.</summary>
@@ -145,6 +146,15 @@ public sealed partial class CityController
         if (_start.Demo) { OpenDemo(); return; }
         if (_start.Path is { } p) { OpenPath(p); return; }
         // Son bakılan şehir önbellekten hemen açılır, arkada yenilenir.
+        if (_held is { } city && _tree is { } t)
+        {
+            _held = null;
+            city();
+            _log.LogInformation("Önbellekteki şehir gönderildi: {Ms:0} ms", SinceStart);
+            AfterPaint(() => StartScan(t.PathOf(DiskTree.Root)));
+            return;
+        }
+        _held = null;
         if (_settings.Current.LastTarget is { } last && _cache.ScannedAt(last) is not null && Directory.Exists(last)) Open(last);
         else _bridge.Send("start", new { });
     }
@@ -213,7 +223,7 @@ public sealed partial class CityController
     public void OpenDemo() => Post("demo", () =>
     {
         StopCity();
-        (_demo, _tree, _volume, _scannedAt, _stale, _denied, _root) = (true, Demo.Create(), null, null, false, 0, DiskTree.Root);
+        (_demo, _tree, _volume, _scannedAt, _stale, _denied, _root) = (true, _start.Large > 0 ? Demo.CreateLarge(_start.Large) : Demo.Create(), null, null, false, 0, DiskTree.Root);
         SendCity(keep: false);
     });
 
@@ -224,19 +234,16 @@ public sealed partial class CityController
         path = Path.GetFullPath(path);
         _settings.Update(s => s with { LastTarget = path });
         if (path.StartsWith(@"\\", StringComparison.Ordinal)) Toast("scan.network");
-        var at = _cache.ScannedAt(path);
-        var ready = _preload is { } p && p.Path == path ? p.Tree.GetAwaiter().GetResult() : null;
-        var first = _preload is not null;
-        _preload = null;
-        if (at is not null && (ready ?? _cache.Load(path)) is { } cached)
-        {
-            (_tree, _volume, _scannedAt, _stale, _root) = (cached, Volumes.For(path), at, true, DiskTree.Root);
-            _denied = CountDenied(cached);
-            SendCity(keep: false);
-            _log.LogInformation("Önbellekteki şehir gönderildi: {Ms:0} ms", SinceStart);
-            if (first) { AfterPaint(() => StartScan(path)); return; }
-        }
+        ShowCached(path);
         StartScan(path);
+    }
+
+    private void ShowCached(string path)
+    {
+        if (_cache.ScannedAt(path) is not { } at || _cache.Load(path) is not { } cached) return;
+        (_tree, _volume, _scannedAt, _stale, _root) = (cached, Volumes.For(path), at, true, DiskTree.Root);
+        _denied = CountDenied(cached);
+        SendCity(keep: false);
     }
 
     public void Rescan() => Post("rescan", () => { if (!_demo && _tree is { } t) StartScan(t.PathOf(DiskTree.Root)); });
@@ -390,7 +397,8 @@ public sealed partial class CityController
                 past = _pastAt?.ToUnixTimeMilliseconds(), canGoUp = _root != DiskTree.Root,
             };
         }
-        _bridge.SendBuffer("city", meta, packet);
+        if (_ready) _bridge.SendBuffer("city", meta, packet);
+        else _held = () => _bridge.SendBuffer("city", meta, packet);
     }
 
     private void Focus(int id)

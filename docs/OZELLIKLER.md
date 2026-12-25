@@ -21,19 +21,19 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | T15 | Hariç tutulanlar listesi (klasör, desen) | 2 | Test edildi | ScanTests |  |
 | T16 | Son tarama önbellekten hemen açılır, üstünde "2 saat önceki tarama" yazar, arkada yenilenir | 2 | Test edildi | ScanTests |  |
 | T17 | (İsteğe bağlı, ileri aşama) NTFS için hızlı tarama | 11 | Bekliyor |  |  |
-| S1 | Klasör = mahalle, alt klasör = mahalle içinde ada, dosya = bina | 3 | Bekliyor |  |  |
-| S2 | Yerleşim | 3 | Bekliyor |  |  |
-| S3 | Kararlı yerleşim | 3 | Bekliyor |  |  |
-| S4 | Taban alanı ve yükseklik dosya boyutunu temsil eder | 3 | Bekliyor |  |  |
-| S5 | Çok küçük dosyalar tek tek çizilmez, "küçük dosyalar apartmanı" olarak birleşir | 3 | Bekliyor |  |  |
-| S6 | Dosya türüne göre bina stili ve renk | 3 | Bekliyor |  |  |
-| S7 | Renk modları | 3 | Bekliyor |  |  |
-| S8 | Renk körlüğüne uygun palet seçeneği | 3 | Bekliyor |  |  |
-| S9 | Uzaktan bakınca mahalle adı ve boyutu, yaklaşınca dosya adları görünür | 3 | Bekliyor |  |  |
-| S10 | Uzaklığa göre detay azaltma (LOD), görünmeyeni çizmeme, `InstancedMesh` | 3 | Bekliyor |  |  |
-| S11 | Mini harita ve bulunduğun yeri gösteren yol çubuğu (C: > Users > ...) | 3 | Bekliyor |  |  |
-| S12 | 2D plan görünümüne geçiş | 3 | Bekliyor |  |  |
-| S13 | Yanında klasik liste | 3 | Bekliyor |  |  |
+| S1 | Klasör = mahalle, alt klasör = mahalle içinde ada, dosya = bina | 3 | Bitti |  |  |
+| S2 | Yerleşim | 3 | Test edildi | LayoutTests |  |
+| S3 | Kararlı yerleşim | 3 | Test edildi | LayoutTests |  |
+| S4 | Taban alanı ve yükseklik dosya boyutunu temsil eder | 3 | Test edildi | LayoutTests |  |
+| S5 | Çok küçük dosyalar tek tek çizilmez, "küçük dosyalar apartmanı" olarak birleşir | 3 | Test edildi | LayoutTests |  |
+| S6 | Dosya türüne göre bina stili ve renk | 3 | Bitti |  |  |
+| S7 | Renk modları | 3 | Test edildi | scene.test.ts |  |
+| S8 | Renk körlüğüne uygun palet seçeneği | 3 | Test edildi | scene.test.ts |  |
+| S9 | Uzaktan bakınca mahalle adı ve boyutu, yaklaşınca dosya adları görünür | 3 | Test edildi | scene.test.ts | Üst üste binmeme testi |
+| S10 | Uzaklığa göre detay azaltma (LOD), görünmeyeni çizmeme, `InstancedMesh` | 3 | Bitti |  | 1 milyon düğümde ölçüldü, PERFORMANS.md |
+| S11 | Mini harita ve bulunduğun yeri gösteren yol çubuğu (C: > Users > ...) | 3 | Bitti |  |  |
+| S12 | 2D plan görünümüne geçiş | 3 | Bitti |  | Klavyeyle de kullanılır |
+| S13 | Yanında klasik liste | 3 | Bitti |  |  |
 | C1 | Dosya oluşunca vinçli inşaat animasyonu | 8 | Bekliyor |  |  |
 | C2 | Dosya büyüdükçe kat çıkar | 8 | Bekliyor |  |  |
 | C3 | Silinince toz bulutuyla yıkılır | 8 | Bekliyor |  |  |

@@ -86,14 +86,16 @@ public static class AppInfo
     public static string Version { get; } = typeof(AppInfo).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 }
 
-public sealed record StartOptions(bool Demo, string? Path, bool Hidden)
+public sealed record StartOptions(bool Demo, string? Path, bool Hidden, int Large = 0)
 {
     public static StartOptions Parse(string[] args)
     {
         string? path = null;
+        var large = 0;
         for (var i = 0; i < args.Length; i++)
             if (args[i] == "--open" && i + 1 < args.Length) path = args[i + 1].Trim('"');
-        return new(args.Contains("--demo"), path, args.Contains("--tray"));
+            else if (args[i] == "--large" && i + 1 < args.Length && int.TryParse(args[i + 1], out var n)) large = Math.Clamp(n, 1000, 5_000_000);
+        return new(args.Contains("--demo") || large > 0, path, args.Contains("--tray"), large);
     }
 }
 

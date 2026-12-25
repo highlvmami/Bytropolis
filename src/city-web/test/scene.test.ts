@@ -24,6 +24,11 @@ describe('paket', () => {
     expect(c.districts[0]).toMatchObject({ id: 7, parent: -1, w: 50, name: 'Şehir' });
     expect(c.buildings[0]).toMatchObject({ id: 9, x: 1, z: 2, w: 3, d: 4, h: 5, name: '<img src=x>📁ığ.txt', district: 0 });
   });
+  it('görünüm tohumu addan gelir, taramadan taramaya değişmez', () => {
+    const seed = (n: string) => readCity(packet(['a', n])).buildings[0]!.seed;
+    expect(seed('film.mp4')).toBe(seed('film.mp4')); expect(seed('film.mp4')).not.toBe(seed('film2.mp4'));
+    for (const n of ['x', 'ş', 'uzun ad.txt']) { expect(seed(n)).toBeGreaterThanOrEqual(0); expect(seed(n)).toBeLessThan(1); }
+  });
   it('tanımadığı ya da yarım paketi reddeder', () => {
     expect(() => readCity(new ArrayBuffer(64))).toThrow();
     expect(() => readCity(packet(['a', 'b']).slice(0, 90))).toThrow();
