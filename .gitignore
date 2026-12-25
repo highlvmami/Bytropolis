@@ -1,0 +1,10 @@
+bin/
+obj/
+node_modules/
+artifacts/
+.vs/
+*.user
+src/Bytropolis.App/wwwroot/
+src/city-web/dist/
+TestResults/
+*.log

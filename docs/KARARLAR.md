@@ -1,0 +1,40 @@
+# Kararlar
+
+Önemli kararlar, nedenleri ve geri almanın maliyeti. En yeni en altta.
+
+## K-01 Kurulum sihirbazı: kendi WPF sihirbazımız, içinde Velopack (W10)
+
+| Seçenek | Artı | Eksi |
+|---|---|---|
+| (a) Velopack `Setup.exe --silent --installto` çağıran WPF sihirbazı | Bütün ekranlar bizim, TR/EN, bileşen seçimi, güncelleme bozulmaz | Sihirbazı biz yazıp sınıyoruz |
+| (b) Velopack `--msi` | Hazır, kurumsal kurulum | Bileşen seçimi, sürüm kontrolü ve marka sınırlı |
+| (c) Inno Setup | Olgun sihirbaz | Velopack'in dizin düzenini ve kaldırma kaydını elle taklit etmek gerekir, güncelleme kırılabilir |
+
+**Seçim: (a).** Sihirbaz .NET Framework 4.8 hedefler. Bu çalışma ortamı Windows 10 22H2 ve 11'de hazır gelir, sihirbaz bu yüzden küçük kalır ve ek kurulum istemez.
+Kaynak: <https://docs.velopack.io/packaging/installer>, <https://docs.velopack.io/packaging/operating-systems/windows>
+
+## K-02 Bozuk güncellemede geri dönüş (G9, G10)
+
+Velopack önceki sürüme inmeyi destekler ama "yeni sürüm sağlıklı açıldı mı?" sorusunu sormaz, kendiliğinden geri dönmez (<https://docs.velopack.io/integrating/specific-version>). Eksik parça küçük bir başlatıcıdır:
+
+1. Paketin ana programı `Bytropolis.exe`, yani başlatıcıdır (.NET Framework 4.8, bağımlılığı yok). Asıl uygulama yanında `Bytropolis.App.exe` olarak durur.
+2. Güncellemeden önce uygulama ayarları ve veritabanını yedekler, kurulu sürümün tam paketini `BytropolisData\guard` altına koyar.
+3. Başlatıcı her açılışta denemeyi `health.json` dosyasına yazar. Uygulama penceresi ve sahnesi açılınca "sağlıklı" işareti koyar.
+4. İşaretsiz iki açılıştan sonra başlatıcı yedeği geri yükler, saklanan paketi `Update.exe apply` ile kurar ve bozuk sürümü engelli listesine yazar.
+5. Yeni paketteki başlatıcı da bozuk olabilir. Bu yüzden güncellemeyi **eski sürümün** `guard` altındaki başlatıcı kopyası uygular ve ilk açılışları o izler.
+
+## K-03 Uygulama kendi çalışma ortamıyla gelir
+
+`win-x64`, self-contained. Paket büyür, ama kullanıcı ayrıca .NET kurmaz ve bir çalışma ortamı güncellemesi uygulamayı bozamaz.
+
+## K-04 Kararlılık ile belirlilik (S2, S3)
+
+"Aynı veri aynı şehir" ile "küçük değişiklik şehri karıştırmasın" çelişebilir. Sıfırdan kurulan plan yalnızca veriye bağlıdır. Canlı değişikliklerde ise var olan plan korunur, yalnız oranlar değişir; bir mahalle okunmayacak kadar incelirse sadece o mahalle yeniden planlanır.
+
+## K-05 Tek metin kaynağı
+
+TR ve EN metinler `Bytropolis.Core/Text/*.json` içindedir. WPF, web sahnesi ve sihirbaz aynı dosyaları kullanır.
+
+## K-06 Paket sürümleri
+
+.NET 10 LTS üzerinde kalındığı için `Microsoft.Extensions.*` ve `Microsoft.Data.Sqlite` 10.x serisindedir; 11.x yayımlanmış olsa da LTS ile aynı destek takvimi tercih edildi.
