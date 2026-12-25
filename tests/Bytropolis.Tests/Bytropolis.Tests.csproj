@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../src/Bytropolis.Core/Bytropolis.Core.csproj" />
+    <ProjectReference Include="../../src/Bytropolis.Layout/Bytropolis.Layout.csproj" />
+    <ProjectReference Include="../../src/Bytropolis.Storage/Bytropolis.Storage.csproj" />
+    <ProjectReference Include="../../src/Bytropolis.Scanning/Bytropolis.Scanning.csproj" />
+    <ProjectReference Include="../../src/Bytropolis.Operations/Bytropolis.Operations.csproj" />
+    <ProjectReference Include="../../src/Bytropolis.Duplicates/Bytropolis.Duplicates.csproj" />
+    <ProjectReference Include="../../src/Bytropolis.Updating/Bytropolis.Updating.csproj" />
+  </ItemGroup>
+</Project>
