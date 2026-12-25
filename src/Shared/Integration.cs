@@ -77,16 +77,22 @@ public static class Integration
     public static void RemoveAll(string root)
     {
         foreach (var link in new[] { DesktopLink, StartLink })
-            if (File.Exists(link) && (TargetOf(link) is not { } t || t.StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))) File.Delete(link);
+            RemoveOwn(link, root);
         foreach (var key in MenuKeys) Registry.CurrentUser.DeleteSubKeyTree(key, throwOnMissingSubKey: false);
         AutoStart(root, false);
     }
 
     private static bool SamePath(string a, string b) => string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
-    private static void Link(string file, string root, bool on)
+    /// <summary>Yalnız bu kopyayı açan kısayol silinir. Başka klasördeki kopyanınki ya da nereye gittiği okunamayan kalır.</summary>
+    private static void RemoveOwn(string file, string root)
     {
-        if (!on) { if (File.Exists(file)) File.Delete(file); return; }
+        if (File.Exists(file) && TargetOf(file) is { } t && t.StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) File.Delete(file);
+    }
+
+    internal static void Link(string file, string root, bool on)
+    {
+        if (!on) { RemoveOwn(file, root); return; }
         var link = (IShellLinkW)new ShellLink();
         link.SetPath(LauncherIn(root));
         link.SetWorkingDirectory(root);
