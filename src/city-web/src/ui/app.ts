@@ -13,6 +13,7 @@ const basketKey = (b: HTMLElement) => { b.dataset.basket = ''; b.setAttribute('a
 type Tab = 'lists' | 'filters' | 'twins' | 'basket' | 'report';
 
 export class App {
+  private mapStale = false;
   readonly labels = new Labels(); readonly map = new MiniMap(); readonly plan = new Plan2D();
   meta?: T.CityMsg; settings?: T.SettingsMsg; demo = false; version = '';
   private readonly stage = h('div', { class: 'stage' });
@@ -45,7 +46,8 @@ export class App {
     this.basketButton.append(this.basketCount);
     this.stage.append(scene.canvas, this.plan.canvas, this.labels.el);
     root.append(this.stage, this.top, this.notice, this.progress, this.legend, this.corner, this.side, this.card, this.time, this.start, this.photo, this.tip, this.modal, this.toasts);
-    scene.onFrame = () => { this.labels.update(scene); this.map.update(scene); this.openNear(); };
+    scene.onPaint = () => { this.mapStale = true; this.plan.draw(); };
+    scene.onFrame = () => { this.labels.update(scene); if (this.mapStale && scene.city) { this.mapStale = false; this.map.build(scene.city, (i) => this.css(i)); } this.map.update(scene); this.openNear(); };
     this.map.onGo = (x, z) => { scene.cam.target.set(x, 0, z); scene.cam.moved = true; };
     this.plan.scene = scene; this.plan.colorOf = (i) => this.css(i);
     this.plan.onPick = (i) => this.pick(i); this.plan.onEnter = (i, x, z) => this.enter(i, x, z); this.plan.onHover = (i, x, y) => this.hover(i, x, y);
@@ -382,7 +384,6 @@ export class App {
   setSettings(s: T.SettingsMsg) {
     this.settings = s; document.body.classList.toggle('dark', s.dark); document.body.classList.toggle('calm', s.reduceMotion);
     this.scene.apply({ theme: s.cityTheme, quality: s.quality, colorMode: s.colorMode, colorBlind: s.colorBlind, reduceMotion: s.reduceMotion, dayNight: s.dayNight, weather: s.weather, traffic: s.traffic, battery: s.battery });
-    if (this.scene.city) this.map.build(this.scene.city, (i) => this.css(i));
     this.plan.draw(); this.renderLegend(); this.renderCrumbs();
   }
   private zoom(f: number) { if (this.plan.canvas.hidden) this.scene.cam.zoom(f); else this.plan.zoom(1 / f); }

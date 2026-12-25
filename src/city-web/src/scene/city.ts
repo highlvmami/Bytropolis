@@ -34,6 +34,8 @@ export class CityScene {
   readonly effects: Effects;
   readonly ambience: Ambience;
   onFrame = () => {};
+  /** Bina renkleri değişince çağrılır. */
+  onPaint = () => {};
   onQuality = (_: Quality) => {};
   fps = 0; paused = false; photo = false; width = 1; height = 1;
 
@@ -247,7 +249,7 @@ export class CityScene {
     for (const b of city.buildings) { body.setColorAt(b.index, this.colorOf(b, C)); this.infoOf(b, this.info, b.index * 4); }
     if (body.instanceColor) body.instanceColor.needsUpdate = true;
     body.geometry.getAttribute('aInfo').needsUpdate = true;
-    this.detailDirty = true; this.invalidate();
+    this.detailDirty = true; this.invalidate(); this.onPaint();
   }
 
   setHighlight(set?: Set<number>) { this.highlight = set; this.paint(); }

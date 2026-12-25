@@ -119,7 +119,7 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | W8 | WebView2 Runtime yoksa resmi kaynaktan kurar | 5 | Yapılıyor | Kod var | İptal ve WebView2 olmayan bilgisayar denenmedi |
 | W9 | Kaldırırken ayar ve geçmişin silinip silinmeyeceğini sorar | 5 | Bitti | Gerçek paketle denendi |  |
 | W10 | Velopack'in hazır kurulumu sihirbaz ekranı sunmayabilir | 5 | Bitti | Gerçek paketle denendi |  |
-| W11 | Kod imzası yoksa SmartScreen "bilinmeyen yayıncı" uyarısı çıkabilir | 5 | Bekliyor |  | README'de açıklanacak |
+| W11 | Kod imzası yoksa SmartScreen "bilinmeyen yayıncı" uyarısı çıkabilir | 5 | Bitti |  | README'lerde anlatıldı; uyarının kendisi yayımlanmış dosyada görülmedi |
 | A1 | İlk açılış turu | 10 | Bitti |  |  |
 | A2 | Türkçe ve İngilizce arayüz | 1 | Bitti | CoreTests |  |
 | A3 | Açık, koyu ve sistem teması | 1 | Bitti | CoreTests |  |

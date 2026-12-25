@@ -3,16 +3,54 @@
 <p align="center">Diskin, yaşayan bir 3D şehir olarak. Klasörler mahalle, dosyalar bina.</p>
 <p align="center"><a href="README.md">English</a></p>
 
+<p align="center"><img src="assets/tanitim/city.gif" width="720" alt="Örnek şehir dönerken gündüzden geceye geçiyor" /></p>
+
 > [!NOTE]
-> Bytropolis geliştiriliyor ve henüz yayımlanmış bir sürümü yok. Bu sayfa yalnız kaynaktan çalıştırınca gerçekten olanları yazar. Gerisi [yol haritasında](#yol-haritası).
+> Henüz yayımlanmış bir sürüm yok. İlki [Releases](https://github.com/highlvmami/Bytropolis/releases) sayfasında çıkana kadar Bytropolis'i [kaynak koddan](#kaynak-koddan-derleme) çalıştırabilirsin. Buradaki bütün görseller uygulamanın içindeki örnek şehirdendir, gerçek bir disk değildir.
 
-## Bugün çalışanlar
+## Özellikler
 
-- Bir sürücüyü ya da klasörü yönetici izni istemeden tarar, şehri tarama sürerken kurar
-- Taban alanı dosyanın diskte kapladığı yeri gösterir, her dosya türünün kendi bina biçimi vardır
+**Yerin nereye gittiğini gör**
+- Bir sürücüyü ya da klasörü yönetici izni istemeden tarar. Şehir, tarama sürerken yükselir
+- Taban alanı dosyanın diskte kapladığı yerdir, her dosya türünün kendi bina biçimi vardır
 - Türe, yaşa, boyuta veya silinebilirliğe göre renk, renk körlüğüne uygun palet
-- 2D plan görünümü, mini harita, en büyük dosya ve klasör listeleri, arama ve filtreler
+- Arama, filtreler, en büyük dosya ve klasör listeleri, yer imleri, mini harita, 2D plan ve sokakta yürüyüş
+
+**Korkmadan temizle**
+- Binaları sepete koy, gözden geçir, Geri Dönüşüm Kutusu'na gönder. Bytropolis kalıcı silme yapamaz
+- Windows, program klasörleri, sürücü kökleri ve senin eklediğin yerler yasak bölgedir
+- Geri alma ve bütün işlemlerin geçmişi
+- Dosyaların tamamını bayt bayt karşılaştıran ve her zaman en az bir kopyayı bırakan kopya bulucu
+
+**Yaşayan bir şehir**
+- Yeni dosya inşaatla yükselir, silinen yıkılır, taşınan yeni mahallesine uçar
+- Zaman makinesi: diskin nasıl değiştiğini oynat, neyin büyüdüğünü gör, ne zaman dolacağını tahmin et
+- Gece ve gündüz, diskin doluluğuna göre hava, beş şehir teması, fotoğraf modu ve paylaşılabilir şehir kartı
+
+**Sana uyar**
+- Klavyeyle tam kullanım, ekran okuyucu adları, azaltılmış hareket, %100–%200 ölçek
 - Türkçe ve İngilizce, açık ve koyu tema
+
+| | |
+|---|---|
+| ![Seçili bina ve kartı](assets/tanitim/city-tr.png) | ![Büyüme görünümü: büyüyenler kırmızı, gerisi gri](assets/tanitim/growth-tr.png) |
+| ![Şehir gece](assets/tanitim/night-tr.png) | |
+
+## İndirme
+
+Sürüm yayımlandığında `Bytropolis-Setup.exe` dosyasını [Releases](https://github.com/highlvmami/Bytropolis/releases) sayfasından al. Yalnız geçerli kullanıcıya kurulur, yönetici izni istemez. 64 bit Windows 10 22H2 veya üstü gerekir. WebView2 yoksa sihirbaz onu Microsoft'tan indirir.
+
+### "Windows kişisel bilgisayarınızı korudu"
+
+Kurulum dosyası kod imzalı değil, çünkü sertifika her yıl para ister. Bu yüzden Windows SmartScreen yayıncının bilinmediğini söyleyebilir. Bu uyarı Windows'un dosyayı tanımadığı anlamına gelir. Dosyanın zararlı olduğunu söylemez, güvenli olduğunu da söylemez.
+
+Devam etmeden önce dosyayı bu deponun Releases sayfasından aldığına ve SHA-256 değerinin orada yazanla aynı olduğuna bak:
+
+```powershell
+Get-FileHash .\Bytropolis-Setup.exe -Algorithm SHA256
+```
+
+Aynıysa ve devam etmek istiyorsan **Ek bilgi**, sonra **Yine de çalıştır** seç. Farklıysa dosyayı sil. İstersen kendin de derleyebilirsin.
 
 ## Kaynak koddan derleme
 
@@ -25,7 +63,7 @@ dotnet build
 dotnet run --project src/Bytropolis.App -- --demo
 ```
 
-`--demo` diskine bakmadan örnek bir şehir açar.
+`--demo` diskine bakmadan örnek bir şehir açar. Kendi diskini taramak için yazma.
 
 Testler:
 
@@ -34,21 +72,27 @@ dotnet run --project tests/Bytropolis.Tests
 npm test --prefix src/city-web
 ```
 
+Kurulum dosyasını `tools/paketle.ps1` üretir.
+
 ## Gizlilik
 
-Dosya adları, yollar ve disk verisi bilgisayarından çıkmaz. Telemetri, hesap ve uzaktan hata raporu yoktur. Log dosyalarında yollar maskelenir.
+Dosya adları, yollar ve disk verisi bilgisayarından çıkmaz. Telemetri, hesap ve uzaktan hata raporu yoktur. Uygulama internete yalnız güncelleme bakmak ve indirmek için, sihirbaz yalnız WebView2'yi ya da kendi yeni sürümünü almak için çıkar. Log dosyalarında yollar maskelenir.
 
-## Tasarım belgeleri
+## Güvenlik modeli
 
-[Mimari](docs/MIMARI.md), [kararlar](docs/KARARLAR.md) ve [özellik takibi](docs/OZELLIKLER.md).
+Silmeye tek yerde, C# çekirdeğinde karar verilir. 3D görünüm yalnız "şu bina" diyebilir; yol gönderemez, dosyaya dokunamaz. Bir şey taşınmadan önce çekirdek dosyayı açar, bağlantıların ve kısa adların ardındaki gerçek yerini bulur, yasak bölgelerle karşılaştırır ve hâlâ gördüğün dosya olduğunu doğrular. Emin olamazsa reddeder. Ayrıntılar ve bunun neye karşı korumadığı [güvenlik modelinde](docs/GUVENLIK-MODELI.md).
+
+## Mimari
+
+WPF penceresi, WebView2 içinde bir Three.js sahnesi barındırır. Tarama, koruma, dosya işlemleri ve geçmiş ayrı C# projeleridir. Bir güncelleme iki kez açılamazsa önceki sürüm kendiliğinden geri gelir.
+
+[Mimari](docs/MIMARI.md), [kararlar](docs/KARARLAR.md), [performans](docs/PERFORMANS.md), [özellik takibi](docs/OZELLIKLER.md) ve [elle test listesi](docs/ELLE-TEST.md). Son ikisi neyin henüz denenmediğini açıkça yazar.
 
 ## Yol haritası
 
-1. Kurulum sihirbazı ve otomatik güncelleme
-2. Güvenli temizlik: her şey Geri Dönüşüm Kutusu'na gider, sistem klasörleri kapalıdır
-3. Kopya bulucu
-4. Canlı şehir: dosyalar değiştikçe inşaat, yıkım ve trafik
-5. Zaman makinesi: geçen aydan beri ne büyüdü
+- İlk yayımlanmış sürüm
+- Proje sertifika masrafını karşılayabilirse kod imzası
+- İsteğe bağlı hızlı NTFS taraması. [Fizibilite raporu](docs/HIZLI-TARAMA-T17.md) şu an yapmamayı öneriyor
 
 ## Katkı
 
