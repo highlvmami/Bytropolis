@@ -90,3 +90,7 @@ Windows'un Başlat menüsü kaydı (UserAssist) okunur. Kaydı olmayan program "
 ## K-19 Önizleme ve kopya arama iz bırakmaz
 
 Dosyayı okumak son erişim zamanını değiştirir ve dosya "yeni kullanılmış" görünürdü. Bu yüzden içerik, zamanı güncellemeyen bir tutamaçla okunur.
+
+## K-20 Bakılmayan şehir kapanır
+
+Belleğin çoğu WebView2'nindir ve uygulama tepsideyken bir işe yaramaz. Pencere 30 saniye tepside ya da 10 dakika küçültülmüş kalınca tarayıcı kapatılır, açılınca şehir çekirdekten yeniden yollanır. Bedeli: dönüşte bir ile dört saniye beklenir ve kamera başa döner. Küçültmede süre uzundur, çünkü kısa süre küçültüp dönen kişi yerini kaybetmemelidir.

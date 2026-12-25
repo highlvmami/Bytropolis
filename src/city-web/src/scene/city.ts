@@ -58,6 +58,8 @@ export class CityScene {
   readonly root = new THREE.Group();
   private board?: THREE.Mesh;
   private dirty = true; private detailDirty = true; private lastDetail = 0; private last = 0; private frames = 0; private frameStart = 0; private slow = 0; private fast = 0;
+  /** Yalnız vurgu, araba ya da hava kımıldıyor: 30 kare yeter. */
+  private lazy = false;
   private highlight?: Set<number>; private groups?: Map<number, number>; private delta?: Map<number, number>;
   selected = -1; hovered = -1;
   private hidden = new Set<number>();
@@ -121,9 +123,17 @@ export class CityScene {
     this.quality = q;
     const size = { low: 0, medium: 2048, high: 4096 }[q];
     this.sun.castShadow = size > 0;
-    if (size && this.sun.shadow.mapSize.x !== size) { this.sun.shadow.mapSize.set(size, size); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null as never; }
+    if (size && this.sun.shadow.mapSize.x !== size) { this.sun.shadow.mapSize.set(size, size); this.shadowTarget(size); }
     if (changed) { this.resize(); this.onQuality(q); }
     this.detailDirty = true; this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  /** Gölgede yalnız derinlik okunur. three'nin varsayılan renk katmanı piksel başına 4 bayt boşa tutar, burada 1 bayttır. */
+  private shadowTarget(size: number) {
+    this.sun.shadow.map?.depthTexture?.dispose(); this.sun.shadow.map?.dispose();
+    const depth = new THREE.DepthTexture(size, size, THREE.UnsignedIntType);
+    depth.compareFunction = THREE.LessEqualCompare; depth.minFilter = depth.magFilter = THREE.LinearFilter;
+    this.sun.shadow.map = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, depthTexture: depth });
   }
 
   /** Gelen planı sahneye kurar. Aynı kökün yenisi gelirse kamera yerinde kalır. */
@@ -442,13 +452,14 @@ export class CityScene {
     requestAnimationFrame((n) => this.frame(n));
     if (this.paused || document.hidden) { this.last = t; this.frameStart = 0; return; }
     const gap = t - this.last;
-    if (this.settings.battery && gap < 25) return;
+    if (this.settings.battery && gap < 25 || this.lazy && !this.dirty && gap < (document.hasFocus() ? 30 : 60)) return;
     const dt = Math.min(0.1, gap / 1000); this.last = t;
     this.onTick(); this.car.update(dt, this);
     const moved = this.cam.update(dt, (x, z) => this.buildingAt(x, z) >= 0);
     const calm = this.settings.reduceMotion || this.quality === 'low';
-    const alive = this.effects.update(dt, this) || (!calm && this.ambience.update(dt, this)) || this.highlight !== undefined || this.selected >= 0 || (this.surroundings.busy && !calm);
+    const lively = this.effects.update(dt, this), alive = lively || (!calm && this.ambience.update(dt, this)) || this.highlight !== undefined || this.selected >= 0 || (this.surroundings.busy && !calm);
     const party = (this.settings.holiday === 'newyear' || this.settings.holiday === 'national') && this.night > 0.6 && !calm && this.settings.scenery;
+    this.lazy = !moved && !lively;
     if (moved || this.detailDirty) {
       if (t - this.lastDetail > (moved ? 350 : 120)) { this.cam.camera.updateMatrixWorld(); this.updateDetails(); this.lastDetail = t; this.detailDirty = false; this.dirty = true; } else this.detailDirty = true;
     }
@@ -466,7 +477,7 @@ export class CityScene {
     if (this.scene.fog) (this.scene.fog as THREE.FogExp2).density = this.density * this.cam.haze;
     this.renderer.render(this.scene, this.cam.camera);
     this.onFrame();
-    if (only) this.frameStart = 0; else this.measure(t);
+    if (only || this.lazy) this.frameStart = 0; else this.measure(t);
   }
 
   private measure(t: number) {

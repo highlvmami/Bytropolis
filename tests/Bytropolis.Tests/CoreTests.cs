@@ -19,7 +19,10 @@ public class CoreTests
         var before = Seen();
         t.Compact();
         Assert.Equal(before, Seen());
-        Assert.Same(t.Name(t.Find(@"X:\kök\k1\index7.js")), t.Name(t.Find(@"X:\kök\k2\index7.js")));
+        // 50 klasördeki 2000 dosyanın yalnız 40 ayrı adı var; her ad bir kez tutulur.
+        string[] distinct = [.. Enumerable.Range(0, t.Count).Select(t.Name).Distinct()];
+        Assert.Equal(1 + distinct.Sum(n => n.Length + 1), t.PackedNameBytes);
+        Assert.Equal("index7.js", t.Name(t.Find(@"X:\kök\k2\index7.js")));
         // Sıkıştırılan ağaç büyümeye devam edebilir.
         for (var i = 0; i < 2000; i++) t.Add(folders[0], new DiskEntry { Name = "yeni" + i, Allocated = 1 });
         Assert.Equal(2040, t.FileCount(folders[0]));
@@ -114,5 +117,27 @@ public class CoreTests
         Assert.Equal(["first"], Badges.For(Badges.RenewalBytes - 1, true, false, TimeSpan.Zero));
         Assert.Equal(Badges.All, Badges.For(Badges.RenewalBytes, true, true, TimeSpan.FromDays(30)));
         Assert.All(Badges.All, b => Assert.NotEqual("badge." + b, new Texts()["badge." + b]));
+    }
+
+    [Fact]
+    public void Packed_names_come_back_exactly()
+    {
+        string[] names = ["rapor.txt", "Çağrı ÿ.pdf", "写真\U0001F600.jpg", "yarım\ud800.bin", new string('a', 200), new string('ğ', 255), "rapor.txt"];
+        var t = new DiskTree(@"C:\x");
+        foreach (var n in names) t.Add(0, new DiskEntry { Name = n, Logical = 1, Allocated = 1 });
+        for (var round = 0; round < 2; round++)
+        {
+            t.Compact();
+            Assert.Equal(@"C:\x", t.RootPath);
+            Assert.Equal(names, Enumerable.Range(1, names.Length).Select(t.Name));
+            Assert.Equal(3, t.Find("c:\\X\\写真\U0001F600.JPG"));
+            Assert.True(t.NameContains(1, "POR.T"));
+            Assert.False(t.NameContains(1, "yok"));
+        }
+        t.Rename(1, "yeni.txt");
+        var late = t.Add(0, new DiskEntry { Name = "sonradan.txt" });
+        Assert.Equal(("yeni.txt", "rapor.txt", "sonradan.txt"), (t.Name(1), t.Name(7), t.Name(late)));
+        t.Compact();
+        Assert.Equal(("yeni.txt", "rapor.txt", late), (t.Name(1), t.Name(7), t.Find(@"C:\x\SONRADAN.txt")));
     }
 }

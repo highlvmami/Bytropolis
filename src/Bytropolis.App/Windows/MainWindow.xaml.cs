@@ -19,6 +19,9 @@ public partial class MainWindow : Window
     private readonly Texts _t = Texts.Current;
     private readonly Appearance _appearance;
     private int _crashes;
+    private readonly System.Windows.Threading.DispatcherTimer _unseen = new();
+    private readonly System.Windows.Threading.DispatcherTimer _tidy = new() { Interval = TimeSpan.FromSeconds(3) };
+    private bool _resting;
 
     public void ApplyAppearance() => _appearance.Apply();
 
@@ -37,28 +40,67 @@ public partial class MainWindow : Window
         }).Task.Unwrap();
         ProblemRetry.Click += async (_, _) => await StartAsync();
         Loaded += async (_, _) => await StartAsync();
-        city.Settled += () => Dispatcher.InvokeAsync(TidyAsync);
+        city.Settled += () => Dispatcher.InvokeAsync(() => { _tidy.Stop(); _tidy.Start(); });
+        _tidy.Tick += async (_, _) => { _tidy.Stop(); await TidyAsync(); };
         StateChanged += (_, _) => Shown();
         IsVisibleChanged += (_, _) => Shown();
         Closing += OnClosing;
+        _unseen.Tick += (_, _) => Rest();
     }
 
-    /// <summary>Şehir paketleri tarayıcıda yüzlerce MB çöp bırakır; düşük hedef onu hemen toplatır.</summary>
+    /// <summary>Yollanan her şehir iki tarafta da onlarca MB çöp bırakır. Şehir 3 saniye değişmeyince toplanır; düşük hedef tarayıcıya da toplatır.</summary>
     private async Task TidyAsync()
     {
-        await Task.Delay(3000);
+        await Task.Run(() => GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true));
         if (!IsLoaded || Web.CoreWebView2 is not { } web) return;
         web.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
         await Task.Delay(1500);
-        if (IsLoaded) Shown();
+        SetTarget();
+    }
+
+    private bool InSight => WindowState != WindowState.Minimized && IsVisible;
+
+    private void SetTarget()
+    {
+        if (IsLoaded && Web.CoreWebView2 is { } web) web.MemoryUsageTargetLevel = InSight ? CoreWebView2MemoryUsageTargetLevel.Normal : CoreWebView2MemoryUsageTargetLevel.Low;
     }
 
     /// <summary>Pencere görünmüyorsa çizim durur, tarayıcı da önbelleklerini bırakır.</summary>
     private void Shown()
     {
-        var on = WindowState != WindowState.Minimized && IsVisible;
+        var on = InSight;
         _city.SetVisible(on);
-        if (Web.CoreWebView2 is { } web) web.MemoryUsageTargetLevel = on ? CoreWebView2MemoryUsageTargetLevel.Normal : CoreWebView2MemoryUsageTargetLevel.Low;
+        SetTarget();
+        _unseen.Stop();
+        if (!on)
+        {
+            _unseen.Interval = IsVisible ? TimeSpan.FromMinutes(10) : TimeSpan.FromSeconds(30);
+#if DEBUG
+            if (Environment.GetEnvironmentVariable("BYTROPOLIS_REST") is { Length: > 0 } s) _unseen.Interval = TimeSpan.FromSeconds(int.Parse(s, System.Globalization.CultureInfo.InvariantCulture));
+#endif
+            _unseen.Start();
+        }
+        else if (_resting)
+        {
+            _resting = false;
+            _ = StartAsync();
+        }
+    }
+
+    /// <summary>Kimse bakmıyorken tarayıcı bütünüyle kapanır; uygulamanın belleğinin çoğu odur (docs/PERFORMANS.md).</summary>
+    private void Rest()
+    {
+        if (Web.CoreWebView2 is null || OwnedWindows.Count > 0 || !_city.CanRest) return;
+        _unseen.Stop();
+        _city.Rest();
+        _bridge.Detach();
+        Stage.Children.Remove(Web);
+        Web.Dispose();
+        Web = new();
+        Stage.Children.Insert(0, Web);
+        _resting = true;
+        _log.LogInformation("Sahne dinlenmeye geçti");
+        _ = Task.Run(() => GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true));
     }
 
     /// <summary>Gerçekten kapanılıyor. Tepsi açıksa pencere kapatmak yalnız gizler.</summary>

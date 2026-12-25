@@ -34,7 +34,7 @@ public static class TreeQuery
             if (f.Categories.Count > 0 && !f.Categories.Contains((int)tree.Category(id))) continue;
             if (f.OlderDays > 0 && tree.LastUsed(id) > older) continue;
             if (f.NewerDays > 0 && tree.Modified(id) < newer) continue;
-            if (text.Length > 0 && !tree.Name(id).Contains(text, StringComparison.OrdinalIgnoreCase) &&
+            if (text.Length > 0 && !tree.NameContains(id, text) &&
                 !(foldNames && Fold(tree.Name(id)).Contains(folded, StringComparison.Ordinal))) continue;
             result.Add(id);
         }

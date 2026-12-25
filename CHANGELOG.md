@@ -25,7 +25,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - Kamera iki kat daha uzağa çekilebilir; uzaktan bakınca sis şehri örtmez
 - Sokakta yürürken fare tekerleğiyle ya da − ile uzaklaşmak yürüyüşten çıkarır
 - Kopya aramak ve önizlemek dosyaların son erişim zamanını değiştirmez
-- Bellek kullanımı azaldı: 665 bin dosyalı bir diskte 712 MB yerine yaklaşık 595 MB; pencere küçükken tarayıcı da önbelleğini bırakır
+- Bellek kullanımı azaldı: 665 bin dosyalı bir diskte 0.1.0'da 712 MB iken taramadan hemen sonra ortalama 585 MB; pencere küçükken tarayıcı da önbelleğini bırakır
+- Pencere 30 saniye tepside ya da 10 dakika küçültülmüş kalınca 3B kısım kapanır, bellek kullanımı yaklaşık dörtte birine iner; açınca aynı şehir gelir
+- Bina seçiliyken ya da arabalar gezerken ekran kartı yarı yarıya daha az çalışır
 
 ### Düzeltildi
 - Masaüstü ya da Başlat kısayolu istemeden kurmak, başka klasördeki bir Bytropolis kopyasının kısayolunu, sağ tık menüsünü ve açılışta başlama ayarını silmez

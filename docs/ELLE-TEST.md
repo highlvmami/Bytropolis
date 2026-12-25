@@ -64,3 +64,4 @@ Silme ve taşıma denemelerini yalnız kendi oluşturduğun boş bir klasörde y
 - [ ] İndirilenler'e gerçek bir dosya inince gemi ya da uçağın gelmesi
 - [ ] Excel raporunu Excel'de açmak
 - [ ] Az yer uyarısının tepsi balonu
+- [ ] Tepside 30 saniyeden uzun kalan pencerenin simgeden açılması (küçültme yolu denendi)

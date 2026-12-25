@@ -9,7 +9,7 @@ namespace Bytropolis.Core.Model;
 /// </summary>
 public sealed class DiskTree
 {
-    private string[] _name;
+    private readonly NameTable _name;
     private int[] _parent, _firstChild, _nextSibling, _fileCount;
     private long[] _logical, _allocated, _created, _modified, _accessed;
     private ulong[] _fileId;
@@ -19,7 +19,7 @@ public sealed class DiskTree
     public DiskTree(string rootPath, int capacity = 1024)
     {
         RootPath = TrimEnd(rootPath);
-        _name = new string[capacity];
+        _name = new NameTable(capacity);
         _parent = new int[capacity];
         _firstChild = new int[capacity];
         _nextSibling = new int[capacity];
@@ -47,6 +47,9 @@ public sealed class DiskTree
     public const int Root = 0;
 
     public string Name(int id) => _name[id];
+    internal int PackedNameBytes => _name.PackedBytes;
+    /// <summary>Büyük küçük harf ayırmadan arar; dizge üretmez.</summary>
+    public bool NameContains(int id, string text) => _name.Contains(id, text);
     public int Parent(int id) => _parent[id];
     public int FirstChild(int id) => _firstChild[id];
     public int NextSibling(int id) => _nextSibling[id];
@@ -105,7 +108,7 @@ public sealed class DiskTree
     public int FindChild(int parent, string name)
     {
         for (var c = _firstChild[parent]; c >= 0; c = _nextSibling[c])
-            if (_name[c].Equals(name, StringComparison.OrdinalIgnoreCase)) return c;
+            if (_name.Same(c, name)) return c;
         return -1;
     }
 
@@ -283,23 +286,21 @@ public sealed class DiskTree
 
     private void EnsureCapacity(int needed)
     {
-        if (needed <= _name.Length) return;
+        if (needed <= _name.Capacity) return;
         // Büyük ağaçta ikiye katlamak yüzlerce MB boş yer demektir; canlı izlemenin ekledikleri için sekizde bir yeter.
-        Resize(Math.Max(needed, _name.Length + (_name.Length < 65_536 ? _name.Length : _name.Length / 8)));
+        Resize(Math.Max(needed, _name.Capacity + (_name.Capacity < 65_536 ? _name.Capacity : _name.Capacity / 8)));
     }
 
-    /// <summary>Tarama bitince çağrılır: aynı adlar tek dizgeyi paylaşır, dizilerin boş kuyruğu bırakılır.</summary>
+    /// <summary>Tarama bitince çağrılır: adlar tek bayt dizisine sıkışır, dizilerin boş kuyruğu bırakılır.</summary>
     public void Compact()
     {
-        var pool = new HashSet<string>(StringComparer.Ordinal);
-        for (var i = 0; i < Count; i++)
-            if (!pool.Add(_name[i]) && pool.TryGetValue(_name[i], out var same)) _name[i] = same;
+        _name.Pack(Count);
         Resize(Count + Math.Max(256, Count / 50));
     }
 
     private void Resize(int size)
     {
-        Array.Resize(ref _name, size);
+        _name.Resize(size);
         Array.Resize(ref _parent, size);
         Array.Resize(ref _firstChild, size);
         Array.Resize(ref _nextSibling, size);

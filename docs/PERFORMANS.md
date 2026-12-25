@@ -37,13 +37,39 @@ Ada, deniz ve sokak süsleri açıkken bir kare, 40 bin binalı C: şehrinde ort
 | WebView2'nin kalanı | 50 MB | 50 MB |
 | Toplam | 712 MB | 594 MB |
 
-Aynı adlı dosyalar tek dizgeyi paylaşır, dizilerin boş kuyruğu tarama bitince bırakılır ve sahnenin geçici belleği hemen toplatılır. Ekran kartı payını kalite belirler: örnek şehirde Düşük 153, Orta 196, Yüksek 335 MB. Yüksek kalitenin farkı büyük gölge haritası ve daha çok pikseldir.
+Aynı adlı dosyaların adı bir kez tutulur, dizilerin boş kuyruğu tarama bitince bırakılır ve sahnenin geçici belleği hemen toplatılır. Ekran kartı payını kalite belirler: örnek şehirde Düşük 153, Orta 196, Yüksek 335 MB. Yüksek kalitenin farkı büyük gölge haritası ve daha çok pikseldir.
 
 Ada, parklar ve yeni araçlar eklendikten sonra aynı diskte taramadan 15 saniye sonra 677 MB ölçüldü (yayın derlemesi). Fazlası sahnenin toplanmayı bekleyen geçici belleğidir: birkaç dakika sonra toplam 560 MB'a, sahne 81 MB'a indi (hata ayıklama derlemesi).
+
+Adların sıkışması ve her şehir yenilemesinden sonra çöpün toplanması eklenince, aynı diskte eski ve yeni yayın derlemesi dönüşümlü çalıştırıldı (ikişer çalıştırma, taramadan sonraki 5–30 saniyede beşer örnek, süreçlerin özel belleği):
+
+| | Önce | Sonra |
+|---|---|---|
+| Çekirdek | 253 MB | 184 MB |
+| Toplam, on örneğin ortalaması | 673 MB | 585 MB |
+
+Sahnenin payı iki sürümde de 80–95 MB'a iner, ama tarayıcı eski şehrin çöpünü yarım dakikaya kadar bekletebilir; tek anlık ölçüm bu yüzden 100 MB oynar.
 
 ## Uzun süre açık kalınca
 
 Uygulama 239 dakika açık kaldı, bu sırada şehir düzenli olarak gezildi ve değişti. Çekirdek 68 MB'tan 80 MB'a geldi (66–94 arasında gezindi), toplam 531 MB'tan 500 MB'a indi, tutamaç sayısı 638'den 666'ya çıktı, sahnenin JavaScript belleği 14 MB'tan 11 MB'a düştü. Düzenli bir büyüme görülmedi.
+
+## Kimse bakmıyorken
+
+Pencere 30 saniye tepside ya da 10 dakika küçültülmüş kalınca WebView2 bütünüyle kapanır. Ağaç, canlı izleme ve uyarılar çalışmayı sürdürür. Tarama, kopya ya da benzer fotoğraf araması bitmeden, geçmişe bakılırken veya bir pencere açıkken kapanmaz. Hata ayıklama derlemesiyle birer ölçüm:
+
+| Şehir | Açıkken | Dinlenirken | Açınca şehrin görünmesi |
+|---|---|---|---|
+| Örnek şehir | 369 MB | 49 MB | 1 sn |
+| C: (665 bin dosya) | 669 MB | 147 MB | 4 sn |
+
+Dinlenirken eklenen dosya, pencere açılınca şehirde bulundu. Kamera başlangıç görünümüne döner.
+
+## Denenip bırakılanlar
+
+- Kamera dönerken çözünürlüğü düşürmek: tek karenin çizimi 9,7 yerine 6,7 ms sürdü, ama gerçek kare aralığı ölçülebilir biçimde kısalmadı. Örnek şehir zaten 16,6 ms'de çiziliyor.
+- Sayfanın kendi çöpünü zorla toplaması: 52 ms takılma yaptı, bellek yine tarayıcının istediği anda geri verildi.
+- Panel bulanıklığını ya da etiketleri kaldırmak: kare süresi değişmedi.
 
 ## Süslerin bedeli
 
@@ -55,7 +81,8 @@ C: diskinde, Orta kalitede bir karenin çizimi (Intel UHD, hata ayıklama derlem
 - Tablalar üstten alta çizilir; altta kalan yüzeyler boyanmadan elenir.
 - Gölge haritası kamera dururken yenilenir, dönerken eskisi kullanılır.
 - Adlar pakette ham durur, yalnız gösterilince çözülür.
-- Hareket yokken çizim yapılmaz.
+- Hareket yokken çizim yapılmaz. Yalnız seçim vurgusu, arabalar ya da hava kımıldıyorsa saniyede 30, başka pencere öndeyken 15 kare çizilir.
+- Dosya adları tarama bitince tek bayt dizisine sıkışır; aynı ad bir kez tutulur. C: ağacında yönetilen bellek 127 MB'tan 103 MB'a indi.
 
 ## Yeniden ölçmek
 

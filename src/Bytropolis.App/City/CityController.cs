@@ -43,7 +43,7 @@ public sealed partial class CityController
     private int _root, _denied;
     private long _threshold = 1;
     private DateTimeOffset? _scannedAt;
-    private bool _stale, _demo, _wired, _visible = true, _ready;
+    private bool _stale, _demo, _wired, _visible = true, _ready, _rested;
 
     public CityController(WebBridge bridge, SettingsStore settings, Appearance appearance, TreeCache cache, KnownLocations places, FolderRules rules,
         AppOwner owner, StartOptions start, ChangeLog history, HashCache hashes, SnapshotStore snapshots, ILogger<CityController> log)
@@ -141,6 +141,12 @@ public sealed partial class CityController
 
     private static double SinceStart => (DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalMilliseconds;
 
+    /// <summary>Sahne kapatılsa bir şey yarım kalmaz mı? Tarama, arama ve geçmişe bakış bitmeden kapatılmaz.</summary>
+    public bool CanRest => _ready && _scan is null && _past is null && _afterPaint is null && _twinStop is null && _similarStop is null;
+
+    /// <summary>Pencere uzun süre görünmeyince sahne kapanır, ağaç ve canlı izleme kalır. Pencere açılınca <see cref="Hello"/> aynı şehri yeniden yollar.</summary>
+    public void Rest() => (_ready, _rested) = (false, true);
+
     private void Hello()
     {
         _ready = true;
@@ -149,6 +155,13 @@ public sealed partial class CityController
         SendSettings();
         SendDrives();
         SendBasket();
+        if (_rested)
+        {
+            (_rested, _held) = (false, null);
+            _bridge.Send("visible", new { on = _visible });
+            if (Shown is null) _bridge.Send("start", new { }); else { SendCity(keep: false); SendSimilar(); }
+            return;
+        }
         if (_start.Demo) { Healthy(); OpenDemo(); return; }
         if (_start.Path is { } p) { Healthy(); OpenPath(p); return; }
         // Son bakılan şehir önbellekten hemen açılır, arkada yenilenir.
@@ -310,7 +323,6 @@ public sealed partial class CityController
         lock (_tree.Gate) _cache.Save(_tree);
         ScanCompleted();
         lock (_tree.Gate) _tree.Compact();
-        GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
         Settled?.Invoke();
     }
 
@@ -411,7 +423,7 @@ public sealed partial class CityController
             };
         }
         if (_ready && _twinsDone) Post("twins", SendTwins);
-        if (_ready) _bridge.SendBuffer("city", meta, packet);
+        if (_ready) { _bridge.SendBuffer("city", meta, packet); Settled?.Invoke(); }
         else _held = () => _bridge.SendBuffer("city", meta, packet);
     }
 
