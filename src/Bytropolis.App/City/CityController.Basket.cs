@@ -228,7 +228,7 @@ public sealed partial class CityController
     private void Patch(string path)
     {
         if (_demo || _tree is not { } t) return;
-        if (path.StartsWith(t.RootPath.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) TreePatch.Refresh(t, path);
+        if (path.StartsWith(t.RootPath.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) TreePatch.Refresh(t, path, _excluded);
     }
 
     // ---- Geri alma ----

@@ -20,6 +20,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - Temizlik sepeti, silmeden önce onay penceresi, Geri Dönüşüm Kutusu'na gönderme, geri alma ve işlem geçmişi
 - Başka sürücüye doğrulayarak taşıma
 - İkiz kuleler: içeriği bayt bayt aynı dosyalar bulunur, hangisinin kalacağını sen seçersin, son kopya silinemez
+- Canlı şehir: dosya oluşunca inşaat, büyüyünce yeni kat, silinince yıkım, taşınınca uçarak yeni mahalleye gitme; yoğun değişiklikte özet
+- İzleme olay kaçırırsa bunu söyler ve yeniden tarar; canlı izleme ayardan kapatılabilir
+- Gece-gündüz, hava durumu, trafik ve disk doldukça kirlenen hava
 
 ### Düzeltildi
 - Windows'un sıkıştırdığı dosyalar (ör. Edge) diskte 0 bayt görünüyordu

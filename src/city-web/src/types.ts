@@ -21,7 +21,7 @@ export interface SearchMsg { buildings: number[]; rows: Row[]; total: number; by
 export interface BasketMsg { rows: (Row & { risk: number })[]; bytes: number; risk: number }
 export interface DupGroup { key: number; bytes: number; saves: number; files: (Row & { suggested: boolean })[]; reason: string }
 export interface DupMsg { state: 'idle' | 'running' | 'paused' | 'done' | 'canceled'; done: number; total: number; groups: DupGroup[]; count: number; saves: number; buildings: number[][] }
-export interface LiveMsg { events: { kind: 'create' | 'grow' | 'delete' | 'rename' | 'move'; building: number; name: string }[]; summary: { name: string; count: number } | null; replan: boolean; quiet?: boolean }
+export interface LiveMsg { events: { kind: 'create' | 'grow' | 'delete' | 'rename' | 'move'; building: number; name: string; from?: { x: number; z: number; w: number; d: number; h: number } }[]; summary: { name: string; count: number } | null; replan: boolean; quiet?: boolean }
 export interface TimeMsg { points: { id: number; at: number; used: number; total: number }[]; forecastDays: number | null }
 export interface GrowthMsg { from: number; to: number; rows: (Row & { delta: number })[]; buildings: [number, number][]; built: number; demolished: number }
 export interface ReportMsg { built: number; demolished: number; fastest: string | null; fastestBytes: number; badges: { key: string; earned: boolean }[]; cleaned: number }

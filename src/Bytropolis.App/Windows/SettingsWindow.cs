@@ -44,6 +44,7 @@ public sealed partial class SettingsWindow : Window
             Check("settings.dayNight", S.DayNight, v => S with { DayNight = v }),
             Check("settings.weather", S.Weather, v => S with { Weather = v }),
             Check("settings.traffic", S.Traffic, v => S with { Traffic = v }),
+            Check("settings.live", S.LiveWatch, v => S with { LiveWatch = v }),
             Check("settings.sound", S.Sound, v => S with { Sound = v }),
             Number("settings.abandoned", S.AbandonedDays, 30, 3650, v => S with { AbandonedDays = v }));
         Tab("settings.scan",

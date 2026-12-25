@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import type { CityScene } from './city';
 
 interface Anim { index: number; kind: 'build' | 'demolish' | 'grow'; t: number; ms: number; done?: () => void }
-const PUFFS = 900;
+interface Flight { index: number; mesh: THREE.Mesh; t: number; from: THREE.Vector3; size: THREE.Vector3 }
+const PUFFS = 900, BOX = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
 
 /** İnşaat, yıkım ve toz. Dosya olaylarını kısa animasyonlara çevirir. */
 export class Effects {
   readonly building = new Set<number>();
-  private anims: Anim[] = [];
+  private anims: Anim[] = []; private flights: Flight[] = [];
   private readonly dust: THREE.Points; private readonly vel = new Float32Array(PUFFS * 3); private readonly life = new Float32Array(PUFFS); private next = 0; private live = 0;
 
   constructor(scene: THREE.Scene) {
@@ -23,7 +24,16 @@ export class Effects {
     this.anims.push({ index, kind, t: 0, ms: kind === 'demolish' ? 900 : 1800, done });
     scene.refreshDetails();
   }
-  clear() { this.anims = []; this.building.clear(); }
+  /** Taşınan bina eski yerinden havalanıp yeni yerine iner. */
+  fly(scene: CityScene, index: number, from: { x: number; z: number; w: number; d: number; h: number }) {
+    const b = scene.city?.buildings[index]; if (!b) return;
+    if (scene.settings.reduceMotion || this.flights.length > 30) { this.play(scene, index, 'grow'); return; }
+    const mesh = new THREE.Mesh(BOX, new THREE.MeshLambertMaterial({ color: scene.colorOf(b, new THREE.Color()).clone() }));
+    scene.setGrow(index, 0.02); scene.root.add(mesh);
+    this.flights.push({ index, mesh, t: 0, from: new THREE.Vector3(from.x + from.w / 2, scene.baseY[index]!, from.z + from.d / 2), size: new THREE.Vector3(from.w, from.h, from.d) });
+  }
+  clear() { this.anims = []; this.building.clear(); for (const f of this.flights) this.land(f); this.flights = []; }
+  private land(f: Flight) { f.mesh.removeFromParent(); (f.mesh.material as THREE.Material).dispose(); }
 
   private puff(x: number, y: number, z: number, size: number, n: number) {
     const p = this.dust.geometry.getAttribute('position') as THREE.BufferAttribute;
@@ -47,6 +57,14 @@ export class Effects {
       } else if (a.kind === 'build') scene.setGrow(a.index, 0.02 + 0.98 * a.t);
       else scene.setGrow(a.index, 0.9 + 0.1 * a.t);
     }
+    for (const f of this.flights) {
+      const b = city?.buildings[f.index]; f.t = b ? Math.min(1, f.t + dt / 1.4) : 1; if (!b) continue;
+      const k = f.t * f.t * (3 - 2 * f.t), x = b.x + b.w / 2, z = b.z + b.d / 2, far = Math.hypot(x - f.from.x, z - f.from.z);
+      f.mesh.position.set(THREE.MathUtils.lerp(f.from.x, x, k), THREE.MathUtils.lerp(f.from.y, scene.baseY[f.index]!, k) + Math.sin(k * Math.PI) * (b.h + far * 0.3), THREE.MathUtils.lerp(f.from.z, z, k));
+      f.mesh.scale.set(THREE.MathUtils.lerp(f.size.x, b.w, k), THREE.MathUtils.lerp(f.size.y, b.h, k), THREE.MathUtils.lerp(f.size.z, b.d, k));
+      if (f.t >= 1) { scene.setGrow(f.index, 1); this.puff(x, scene.baseY[f.index]!, z, Math.max(b.w, b.d), 24); }
+    }
+    if (this.flights.some((f) => f.t >= 1)) { for (const f of this.flights) if (f.t >= 1) this.land(f); this.flights = this.flights.filter((f) => f.t < 1); scene.refreshDetails(); scene.renderer.shadowMap.needsUpdate = true; }
     const over = this.anims.filter((a) => a.t >= 1);
     if (over.length) {
       this.anims = this.anims.filter((a) => a.t < 1);
@@ -65,6 +83,6 @@ export class Effects {
       }
       p.needsUpdate = true;
     }
-    return this.anims.length > 0 || this.live > 0;
+    return this.anims.length > 0 || this.flights.length > 0 || this.live > 0;
   }
 }

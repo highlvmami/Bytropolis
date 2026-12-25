@@ -6,7 +6,6 @@ namespace Bytropolis.App.City;
 /// <summary>Silme, kopyalar, canlı izleme ve zaman makinesi sonraki aşamalarda buraya bağlanır.</summary>
 public sealed partial class CityController
 {
-    private readonly bool _live = false;
     private readonly DiskTree? _past = null;
     private readonly DateTimeOffset? _pastAt = null;
 
@@ -29,8 +28,12 @@ public sealed partial class CityController
     public void Tell(string key, bool bad = false, params object[] args) => Toast(key, bad, args);
 
     private void AfterStart() { }
-    private void ScanCompleted() => SendTwins();
-    private void StopWatching() { }
+    private void ScanCompleted()
+    {
+        SendTwins();
+        _undrawn = 0;
+        // Tarama sürerken olanlar şimdi uygulanır.
+        Post("live", FlushLive);
+    }
     private void LeavePast() { }
-    private void FlushLive() { }
 }

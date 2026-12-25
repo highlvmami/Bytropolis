@@ -46,7 +46,7 @@ export class CityScene {
   private readonly details: THREE.InstancedMesh[] = [];
   private readonly sun = new THREE.DirectionalLight('#fff', 2.6);
   private readonly sky = new THREE.HemisphereLight('#cfe3ee', '#8a7f6c', 1.3);
-  private readonly root = new THREE.Group();
+  readonly root = new THREE.Group();
   private board?: THREE.Mesh;
   private dirty = true; private detailDirty = true; private lastDetail = 0; private last = 0; private frames = 0; private frameStart = 0; private slow = 0; private fast = 0;
   private highlight?: Set<number>; private groups?: Map<number, number>; private delta?: Map<number, number>;

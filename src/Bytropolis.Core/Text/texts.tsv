@@ -79,7 +79,7 @@ badge.first.about	Bir binayı Geri Dönüşüm Kutusu'na gönder.	Send one build
 badge.renewal	Kentsel Dönüşüm	Urban Renewal
 badge.renewal.about	Toplam 10 GB temizle.	Clean up 10 GB in total.
 badge.twins	İkiz Avcısı	Twin Hunter
-badge.twins.about	İçeriği bayt bayt aynı, 64 KB ve üstü dosyaları bulur. Bulut dosyalarına, hard link'lere, yasak bölgelere, uygulama verisine ve proje çıktılarına bakmaz.	Finds files of 64 KB or more whose content is identical byte for byte. Skips cloud files, hard links, forbidden zones, app data and build output.
+badge.twins.about	Bir kopya araması bitir ve bir kopyayı temizle.	Finish a duplicate search and clean up one copy.
 badge.mayor	Belediye Başkanı	Mayor
 badge.mayor.about	Şehrini 30 gün arayla iki kez tara.	Scan your city twice, 30 days apart.
 basket.title	Temizlik sepeti	Cleaning basket
@@ -546,3 +546,6 @@ twins.clear	Sonuçları kapat	Close results
 twins.more	En çok yer kaplayan {0} grup gösteriliyor, toplam {1}	Showing the {0} largest groups of {1}
 twins.wait	Tarama bitince kopya arayabilirsin.	You can look for duplicates once the scan finishes.
 twins.failed	Kopya araması tamamlanamadı. Dosyalarına dokunulmadı.	The duplicate search could not finish. Your files were not touched.
+live.lost	Canlı izleme durdu: klasöre ulaşılamıyor. Sürücü çıkarılmış olabilir.	Live watching stopped: the folder is unreachable. The drive may have been removed.
+live.unavailable	Bu konum canlı izlenemiyor. Yenilemek için yeniden tara.	This location cannot be watched live. Rescan to refresh.
+settings.live	Değişiklikleri canlı izle	Watch changes live

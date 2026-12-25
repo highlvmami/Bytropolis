@@ -22,10 +22,22 @@ public static unsafe class FileProbe
             i.Modified + 504911232000000000L, DirectoryReader.FlagsOf(i.Attributes, tag));
     }
 
+    private static long AllocationOf(string path)
+    {
+        using var h = Native.CreateFile(LongPath.Extend(path), Native.FILE_READ_ATTRIBUTES, Native.SHARE_ALL, null,
+            Native.OPEN_EXISTING, Native.BACKUP_SEMANTICS | Native.OPEN_REPARSE_POINT | Native.OPEN_NO_RECALL, 0);
+        var info = stackalloc long[3]; // FILE_STANDARD_INFO: ayrılan alan, dosya sonu, bağ sayısı
+        return !h.IsInvalid && Native.GetFileInformationByHandleEx(h, 1, info, 24) ? info[0] : 0;
+    }
+
     /// <summary>Tek kaydı klasör listesindekiyle aynı biçimde okur. Canlı izleme kullanır.</summary>
-    public static DiskEntry? ReadEntry(string path)
+    public static DiskEntry? ReadEntry(string path) => ReadEntry(path, out _);
+
+    /// <param name="links">Aynı dosyaya giden yol sayısı.</param>
+    public static DiskEntry? ReadEntry(string path, out uint links)
     {
         var id = Identify(path);
+        links = id?.Links ?? 0;
         if (id is not { } i) return null;
         var info = new FileInfo(LongPath.Extend(path));
         var e = new DiskEntry
@@ -40,9 +52,13 @@ public static unsafe class FileProbe
         catch (IOException) { return null; }
         if ((i.Flags & (NodeFlags.Directory | NodeFlags.CloudOnly)) == 0)
         {
-            var low = Native.GetCompressedFileSize(LongPath.Extend(path), out var high);
-            var size = (long)((ulong)high << 32 | low);
-            e.Allocated = (i.Flags & (NodeFlags.Compressed | NodeFlags.Sparse)) != 0 ? size : (size + 4095) / 4096 * 4096;
+            // Klasör listesindeki değerle aynı yerden okunur; yoksa çok küçük dosyalar taramada ve izlemede farklı görünürdü.
+            e.Allocated = AllocationOf(path);
+            if (e.Allocated == 0 && e.Logical > 0 || (i.Flags & (NodeFlags.Compressed | NodeFlags.Sparse)) != 0)
+            {
+                var low = Native.GetCompressedFileSize(LongPath.Extend(path), out var high);
+                if (low != uint.MaxValue || System.Runtime.InteropServices.Marshal.GetLastPInvokeError() == 0) e.Allocated = (long)((ulong)high << 32 | low);
+            }
         }
         return e;
     }

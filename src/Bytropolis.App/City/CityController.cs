@@ -52,7 +52,7 @@ public sealed partial class CityController
         _policy = NewPolicy();
         (_history, _warnings, _changer) = (history, new(rules, Warnings.CloudRoots()), new(() => _policy, _lastCopy));
         _hashes = new(hashes);
-        settings.Changed += _ => { _policy = NewPolicy(); _tags.Clear(); SendSettings(); };
+        settings.Changed += _ => { _policy = NewPolicy(); _tags.Clear(); SendSettings(); Post("live-setting", LiveSettingChanged); };
         appearance.Changed += SendSettings;
         // Pencere ve WebView2 açılırken son şehir okunup planlanır, sahne hazır olunca yalnız gönderilir.
         if (!start.Demo && start.Path is null && settings.Current.LastTarget is { } last && cache.ScannedAt(last) is not null)
@@ -171,7 +171,7 @@ public sealed partial class CityController
         _bridge.Send("settings", new
         {
             s.CityTheme, s.Quality, s.ColorMode, s.ColorBlind, showLogical = s.ShowLogicalSize, reduceMotion = _appearance.ReduceMotion, s.DayNight, s.Weather, s.Traffic, s.Sound,
-            battery = Appearance.OnBattery, dark = _appearance.Dark, live = s.LiveWatch, s.AbandonedDays, s.TourDone,
+            battery = Appearance.OnBattery, dark = _appearance.Dark, live = _live, s.AbandonedDays, s.TourDone,
             bookmarks = s.Bookmarks.Select((b, i) => new { index = i, name = b.Name }),
         });
     }
@@ -254,8 +254,8 @@ public sealed partial class CityController
     private void StartScan(string path)
     {
         _scan?.Cancel();
-        StopWatching();
         var scan = new ScanSession(new() { Path = path, Excluded = _settings.Current.Excluded });
+        Watch(scan);
         _scan = scan;
         // Önbellekten gelen şehir varsa yeni tarama bitene kadar o gösterilir.
         var fresh = _tree is null;
@@ -334,11 +334,12 @@ public sealed partial class CityController
 
     public void Stop()
     {
+        var live = _live;
         _scan?.Cancel();
         StopWatching();
         StopTwins();
         // Canlı değişiklikler kaybolmasın: kapanırken önbellek tazelenir.
-        if (_live && _tree is { } t && !_demo) { try { lock (t.Gate) _cache.Save(t); } catch (IOException e) { _log.LogWarning(e, "Önbellek yazılamadı"); } }
+        if (live && _scan is null && _tree is { } t && !_demo) { try { lock (t.Gate) _cache.Save(t); } catch (IOException e) { _log.LogWarning(e, "Önbellek yazılamadı"); } }
         _queue.Writer.TryComplete();
     }
 
@@ -347,7 +348,7 @@ public sealed partial class CityController
         if (_visible == on) return;
         _visible = on;
         _bridge.Send("visible", new { on });
-        if (on) Post("visible", FlushLive);
+        if (on) Post("visible", async () => { await FlushLive(); if (_undrawn > 0 && _tree is not null && _scan is null) Draw(); });
     }
 
     // ---- Çizim ----

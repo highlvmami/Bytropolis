@@ -175,7 +175,8 @@ public sealed class ScanSession
         }
     }
 
-    private bool IsExcluded(string prefix, string name)
+    /// <param name="prefix">Sonunda <c>\\</c> olan klasör yolu.</param>
+    public bool IsExcluded(string prefix, string name)
     {
         if (_excludedPaths.Count > 0 && _excludedPaths.Contains(prefix + name)) return true;
         foreach (var p in _excludedNames) if (FileSystemName.MatchesSimpleExpression(p, name)) return true;

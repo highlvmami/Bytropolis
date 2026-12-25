@@ -34,18 +34,18 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | S11 | Mini harita ve bulunduğun yeri gösteren yol çubuğu (C: > Users > ...) | 3 | Bitti |  |  |
 | S12 | 2D plan görünümüne geçiş | 3 | Bitti |  | Klavyeyle de kullanılır |
 | S13 | Yanında klasik liste | 3 | Bitti |  |  |
-| C1 | Dosya oluşunca vinçli inşaat animasyonu | 8 | Bekliyor |  |  |
-| C2 | Dosya büyüdükçe kat çıkar | 8 | Bekliyor |  |  |
-| C3 | Silinince toz bulutuyla yıkılır | 8 | Bekliyor |  |  |
-| C4 | Taşınınca eski yerinden kalkıp yeni mahalleye gider, yeniden adlandırılınca tabelası değişir | 8 | Bekliyor |  |  |
-| C5 | Çok sayıda değişiklik gelirse (derleme, `npm install`) olayları birleştir, tek tek animasyon oynatma | 8 | Bekliyor |  |  |
-| C6 | İzleme tamponu taşarsa olay kaybolmuştur | 8 | Bekliyor |  |  |
-| C7 | Canlı izleme kapatılabilir | 8 | Bekliyor |  |  |
-| C8 | Gece-gündüz bilgisayarın saatine göre | 8 | Bekliyor |  |  |
-| C9 | Mevsim ve hava | 8 | Bekliyor |  |  |
-| C10 | Minik arabalar ve yayalar | 8 | Bekliyor |  |  |
-| C11 | Disk dolmaya yaklaşınca hava kirlenir | 8 | Bekliyor |  |  |
-| C12 | Ses efektleri | 8 | Bekliyor |  |  |
+| C1 | Dosya oluşunca vinçli inşaat animasyonu | 8 | Test edildi | LiveTests | Uygulamada denendi: 30.000 dosyalık yoğunlukta en uzun takılma 0,4 sn |
+| C2 | Dosya büyüdükçe kat çıkar | 8 | Test edildi | LiveTests | Uygulamada denendi: 30.000 dosyalık yoğunlukta en uzun takılma 0,4 sn |
+| C3 | Silinince toz bulutuyla yıkılır | 8 | Test edildi | LiveTests | Uygulamada denendi: 30.000 dosyalık yoğunlukta en uzun takılma 0,4 sn |
+| C4 | Taşınınca eski yerinden kalkıp yeni mahalleye gider, yeniden adlandırılınca tabelası değişir | 8 | Test edildi | LiveTests | Uygulamada denendi: 30.000 dosyalık yoğunlukta en uzun takılma 0,4 sn |
+| C5 | Çok sayıda değişiklik gelirse (derleme, `npm install`) olayları birleştir, tek tek animasyon oynatma | 8 | Test edildi | LiveTests | Uygulamada denendi: 30.000 dosyalık yoğunlukta en uzun takılma 0,4 sn |
+| C6 | İzleme tamponu taşarsa olay kaybolmuştur | 8 | Test edildi | LiveTests | Taşma bir kez gerçek tamponla değil, yol sınırıyla sınandı |
+| C7 | Canlı izleme kapatılabilir | 8 | Test edildi | elle | Küçükken işlemci %0,8 |
+| C8 | Gece-gündüz bilgisayarın saatine göre | 8 | Test edildi | elle | Ekranda görüldü |
+| C9 | Mevsim ve hava | 8 | Test edildi | elle | Hava günün tarihinden seçilir; kar ekranda görüldü, yağmur ve yaprak görülmedi |
+| C10 | Minik arabalar ve yayalar | 8 | Test edildi | elle | Pilde ve düşük kalitede azalır |
+| C11 | Disk dolmaya yaklaşınca hava kirlenir | 8 | Test edildi | elle | Ekranda görüldü |
+| C12 | Ses efektleri | 8 | Yapılıyor | yok | Sesler kodla üretilir; kulakla dinlenmedi |
 | B1 | Fareyle döndürme, kaydırma, yakınlaşma | 4 | Bitti |  |  |
 | B2 | Sokak seviyesinde yürüyüş modu (WASD) | 4 | Bitti |  |  |
 | B3 | Anında arama (Ctrl+F) | 4 | Test edildi | FindTests |  |

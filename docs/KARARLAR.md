@@ -62,3 +62,11 @@ Silme ve taşıma toplu değil öğe öğe yapılır. Biraz daha yavaştır, ama
 ## K-12 Son kopya kuralı sonuçlar açıkken geçerlidir
 
 Arama bir grubu gösterdiği sürece grubun son kopyası tek başına da, klasörüyle birlikte de silinemez. Yoksa kural iki ayrı silmeyle aşılabilirdi. Kullanıcı kopya sonuçlarını kapatırsa dosya yeniden sıradan bir dosya olur.
+
+## K-13 İzleme olayın türüne güvenmez
+
+Windows'un "oluştu, değişti, silindi" bilgisi sırasız ve eksik gelebilir. Olaydan yalnız yol alınır, ne olduğuna diskin o anki haline bakılarak karar verilir. Aynı dosya kimliği başka yerde görünürse taşınmış sayılır.
+
+## K-14 İzleme taşarsa ağacın tamamı yeniden taranır
+
+Windows taşmanın hangi klasörde olduğunu söylemez. Tek klasörü tarayıp geçmek olayı sessizce atlamak olurdu. Taşma sürüyorsa taramalar en az 60 saniye arayla yapılır.
