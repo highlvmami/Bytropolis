@@ -55,6 +55,50 @@ public sealed class ScanTests : IDisposable
     }
 
     [Fact]
+    public void Hard_link_owner_does_not_depend_on_scan_order()
+    {
+        var a = _t.File("z/derin/a.bin", 50_000);
+        _t.Dir("b");
+        _t.Link("/H", "b/ikinci.bin", a);
+        _t.Link("/H", "b/ilk.bin", a);
+        for (var i = 0; i < 5; i++)
+        {
+            var t = Scan();
+            var owner = Assert.Single(t.Walk(0), n => !t.IsDirectory(n) && !t.Has(n, NodeFlags.HardLinkExtra));
+            Assert.Equal("ikinci.bin", t.Name(owner));
+            Assert.Equal(50_000, t.Logical(t.Find(_t.Path + "\\b")));
+            Assert.Equal(0, t.Logical(t.Find(_t.Path + "\\z")));
+            Assert.Equal(50_000, t.Logical(0));
+        }
+    }
+
+    [Fact]
+    public void Locked_file_is_still_measured()
+    {
+        var a = _t.File("kilitli.bin", 7000);
+        using var hold = new FileStream(a, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        Assert.Equal(7000, Scan().Logical(0));
+    }
+
+    [Fact]
+    public async Task Files_vanishing_during_scan_do_not_break_it()
+    {
+        for (var i = 0; i < 300; i++) _t.File($"k{i % 60}/alt{i}/f.bin", 10);
+        var s = new ScanSession(new() { Path = _t.Path, Threads = 2 });
+        var run = s.RunAsync();
+        foreach (var i in Enumerable.Range(0, 60)) Directory.Delete(_t.Guard($"{_t.Path}\\k{i}"), true);
+        Assert.Equal(ScanState.Completed, await run);
+    }
+
+    [Fact]
+    public async Task Missing_folder_reports_instead_of_crashing()
+    {
+        var s = new ScanSession(new() { Path = _t.Path + "\\yok" });
+        Assert.Equal(ScanState.Completed, await s.RunAsync());
+        Assert.Equal(1, s.Progress.Denied + (s.Tree.FileCount(0) == 0 ? 1 : 0));
+    }
+
+    [Fact]
     public void Long_unicode_and_odd_names_are_read()
     {
         var deep = string.Join('\\', Enumerable.Range(0, 12).Select(i => new string('u', 28) + i));
@@ -106,6 +150,35 @@ public sealed class ScanTests : IDisposable
         Assert.Equal(20_000_000, t.Logical(s));
         Assert.True(t.Allocated(s) < 1_000_000, $"seyrek: {t.Allocated(s)}");
         Assert.True(t.Allocated(t.Find(packed)) < 2_000_000, $"sıkışık: {t.Allocated(t.Find(packed))}");
+    }
+
+    [Fact]
+    public void Windows_compact_files_are_not_shown_as_empty()
+    {
+        // Edge ve Office gibi programlar dosyalarını böyle sıkıştırır; klasör listesi bunlara 0 bayt der.
+        var a = _t.File("k/dil.pak", 900_000);
+        using var p = Process.Start(new ProcessStartInfo("compact.exe", ["/c", "/exe:xpress4k", a]) { CreateNoWindow = true, RedirectStandardOutput = true })!;
+        p.StandardOutput.ReadToEnd();
+        p.WaitForExit();
+        var t = Scan();
+        Assert.Equal(900_000, t.Logical(0));
+        Assert.InRange(t.Allocated(0), 1, 899_999);
+    }
+
+    [Fact]
+    public void Cache_gives_back_the_same_tree_and_survives_damage()
+    {
+        _t.File("k/şehir 📁.txt", 1234);
+        _t.File("k/l/b.mp4", 9000);
+        var t = Scan();
+        var cache = new Bytropolis.Storage.TreeCache(_t.Dir("onbellek"));
+        cache.Save(t);
+        var back = cache.Load(t.RootPath)!;
+        Assert.Equal((t.Logical(0), t.Allocated(0), t.FileCount(0)), (back.Logical(0), back.Allocated(0), back.FileCount(0)));
+        Assert.Equal(1234, back.Logical(back.Find(_t.Path + "\\k\\şehir 📁.txt")));
+        var file = Directory.GetFiles(_t.Path + "\\onbellek").Single();
+        File.WriteAllBytes(_t.Guard(file), File.ReadAllBytes(file)[..40]);
+        Assert.Null(cache.Load(t.RootPath));
     }
 
     [Fact]

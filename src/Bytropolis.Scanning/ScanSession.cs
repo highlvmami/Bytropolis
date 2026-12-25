@@ -98,6 +98,7 @@ public sealed class ScanSession
         }
         foreach (var w in workers) w.Join();
         _clock.Stop();
+        if (failure is null && !_cancel.IsCancellationRequested) lock (Tree.Gate) Tree.SettleHardLinks();
         _seen.Clear();
         _seen.TrimExcess();
         _state = failure is not null ? ScanState.Failed : _cancel.IsCancellationRequested ? ScanState.Canceled : ScanState.Completed;

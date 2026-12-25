@@ -61,7 +61,9 @@ public sealed unsafe class DirectoryReader : IDisposable
         };
         var tag = (attr & Native.ATTR_REPARSE) != 0 ? *(uint*)(p + 64) : 0;
         e.Flags = FlagsOf(attr, tag);
-        if ((e.Flags & (NodeFlags.Compressed | NodeFlags.Sparse)) != 0 && (e.Flags & (NodeFlags.Directory | NodeFlags.CloudOnly | NodeFlags.Link)) == 0)
+        // "compact /exe" ile sıkıştırılmış dosyanın klasör kaydında ayrılan alan 0 yazar, özniteliği de sıkışık görünmez.
+        var hidden = e.Allocated == 0 && e.Logical > 0;
+        if ((hidden || (e.Flags & (NodeFlags.Compressed | NodeFlags.Sparse)) != 0) && (e.Flags & (NodeFlags.Directory | NodeFlags.CloudOnly | NodeFlags.Link)) == 0)
         {
             var low = Native.GetCompressedFileSize(LongPath.Extend(folder + "\\" + e.Name), out var high);
             if (low != uint.MaxValue || Marshal.GetLastPInvokeError() == 0) e.Allocated = (long)((ulong)high << 32 | low);

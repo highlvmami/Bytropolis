@@ -143,6 +143,32 @@ public sealed class DiskTree
         Propagate(_parent[id], dl + _logical[id], da + _allocated[id], 0);
     }
 
+    /// <summary>
+    /// Aynı dosyaya giden hard link'lerden hangisinin alanı taşıyacağını taramanın sırasından bağımsız seçer:
+    /// en sığ, eşitse adı önce gelen yol. Böylece aynı disk hep aynı şehri verir.
+    /// </summary>
+    public void SettleHardLinks()
+    {
+        var groups = new Dictionary<ulong, List<int>>();
+        for (var i = 1; i < Count; i++) if (Has(i, NodeFlags.HardLinkExtra) && IsValid(i)) groups.TryAdd(_fileId[i], []);
+        if (groups.Count == 0) return;
+        for (var i = 1; i < Count; i++) if (!IsDirectory(i) && IsValid(i) && groups.TryGetValue(_fileId[i], out var g)) g.Add(i);
+        foreach (var g in groups.Values)
+        {
+            var now = g.FindIndex(i => !Has(i, NodeFlags.HardLinkExtra));
+            if (now < 0 || g.Count < 2) continue;
+            var best = g.Select(i => (Id: i, Depth: Depth(i), Path: PathOf(i))).OrderBy(x => x.Depth).ThenBy(x => x.Path, StringComparer.OrdinalIgnoreCase).First().Id;
+            var old = g[now];
+            if (best == old) continue;
+            var (l, a) = (_logical[old], _allocated[old]);
+            (_logical[old], _allocated[old], _logical[best], _allocated[best]) = (0, 0, l, a);
+            _flags[old] |= NodeFlags.HardLinkExtra;
+            _flags[best] &= ~NodeFlags.HardLinkExtra;
+            Propagate(_parent[old], -l, -a, 0);
+            Propagate(_parent[best], l, a, 0);
+        }
+    }
+
     public void Rename(int id, string name)
     {
         _name[id] = name;
