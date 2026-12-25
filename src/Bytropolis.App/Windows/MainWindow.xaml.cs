@@ -30,9 +30,28 @@ public partial class MainWindow : Window
         city.Owner = this;
         ProblemRetry.Click += async (_, _) => await StartAsync();
         Loaded += async (_, _) => await StartAsync();
-        StateChanged += (_, _) => _city.SetVisible(WindowState != WindowState.Minimized && IsVisible);
-        IsVisibleChanged += (_, _) => _city.SetVisible(WindowState != WindowState.Minimized && IsVisible);
+        city.Settled += () => Dispatcher.InvokeAsync(TidyAsync);
+        StateChanged += (_, _) => Shown();
+        IsVisibleChanged += (_, _) => Shown();
         Closing += OnClosing;
+    }
+
+    /// <summary>Şehir paketleri tarayıcıda yüzlerce MB çöp bırakır; düşük hedef onu hemen toplatır.</summary>
+    private async Task TidyAsync()
+    {
+        await Task.Delay(3000);
+        if (!IsLoaded || Web.CoreWebView2 is not { } web) return;
+        web.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
+        await Task.Delay(1500);
+        if (IsLoaded) Shown();
+    }
+
+    /// <summary>Pencere görünmüyorsa çizim durur, tarayıcı da önbelleklerini bırakır.</summary>
+    private void Shown()
+    {
+        var on = WindowState != WindowState.Minimized && IsVisible;
+        _city.SetVisible(on);
+        if (Web.CoreWebView2 is { } web) web.MemoryUsageTargetLevel = on ? CoreWebView2MemoryUsageTargetLevel.Normal : CoreWebView2MemoryUsageTargetLevel.Low;
     }
 
     /// <summary>Gerçekten kapanılıyor. Tepsi açıksa pencere kapatmak yalnız gizler.</summary>

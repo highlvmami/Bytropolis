@@ -4,6 +4,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 
 ## [Yayımlanmadı]
 
+### Değişti
+- Kamera iki kat daha uzağa çekilebilir; uzaktan bakınca sis şehri örtmez
+- Sokakta yürürken fare tekerleğiyle ya da − ile uzaklaşmak yürüyüşten çıkarır
+- Bellek kullanımı azaldı: 665 bin dosyalı bir diskte 712 MB yerine yaklaşık 595 MB; pencere küçükken tarayıcı da önbelleğini bırakır
+
 ## [0.1.0] - 2026-12-25
 
 ### Eklendi

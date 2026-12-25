@@ -284,7 +284,21 @@ public sealed class DiskTree
     private void EnsureCapacity(int needed)
     {
         if (needed <= _name.Length) return;
-        var size = Math.Max(needed, _name.Length * 2);
+        // Büyük ağaçta ikiye katlamak yüzlerce MB boş yer demektir; canlı izlemenin ekledikleri için sekizde bir yeter.
+        Resize(Math.Max(needed, _name.Length + (_name.Length < 65_536 ? _name.Length : _name.Length / 8)));
+    }
+
+    /// <summary>Tarama bitince çağrılır: aynı adlar tek dizgeyi paylaşır, dizilerin boş kuyruğu bırakılır.</summary>
+    public void Compact()
+    {
+        var pool = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < Count; i++)
+            if (!pool.Add(_name[i]) && pool.TryGetValue(_name[i], out var same)) _name[i] = same;
+        Resize(Count + Math.Max(256, Count / 50));
+    }
+
+    private void Resize(int size)
+    {
         Array.Resize(ref _name, size);
         Array.Resize(ref _parent, size);
         Array.Resize(ref _firstChild, size);

@@ -9,8 +9,13 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/bytropolis.ico</ApplicationIcon>
     <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+    <!-- Boşalan bellek Windows'a geri verilsin (docs/PERFORMANS.md). -->
+    <TieredPGO>false</TieredPGO>
     <StartupObject>Bytropolis.App.Program</StartupObject>
   </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.*" />

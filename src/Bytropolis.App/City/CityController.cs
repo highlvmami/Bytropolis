@@ -62,6 +62,8 @@ public sealed partial class CityController
     }
 
     /// <summary>Sahne hazır olmadan çizilen şehir burada bekler.</summary>
+    /// <summary>Tarama bitti, şehir yerleşti: geçici bellek bırakılabilir.</summary>
+    public event Action? Settled;
     private Action? _held;
     private Action? _afterPaint;
 
@@ -305,7 +307,9 @@ public sealed partial class CityController
         SendCity(keep: true);
         lock (_tree.Gate) _cache.Save(_tree);
         ScanCompleted();
+        lock (_tree.Gate) _tree.Compact();
         GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        Settled?.Invoke();
     }
 
     private static int CountDenied(DiskTree t) => t.Walk(0).Count(i => t.Has(i, NodeFlags.AccessDenied));

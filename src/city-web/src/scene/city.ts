@@ -33,6 +33,7 @@ export class CityScene {
   quality: Quality = 'medium';
   readonly effects: Effects;
   readonly ambience: Ambience;
+  private density = 0;
   onFrame = () => {};
   /** Bina renkleri değişince çağrılır. */
   onPaint = () => {};
@@ -384,7 +385,8 @@ export class CityScene {
     const dirt = new THREE.Color('#9a8f78').multiplyScalar(0.25 + day * 0.75);
     top.lerp(dirt, smog * 0.6); low2.lerp(dirt, smog * 0.75);
     this.ambience.sky(top, low2, 1 - day);
-    this.scene.fog = new THREE.FogExp2(low2.getHex(), (smog ? 0.35 + smog * 0.75 : 0.12) / side);
+    this.density = (smog ? 0.35 + smog * 0.75 : 0.12) / side;
+    this.scene.fog = new THREE.FogExp2(low2.getHex(), this.density * this.cam.haze);
     this.renderer.toneMappingExposure = 0.95 + (1 - day) * 0.25;
     this.renderer.shadowMap.needsUpdate = true; this.invalidate();
   }
@@ -440,6 +442,7 @@ export class CityScene {
     if (!moved && !alive && !this.dirty) { this.frameStart = 0; return; }
     this.dirty = false;
     if (!this.settings.reduceMotion) shared.uTime.value += dt;
+    if (this.scene.fog) (this.scene.fog as THREE.FogExp2).density = this.density * this.cam.haze;
     this.renderer.render(this.scene, this.cam.camera);
     this.onFrame();
     this.measure(t);

@@ -10,6 +10,22 @@ public class CoreTests
     private static DiskEntry D(string n) => new() { Name = n, Flags = NodeFlags.Directory };
 
     [Fact]
+    public void Compacting_the_tree_changes_nothing_you_can_see()
+    {
+        var t = new DiskTree(@"X:\kök");
+        var folders = Enumerable.Range(0, 50).Select(i => t.Add(0, new DiskEntry { Name = "k" + i, Flags = NodeFlags.Directory })).ToArray();
+        foreach (var f in folders) for (var i = 0; i < 40; i++) t.Add(f, new DiskEntry { Name = "index" + i + ".js", Logical = i, Allocated = i * 4096 });
+        string[] Seen() => [.. Enumerable.Range(0, t.Count).Select(i => $"{t.PathOf(i)}|{t.Allocated(i)}|{t.Logical(i)}|{t.FileCount(i)}")];
+        var before = Seen();
+        t.Compact();
+        Assert.Equal(before, Seen());
+        Assert.Same(t.Name(t.Find(@"X:\kök\k1\index7.js")), t.Name(t.Find(@"X:\kök\k2\index7.js")));
+        // Sıkıştırılan ağaç büyümeye devam edebilir.
+        for (var i = 0; i < 2000; i++) t.Add(folders[0], new DiskEntry { Name = "yeni" + i, Allocated = 1 });
+        Assert.Equal(2040, t.FileCount(folders[0]));
+    }
+
+    [Fact]
     public void Tree_keeps_totals_through_changes()
     {
         var t = new DiskTree(@"C:\kok");

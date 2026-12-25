@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** En uzak bakış: şehir kenarının kaç katı. */
+const FARTHEST = 6;
 
 /** Şehir kamerası: döndürme, kaydırma, yakınlaşma, uçuş ve sokak seviyesinde yürüyüş. */
 export class CityCamera {
@@ -30,7 +32,7 @@ export class CityCamera {
       else if (this.drag.button === 0 && !e.shiftKey) this.rotate(-dx * 0.005, -dy * 0.004);
       else this.pan(-dx, -dy);
     });
-    el.addEventListener('wheel', (e) => { e.preventDefault(); if (!this.walking) this.zoom(Math.exp(Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 120) * 0.0016), e); }, { passive: false });
+    el.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 120) * 0.0016), e); }, { passive: false });
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('blur', () => this.keys.clear());
   }
@@ -46,8 +48,10 @@ export class CityCamera {
   }
 
   zoom(factor: number, at?: { clientX: number; clientY: number }) {
+    // Sokaktayken uzaklaşmak yürüyüşten çıkarır, yakınlaşmanın karşılığı yoktur.
+    if (this.walking) { if (factor > 1) this.leaveWalk(); return; }
     this.flight = undefined;
-    const next = THREE.MathUtils.clamp(this.distance * factor, 2, this.side * 3);
+    const next = THREE.MathUtils.clamp(this.distance * factor, 2, this.side * FARTHEST);
     if (at) {
       // İmlecin gösterdiği yer yerinde kalsın.
       const p = this.groundAt(at.clientX, at.clientY);
@@ -121,11 +125,13 @@ export class CityCamera {
       this.camera.position.set(this.target.x + this.distance * s * Math.sin(this.azimuth), this.target.y + this.distance * Math.cos(this.polar), this.target.z + this.distance * s * Math.cos(this.azimuth));
       this.camera.lookAt(this.target);
     }
-    const near = this.walking ? 0.05 : Math.max(0.1, this.distance * 0.02);
-    if (this.camera.near !== near) { this.camera.near = near; this.camera.updateProjectionMatrix(); }
+    const near = this.walking ? 0.05 : Math.max(0.1, this.distance * 0.02), rim = Math.max(6000, this.distance + this.side * 3);
+    if (this.camera.near !== near || this.camera.far !== rim) { this.camera.near = near; this.camera.far = rim; this.camera.updateProjectionMatrix(); }
     const m = this.moved || !!this.flight; this.moved = false;
     return m;
   }
+  /** Uzaktan bakınca sis şehri örtmesin diye incelir. */
+  get haze() { return this.walking ? 1 : 1 / Math.max(1, this.distance / (this.side * 1.5)); }
   get position() { return this.camera.position; }
   get heading() { return this.walking ? this.yaw : this.azimuth; }
   get spot() { return this.walking ? this.eye : this.target; }

@@ -9,7 +9,7 @@
 | Tümleşik ekran kartında Orta kalite | 30+ FPS | Dönerken 41–48 FPS (1 milyon düğüm, 31 bin bina) | Tamam |
 | Harici ekran kartında Yüksek kalite | 60 FPS | Test edilmedi, harici kart yok | – |
 | Arayüzün tek seferde donması | 100 ms | Pencere donmuyor; sahne ilk şehirde 451 ms, arka plan yenilemesinde 139 ms | Kısmen |
-| 500 bin dosyada bellek, WebView2 dahil | 1 GB altı | 573–656 MB özel, 866 MB çalışma kümesi (665 bin dosya, canlı izleme açık) | Tamam |
+| 500 bin dosyada bellek, WebView2 dahil | 1 GB altı | 594 MB özel, 493 MB çalışma kümesi (665 bin dosya, canlı izleme açık, Orta kalite) | Tamam |
 | Küçültülmüşken işlemci | %1 civarı | %0,8–1,2 (C: canlı izlenirken) | Tamam |
 
 ## Neden ulaşılamadı
@@ -20,6 +20,20 @@
 ## Yoğun değişiklik
 
 30.000 dosya üç dakika boyunca art arda oluşturuldu (`npm install` benzeri). Sahnenin en uzun takılması 0,4 saniye oldu, sonunda bütün dosyalar sayılmıştı. Bir günün anlık görüntüsü 662 bin dosyalık diskte 196 KB tutar ve 96 ms sürer.
+
+## Bellek nereye gidiyor
+
+665 bin dosyalık C:, Orta kalite, yayın derlemesi; süreçlerin özel belleği, tarama bittikten 15 saniye sonra, birer ölçüm:
+
+| Parça | 0.1.0 | Şimdi |
+|---|---|---|
+| Çekirdek (dosya ağacı, pencere) | 310 MB | 234 MB |
+| Sahne (JavaScript) | 118 MB | 84 MB |
+| Ekran kartı süreci | 231 MB | 223 MB |
+| WebView2'nin kalanı | 50 MB | 50 MB |
+| Toplam | 712 MB | 594 MB |
+
+Aynı adlı dosyalar tek dizgeyi paylaşır, dizilerin boş kuyruğu tarama bitince bırakılır ve sahnenin geçici belleği hemen toplatılır. Ekran kartı payını kalite belirler: örnek şehirde Düşük 153, Orta 196, Yüksek 335 MB. Yüksek kalitenin farkı büyük gölge haritası ve daha çok pikseldir.
 
 ## Ne yapıldı
 
