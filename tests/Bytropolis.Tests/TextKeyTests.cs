@@ -10,6 +10,21 @@ public sealed class TextKeyTests
 {
     private static string Source([CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, @"..\..\src"));
 
+    [Fact]
+    public void Both_languages_say_the_same_thing()
+    {
+        var (tr, en) = (Texts.Load("tr"), Texts.Load("en"));
+        Assert.Equal(tr.Keys.Order(), en.Keys.Order());
+        static string Places(string s) => string.Join(",", Regex.Matches(s, @"\{\d[^}]*\}").Select(m => m.Value).Distinct().Order());
+        foreach (var (k, v) in tr)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(v) || string.IsNullOrWhiteSpace(en[k]), k);
+            Assert.True(Places(v) == Places(en[k]), k);
+        }
+        // İngilizce metinde Türkçe harf unutulmuş çeviridir.
+        Assert.Equal(["settings.language.tr"], en.Where(p => p.Value.AsSpan().IndexOfAny("çğıöşüÇĞİÖŞÜ") >= 0).Select(p => p.Key).Except(["setup.language.tr"]));
+    }
+
     /// <summary>Kodda geçen metin anahtarı iki dilde de olmalı; yoksa kullanıcı "[anahtar]" görür.</summary>
     [Fact]
     public void Every_key_used_in_code_exists_in_both_languages()

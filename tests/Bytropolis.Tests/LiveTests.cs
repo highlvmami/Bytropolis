@@ -75,6 +75,18 @@ public sealed class LiveTests : IDisposable
         Same(await Scan(), tree);
     }
 
+    /// <summary>Çıkarılan USB'nin yerine: izlenen klasör ortadan kalkar.</summary>
+    [Fact]
+    public async Task Folder_that_disappears_is_reported()
+    {
+        var root = _t.Dir("usb");
+        using var lost = new SemaphoreSlim(0);
+        using var w = new LiveWatcher(root, _ => false);
+        w.Lost += () => lost.Release();
+        Directory.Delete(_t.Guard(root));
+        Assert.True(await lost.WaitAsync(5000));
+    }
+
     [Fact]
     public async Task Overflow_and_too_many_paths_are_not_silent()
     {

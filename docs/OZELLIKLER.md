@@ -40,11 +40,11 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | C4 | Taşınınca eski yerinden kalkıp yeni mahalleye gider, yeniden adlandırılınca tabelası değişir | 8 | Test edildi | LiveTests | Uygulamada denendi: 30.000 dosyalık yoğunlukta en uzun takılma 0,4 sn |
 | C5 | Çok sayıda değişiklik gelirse (derleme, `npm install`) olayları birleştir, tek tek animasyon oynatma | 8 | Test edildi | LiveTests | Uygulamada denendi: 30.000 dosyalık yoğunlukta en uzun takılma 0,4 sn |
 | C6 | İzleme tamponu taşarsa olay kaybolmuştur | 8 | Test edildi | LiveTests | Taşma bir kez gerçek tamponla değil, yol sınırıyla sınandı |
-| C7 | Canlı izleme kapatılabilir | 8 | Test edildi | elle | Küçükken işlemci %0,8 |
-| C8 | Gece-gündüz bilgisayarın saatine göre | 8 | Test edildi | elle | Ekranda görüldü |
-| C9 | Mevsim ve hava | 8 | Test edildi | elle | Hava günün tarihinden seçilir; kar ekranda görüldü, yağmur ve yaprak görülmedi |
-| C10 | Minik arabalar ve yayalar | 8 | Test edildi | elle | Pilde ve düşük kalitede azalır |
-| C11 | Disk dolmaya yaklaşınca hava kirlenir | 8 | Test edildi | elle | Ekranda görüldü |
+| C7 | Canlı izleme kapatılabilir | 8 | Bitti |  | Küçükken işlemci %0,8 |
+| C8 | Gece-gündüz bilgisayarın saatine göre | 8 | Bitti |  | Ekranda görüldü |
+| C9 | Mevsim ve hava | 8 | Bitti |  | Hava günün tarihinden seçilir; kar ekranda görüldü, yağmur ve yaprak görülmedi |
+| C10 | Minik arabalar ve yayalar | 8 | Bitti |  | Pilde ve düşük kalitede azalır |
+| C11 | Disk dolmaya yaklaşınca hava kirlenir | 8 | Bitti |  | Ekranda görüldü |
 | C12 | Ses efektleri | 8 | Yapılıyor | yok | Sesler kodla üretilir; kulakla dinlenmedi |
 | B1 | Fareyle döndürme, kaydırma, yakınlaşma | 4 | Bitti |  |  |
 | B2 | Sokak seviyesinde yürüyüş modu (WASD) | 4 | Bitti |  |  |
@@ -85,18 +85,18 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | Y6 | Kullanıcı kendi korumalı klasörlerini ekleyebilir | 6 | Test edildi | ProtectionTests |  |
 | Y7 | Kural belirsizse reddet | 6 | Test edildi | ProtectionTests |  |
 | Z1 | Tarama sonrası anlık görüntü | 9 | Test edildi | TimeTests | C: için kayıt 196 KB, 96 ms |
-| Z2 | Alttaki zaman çubuğuyla geçmişe gidilir, şehir o günkü haline döner | 9 | Test edildi | elle | Örnek şehirde denendi |
+| Z2 | Alttaki zaman çubuğuyla geçmişe gidilir, şehir o günkü haline döner | 9 | Bitti |  | Örnek şehirde denendi |
 | Z3 | "Geçen aydan beri ne büyüdü?" görünümü | 9 | Test edildi | TimeTests |  |
 | Z4 | Disk doluluk grafiği ve basit tahmin | 9 | Test edildi | TimeTests | En az 4 gün ve iki haftalık geçmiş yoksa tahmin gösterilmez |
 | Z5 | Saklama kuralı | 9 | Test edildi | TimeTests | C: için kayıt 196 KB, 96 ms |
-| Z6 | Şehrin büyümesini hızlandırılmış oynatma | 9 | Test edildi | elle | Örnek şehirde denendi |
-| E1 | Şehir kartı | 10 | Test edildi | elle | Önizleme görüldü |
-| E2 | Kartta dosya ve klasör adları varsayılan olarak gizli | 10 | Test edildi | elle | Önizleme görüldü |
+| Z6 | Şehrin büyümesini hızlandırılmış oynatma | 9 | Bitti |  | Örnek şehirde denendi |
+| E1 | Şehir kartı | 10 | Bitti |  | Önizleme görüldü |
+| E2 | Kartta dosya ve klasör adları varsayılan olarak gizli | 10 | Bitti |  | Önizleme görüldü |
 | E3 | Belediye raporu | 10 | Test edildi | TimeTests | Örnek şehirde görüldü |
 | E4 | Rozetler | 10 | Test edildi | CoreTests | Rozet bildirimi uygulamada görülmedi |
-| E5 | Şehir temaları | 10 | Test edildi | elle | Beş tema da görüldü |
-| E6 | Fotoğraf modu | 10 | Test edildi | elle | Önizleme görüldü |
-| E7 | Küçük sürpriz | 10 | Test edildi | elle |  |
+| E5 | Şehir temaları | 10 | Bitti |  | Beş tema da görüldü |
+| E6 | Fotoğraf modu | 10 | Bitti |  | Önizleme görüldü |
+| E7 | Küçük sürpriz | 10 | Bitti |  |  |
 | G1 | Her açılışta, ilk açılış dahil, arka planda sürüm kontrolü | 5 | Bitti | Yerel yayın kaynağıyla denendi |  |
 | G2 | Uygulama açık kaldıkça 6 saatte bir kontrol | 5 | Bitti | Yerel yayın kaynağıyla denendi |  |
 | G3 | Ayarlarda "Sürümü kontrol et" düğmesi | 5 | Yapılıyor | Kod var | Ayar sekmesi elle denenecek |
@@ -120,14 +120,14 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | W9 | Kaldırırken ayar ve geçmişin silinip silinmeyeceğini sorar | 5 | Bitti | Gerçek paketle denendi |  |
 | W10 | Velopack'in hazır kurulumu sihirbaz ekranı sunmayabilir | 5 | Bitti | Gerçek paketle denendi |  |
 | W11 | Kod imzası yoksa SmartScreen "bilinmeyen yayıncı" uyarısı çıkabilir | 5 | Bekliyor |  | README'de açıklanacak |
-| A1 | İlk açılış turu | 10 | Test edildi | elle |  |
+| A1 | İlk açılış turu | 10 | Bitti |  |  |
 | A2 | Türkçe ve İngilizce arayüz | 1 | Bitti | CoreTests |  |
 | A3 | Açık, koyu ve sistem teması | 1 | Bitti | CoreTests |  |
 | A4 | Kalite seviyeleri | 10 | Yapılıyor | yok | Otomatik geçiş Aşama 11'de ölçülecek |
 | A5 | Pilde kare hızı ve animasyonlar düşer | 10 | Yapılıyor | yok | Pilde denenmedi |
 | A6 | Klavyeyle tam kullanım, ekran okuyucu etiketleri, %100–%200 ölçek, "hareketi azalt" ayarına saygı | 10 | Yapılıyor | elle | Etiketler ve klavye denetlendi, ölçek Aşama 11'de |
-| A7 | Tek örnek | 1 | Test edildi | elle | Tepsideki pencere de öne gelir |
-| A8 | Tepsi simgesi (isteğe bağlı, varsayılan kapalı) | 10 | Test edildi | elle | Simgenin kendisi görünmeyen masaüstünde görülemedi |
+| A7 | Tek örnek | 1 | Bitti |  | Tepsideki pencere de öne gelir |
+| A8 | Tepsi simgesi (isteğe bağlı, varsayılan kapalı) | 10 | Bitti |  | Simgenin kendisi görünmeyen masaüstünde görülemedi |
 | A9 | Ayarları dışa ve içe aktarma | 10 | Test edildi | CoreTests | İçe aktarma korumaları kaldıramaz |
-| A10 | Hata ekranı | 10 | Test edildi | elle | CoreTests maskeleme |
-| A11 | Hakkında ekranı | 10 | Test edildi | elle |  |
+| A10 | Hata ekranı | 10 | Bitti |  | CoreTests maskeleme |
+| A11 | Hakkında ekranı | 10 | Bitti |  |  |
