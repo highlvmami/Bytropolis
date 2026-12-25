@@ -6,7 +6,7 @@
 <p align="center"><img src="assets/tanitim/city.gif" width="720" alt="Örnek şehir dönerken gündüzden geceye geçiyor" /></p>
 
 > [!NOTE]
-> Henüz yayımlanmış bir sürüm yok. İlki [Releases](https://github.com/highlvmami/Bytropolis/releases) sayfasında çıkana kadar Bytropolis'i [kaynak koddan](#kaynak-koddan-derleme) çalıştırabilirsin. Buradaki bütün görseller uygulamanın içindeki örnek şehirdendir, gerçek bir disk değildir.
+> 0.1.0 ilk sürümdür. Neyin henüz denenmediği [elle test listesinde](docs/ELLE-TEST.md) yazar. Buradaki bütün görseller uygulamanın içindeki örnek şehirdendir, gerçek bir disk değildir.
 
 ## Özellikler
 
@@ -38,7 +38,7 @@
 
 ## İndirme
 
-Sürüm yayımlandığında `Bytropolis-Setup.exe` dosyasını [Releases](https://github.com/highlvmami/Bytropolis/releases) sayfasından al. Yalnız geçerli kullanıcıya kurulur, yönetici izni istemez. 64 bit Windows 10 22H2 veya üstü gerekir. WebView2 yoksa sihirbaz onu Microsoft'tan indirir.
+`Bytropolis-Setup.exe` dosyasını [Releases](https://github.com/highlvmami/Bytropolis/releases) sayfasından al. Yalnız geçerli kullanıcıya kurulur, yönetici izni istemez. 64 bit Windows 10 22H2 veya üstü gerekir. WebView2 yoksa sihirbaz onu Microsoft'tan indirir.
 
 ### "Windows kişisel bilgisayarınızı korudu"
 
@@ -90,7 +90,7 @@ WPF penceresi, WebView2 içinde bir Three.js sahnesi barındırır. Tarama, koru
 
 ## Yol haritası
 
-- İlk yayımlanmış sürüm
+- 1.0: temiz bir Windows'ta kurulum ve GitHub'dan güncelleme denendikten sonra
 - Proje sertifika masrafını karşılayabilirse kod imzası
 - İsteğe bağlı hızlı NTFS taraması. [Fizibilite raporu](docs/HIZLI-TARAMA-T17.md) şu an yapmamayı öneriyor
 

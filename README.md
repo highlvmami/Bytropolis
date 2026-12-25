@@ -6,7 +6,7 @@
 <p align="center"><img src="assets/tanitim/city.gif" width="720" alt="The sample city turning from day to night" /></p>
 
 > [!NOTE]
-> There is no published release yet. Until the first one appears under [Releases](https://github.com/highlvmami/Bytropolis/releases), run Bytropolis [from source](#build-from-source). All images here show the built-in sample city, not a real disk.
+> 0.1.0 is the first release. The [manual test list](docs/ELLE-TEST.md) (Turkish) says what has not been tried yet. All images here show the built-in sample city, not a real disk.
 
 ## Features
 
@@ -38,7 +38,7 @@
 
 ## Download
 
-When a release is published, take `Bytropolis-Setup.exe` from [Releases](https://github.com/highlvmami/Bytropolis/releases). It installs for the current user only and never asks for administrator rights. You need 64-bit Windows 10 22H2 or later. If the WebView2 runtime is missing, the installer gets it from Microsoft.
+Take `Bytropolis-Setup.exe` from [Releases](https://github.com/highlvmami/Bytropolis/releases). It installs for the current user only and never asks for administrator rights. You need 64-bit Windows 10 22H2 or later. If the WebView2 runtime is missing, the installer gets it from Microsoft.
 
 ### "Windows protected your PC"
 
@@ -90,7 +90,7 @@ A WPF window hosts a Three.js scene in WebView2. Scanning, protection, file oper
 
 ## Roadmap
 
-- First published release
+- 1.0, after installing on a clean Windows and updating from GitHub have both been tried
 - Code signing, if the project can afford a certificate
 - Optional fast NTFS scan. The [feasibility report](docs/HIZLI-TARAMA-T17.md) (Turkish) currently advises against it
 

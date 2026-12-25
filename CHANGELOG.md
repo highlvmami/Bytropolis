@@ -4,6 +4,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 
 ## [Yayımlanmadı]
 
+## [0.1.0] - 2026-12-25
+
 ### Eklendi
 - Uygulama iskeleti: WPF penceresi, WebView2 içinde Three.js sahnesi, sürümlü mesajlaşma, TR ve EN arayüz, açık ve koyu tema
 - Tarama: sürücü veya klasör seçme, canlı ilerleme, duraklatma ve iptal, hariç tutulanlar, erişilemeyen yerlerin sayısı
