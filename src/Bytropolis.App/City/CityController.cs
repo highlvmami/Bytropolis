@@ -52,8 +52,23 @@ public sealed partial class CityController
         _policy = NewPolicy();
         settings.Changed += _ => { _policy = NewPolicy(); _tags.Clear(); SendSettings(); };
         appearance.Changed += SendSettings;
+        // Pencere ve WebView2 açılırken son şehir diskten okunur, böylece ikisi birbirini beklemez.
+        if (!start.Demo && start.Path is null && settings.Current.LastTarget is { } last && cache.ScannedAt(last) is not null)
+            _preload = (last, Task.Run(() => cache.Load(last)));
         _ = Task.Run(PumpAsync);
     }
+
+    private (string Path, Task<DiskTree?> Tree)? _preload;
+    private Action? _afterPaint;
+
+    /// <summary>İşi şehir ekranda görününce başlatır; sahne haber vermezse en geç üç saniye sonra.</summary>
+    private void AfterPaint(Action work)
+    {
+        _afterPaint = work;
+        _ = Task.Delay(3000).ContinueWith(_ => Post("after-paint", RunAfterPaint), TaskScheduler.Default);
+    }
+
+    private void RunAfterPaint() { var w = _afterPaint; _afterPaint = null; w?.Invoke(); }
 
     public Window? Owner { get; set; }
 
@@ -85,7 +100,7 @@ public sealed partial class CityController
         _wired = true;
         static int Id(JsonElement p) => p.GetProperty("id").GetInt32();
         _bridge.On("ready", _ => Post("ready", Hello));
-        _bridge.On("painted", _ => { _log.LogInformation("Şehir göründü: açılıştan {Ms:0} ms sonra", (DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalMilliseconds); Healthy(); });
+        _bridge.On("painted", _ => { _log.LogInformation("Şehir göründü: açılıştan {Ms:0} ms sonra", SinceStart); Healthy(); Post("painted", RunAfterPaint); });
         _bridge.On("sceneError", p => _log.LogError("Sahne hatası: {Message}", p.GetProperty("message").GetString()));
         _bridge.On("drives", _ => Post("drives", SendDrives));
         _bridge.On("home", _ => Post("home", () => { StopCity(); _bridge.Send("start", new { }); }));
@@ -116,9 +131,12 @@ public sealed partial class CityController
 
     private void OpenWindow(Func<Window> create) => System.Windows.Application.Current.Dispatcher.BeginInvoke(() => create().ShowDialog());
 
+    private static double SinceStart => (DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalMilliseconds;
+
     private void Hello()
     {
         _ready = true;
+        _log.LogInformation("Sahne hazır: {Ms:0} ms", SinceStart);
         SendTexts();
         SendSettings();
         SendDrives();
@@ -207,11 +225,16 @@ public sealed partial class CityController
         _settings.Update(s => s with { LastTarget = path });
         if (path.StartsWith(@"\\", StringComparison.Ordinal)) Toast("scan.network");
         var at = _cache.ScannedAt(path);
-        if (at is not null && _cache.Load(path) is { } cached)
+        var ready = _preload is { } p && p.Path == path ? p.Tree.GetAwaiter().GetResult() : null;
+        var first = _preload is not null;
+        _preload = null;
+        if (at is not null && (ready ?? _cache.Load(path)) is { } cached)
         {
             (_tree, _volume, _scannedAt, _stale, _root) = (cached, Volumes.For(path), at, true, DiskTree.Root);
             _denied = CountDenied(cached);
             SendCity(keep: false);
+            _log.LogInformation("Önbellekteki şehir gönderildi: {Ms:0} ms", SinceStart);
+            if (first) { AfterPaint(() => StartScan(path)); return; }
         }
         StartScan(path);
     }
@@ -289,6 +312,7 @@ public sealed partial class CityController
     {
         _scan?.Cancel();
         _scan = null;
+        _afterPaint = null;
         StopWatching();
         StopTwins();
         LeavePast();

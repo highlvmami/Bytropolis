@@ -320,9 +320,9 @@ export class CityScene {
     const e = Math.max(0.35, Math.abs(up)), dir = new THREE.Vector3(Math.cos(a) * 0.8, e, 0.45).normalize();
     this.sun.position.copy(dir.multiplyScalar(side * 1.6));
     this.sun.color.set(t.sun).lerp(new THREE.Color('#ff9a56'), low * day * 0.65).lerp(new THREE.Color('#8fb0ff'), 1 - day);
-    this.sun.intensity = 0.8 + day * 2.15;
+    this.sun.intensity = 1.1 + day * 1.85;
     this.sky.color.set(t.ambient).lerp(new THREE.Color('#3b5688'), (1 - day) * 0.75); this.sky.groundColor.set(t.ground).multiplyScalar(0.4 + day * 0.5);
-    this.sky.intensity = 1.0 + day * 0.5;
+    this.sky.intensity = 1.5;
     const c = this.sun.shadow.camera, r = side * 0.8;
     c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = side * 4; c.updateProjectionMatrix();
     this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.06 * Math.max(1, side / 400);

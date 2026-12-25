@@ -104,7 +104,7 @@ export class App {
     this.lastScan = s;
     const active = s.state === 'running' || s.state === 'paused';
     this.progress.hidden = !active;
-    if (s.state === 'canceled') this.toast(t('scan.canceled'));
+    if (s.state === 'canceled') this.toast(t(this.meta?.stale ? 'scan.canceledOld' : 'scan.canceled'));
     if (s.state === 'failed') this.toast(t('scan.failed'), true);
     if (s.state === 'completed') this.toast(t('scan.done', s.files, size(s.bytes), duration(s.elapsed)));
     if (!active) return;
