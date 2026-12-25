@@ -6,7 +6,7 @@
 <p align="center"><img src="assets/tanitim/city.gif" width="720" alt="Örnek şehir dönerken gündüzden geceye geçiyor" /></p>
 
 > [!NOTE]
-> 0.1.0 ilk sürümdür. Neyin henüz denenmediği [elle test listesinde](docs/ELLE-TEST.md) yazar. Buradaki bütün görseller uygulamanın içindeki örnek şehirdendir, gerçek bir disk değildir.
+> Bu erken bir sürümdür. Neyin henüz denenmediği [elle test listesinde](docs/ELLE-TEST.md) yazar. Buradaki bütün görseller uygulamanın içindeki örnek şehirdendir, gerçek bir disk değildir.
 
 ## Özellikler
 

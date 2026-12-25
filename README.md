@@ -6,7 +6,7 @@
 <p align="center"><img src="assets/tanitim/city.gif" width="720" alt="The sample city turning from day to night" /></p>
 
 > [!NOTE]
-> 0.1.0 is the first release. The [manual test list](docs/ELLE-TEST.md) (Turkish) says what has not been tried yet. All images here show the built-in sample city, not a real disk.
+> This is an early release. The [manual test list](docs/ELLE-TEST.md) (Turkish) says what has not been tried yet. All images here show the built-in sample city, not a real disk.
 
 ## Features
 
