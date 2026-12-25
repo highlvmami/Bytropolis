@@ -20,7 +20,7 @@
 - Binaları sepete koy, gözden geçir, Geri Dönüşüm Kutusu'na gönder. Bytropolis kalıcı silme yapamaz
 - Windows, program klasörleri, sürücü kökleri ve senin eklediğin yerler yasak bölgedir
 - Geri alma ve bütün işlemlerin geçmişi
-- Dosyaların tamamını bayt bayt karşılaştıran ve her zaman en az bir kopyayı bırakan kopya bulucu
+- Ada veya tarihe değil dosyanın tüm içeriğine (SHA-256) bakan ve her zaman en az bir kopyayı bırakan kopya bulucu
 
 **Yaşayan bir şehir**
 - Yeni dosya inşaatla yükselir, silinen yıkılır, taşınan yeni mahallesine uçar

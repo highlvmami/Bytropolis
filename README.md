@@ -20,7 +20,7 @@
 - Pick buildings into a basket, review them, then send them to the Recycle Bin. Bytropolis cannot delete permanently
 - Windows, program folders, drive roots and the places you add are off limits
 - Undo and a history of every operation
-- Duplicate finder that compares whole files byte for byte and always keeps at least one copy
+- Duplicate finder that compares whole file contents (SHA-256), not names or dates, and always keeps at least one copy
 
 **A city that lives**
 - New files go up as construction, deleted ones come down, moved ones fly to their new neighbourhood
