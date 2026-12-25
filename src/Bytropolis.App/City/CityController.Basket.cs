@@ -186,6 +186,7 @@ public sealed partial class CityController
         _basket.Clear();
         SendBasket();
         SendDrives();
+        if (folder is null) Cleaned([.. results.Where(r => r.Outcome == Outcome.Done)]);
 
         var left = results.Where(r => r.Outcome != Outcome.Done).Concat(refused).ToList();
         var done = results.Count(r => r.Outcome == Outcome.Done);
@@ -252,6 +253,7 @@ public sealed partial class CityController
         if (_tree is not null) SendCity(keep: true);
         SendDrives();
         var done = results.Count(r => r.Outcome == Outcome.Done);
+        Uncleaned(items.Where((i, n) => i.Row.Kind == ChangeKind.Recycle && results[n].Outcome == Outcome.Done).Sum(i => i.Row.Bytes));
         if (done > 0) Toast(rows.Any(r => r.Target is not null) ? "undo.doneMove" : "undo.done", args: done);
         var left = results.Where(r => r.Outcome != Outcome.Done).ToList();
         if (left.Count > 0) OpenWindow(() => new ResultWindow(done, left, false) { Undo = true });

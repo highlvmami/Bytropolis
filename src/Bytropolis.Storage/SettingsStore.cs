@@ -45,7 +45,8 @@ public sealed class SettingsStore
         {
             throw new InvalidDataException("Ayar dosyası okunamadı.", e);
         }
-        Update(_ => Sanitize(imported));
+        // İçe aktarılan dosya var olan korumayı kaldıramaz, yalnız ekleyebilir.
+        Update(now => Sanitize(imported) with { UserProtected = [.. now.UserProtected.Union(imported.UserProtected ?? [], StringComparer.OrdinalIgnoreCase)] });
     }
 
     private AppSettings Load()

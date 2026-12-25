@@ -90,13 +90,13 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | Z4 | Disk doluluk grafiği ve basit tahmin | 9 | Test edildi | TimeTests | En az 4 gün ve iki haftalık geçmiş yoksa tahmin gösterilmez |
 | Z5 | Saklama kuralı | 9 | Test edildi | TimeTests | C: için kayıt 196 KB, 96 ms |
 | Z6 | Şehrin büyümesini hızlandırılmış oynatma | 9 | Test edildi | elle | Örnek şehirde denendi |
-| E1 | Şehir kartı | 10 | Bekliyor |  |  |
-| E2 | Kartta dosya ve klasör adları varsayılan olarak gizli | 10 | Bekliyor |  |  |
-| E3 | Belediye raporu | 10 | Bekliyor |  |  |
-| E4 | Rozetler | 10 | Bekliyor |  |  |
-| E5 | Şehir temaları | 10 | Bekliyor |  |  |
-| E6 | Fotoğraf modu | 10 | Bekliyor |  |  |
-| E7 | Küçük sürpriz | 10 | Bekliyor |  |  |
+| E1 | Şehir kartı | 10 | Test edildi | elle | Önizleme görüldü |
+| E2 | Kartta dosya ve klasör adları varsayılan olarak gizli | 10 | Test edildi | elle | Önizleme görüldü |
+| E3 | Belediye raporu | 10 | Test edildi | TimeTests | Örnek şehirde görüldü |
+| E4 | Rozetler | 10 | Test edildi | CoreTests | Rozet bildirimi uygulamada görülmedi |
+| E5 | Şehir temaları | 10 | Test edildi | elle | Beş tema da görüldü |
+| E6 | Fotoğraf modu | 10 | Test edildi | elle | Önizleme görüldü |
+| E7 | Küçük sürpriz | 10 | Test edildi | elle |  |
 | G1 | Her açılışta, ilk açılış dahil, arka planda sürüm kontrolü | 5 | Bitti | Yerel yayın kaynağıyla denendi |  |
 | G2 | Uygulama açık kaldıkça 6 saatte bir kontrol | 5 | Bitti | Yerel yayın kaynağıyla denendi |  |
 | G3 | Ayarlarda "Sürümü kontrol et" düğmesi | 5 | Yapılıyor | Kod var | Ayar sekmesi elle denenecek |
@@ -120,14 +120,14 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | W9 | Kaldırırken ayar ve geçmişin silinip silinmeyeceğini sorar | 5 | Bitti | Gerçek paketle denendi |  |
 | W10 | Velopack'in hazır kurulumu sihirbaz ekranı sunmayabilir | 5 | Bitti | Gerçek paketle denendi |  |
 | W11 | Kod imzası yoksa SmartScreen "bilinmeyen yayıncı" uyarısı çıkabilir | 5 | Bekliyor |  | README'de açıklanacak |
-| A1 | İlk açılış turu | 10 | Bekliyor |  |  |
+| A1 | İlk açılış turu | 10 | Test edildi | elle |  |
 | A2 | Türkçe ve İngilizce arayüz | 1 | Bitti | CoreTests |  |
 | A3 | Açık, koyu ve sistem teması | 1 | Bitti | CoreTests |  |
-| A4 | Kalite seviyeleri | 10 | Bekliyor |  |  |
-| A5 | Pilde kare hızı ve animasyonlar düşer | 10 | Bekliyor |  |  |
-| A6 | Klavyeyle tam kullanım, ekran okuyucu etiketleri, %100–%200 ölçek, "hareketi azalt" ayarına saygı | 10 | Bekliyor |  |  |
-| A7 | Tek örnek | 1 | Yapılıyor |  | İkinci açılış elle denenecek |
-| A8 | Tepsi simgesi (isteğe bağlı, varsayılan kapalı) | 10 | Bekliyor |  |  |
-| A9 | Ayarları dışa ve içe aktarma | 10 | Bekliyor |  |  |
-| A10 | Hata ekranı | 10 | Bekliyor |  |  |
-| A11 | Hakkında ekranı | 10 | Bekliyor |  |  |
+| A4 | Kalite seviyeleri | 10 | Yapılıyor | yok | Otomatik geçiş Aşama 11'de ölçülecek |
+| A5 | Pilde kare hızı ve animasyonlar düşer | 10 | Yapılıyor | yok | Pilde denenmedi |
+| A6 | Klavyeyle tam kullanım, ekran okuyucu etiketleri, %100–%200 ölçek, "hareketi azalt" ayarına saygı | 10 | Yapılıyor | elle | Etiketler ve klavye denetlendi, ölçek Aşama 11'de |
+| A7 | Tek örnek | 1 | Test edildi | elle | Tepsideki pencere de öne gelir |
+| A8 | Tepsi simgesi (isteğe bağlı, varsayılan kapalı) | 10 | Test edildi | elle | Simgenin kendisi görünmeyen masaüstünde görülemedi |
+| A9 | Ayarları dışa ve içe aktarma | 10 | Test edildi | CoreTests | İçe aktarma korumaları kaldıramaz |
+| A10 | Hata ekranı | 10 | Test edildi | elle | CoreTests maskeleme |
+| A11 | Hakkında ekranı | 10 | Test edildi | elle |  |

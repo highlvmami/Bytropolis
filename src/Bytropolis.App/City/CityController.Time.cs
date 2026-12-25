@@ -112,7 +112,7 @@ public sealed partial class CityController
         var end = _pastShot?.At ?? DateTimeOffset.Now;
         var older = Shots().Where(s => s.At < end && s.Id != _pastShot?.Id).ToList();
         // Tam o günün kaydı yoksa ondan önceki en yakın, o da yoksa eldeki en eski.
-        if ((older.LastOrDefault(s => (end - s.At).TotalDays >= days) ?? older.FirstOrDefault()) is not { } shot) return null;
+        if ((older.LastOrDefault(s => (end - s.At).TotalDays >= days - 0.5) ?? older.FirstOrDefault()) is not { } shot) return null;
         var then = _demo ? Demo.CreateAt(shot.At) : _snapshots.Load(shot.Id);
         if (then is null) return null;
         lock (now.Gate) return (shot, Growth.Compare(now, then, Math.Clamp(then.Allocated(DiskTree.Root) / 2000, 1, MinFile)));

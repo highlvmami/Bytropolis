@@ -75,4 +75,28 @@ public class CoreTests
         Assert.True(File.Exists(p + ".bozuk"));
         Assert.Throws<InvalidDataException>(() => new SettingsStore(p).Import(p + ".bozuk"));
     }
+
+    [Fact]
+    public void Imported_settings_cannot_remove_protection()
+    {
+        using var t = new TempFolder();
+        var mine = new SettingsStore(t.Path + @"\a.json");
+        mine.Update(s => s with { UserProtected = [@"C:\Aile", @"C:\İş"], AbandonedDays = 90 });
+        var other = new SettingsStore(t.Path + @"\b.json");
+        other.Update(s => s with { UserProtected = [@"c:\aile", @"D:\Yedek"], CityTheme = "neon", SnapshotLimitMb = 1 });
+        other.Export(t.Path + @"\disari.json");
+        mine.Import(t.Path + @"\disari.json");
+        Assert.Equal([@"C:\Aile", @"C:\İş", @"D:\Yedek"], mine.Current.UserProtected);
+        Assert.Equal(("neon", 365, 10), (mine.Current.CityTheme, mine.Current.AbandonedDays, mine.Current.SnapshotLimitMb));
+        Assert.Equal(mine.Current.UserProtected, new SettingsStore(t.Path + @"\a.json").Current.UserProtected);
+    }
+
+    [Fact]
+    public void Badges_only_describe_what_happened()
+    {
+        Assert.Empty(Badges.For(0, false, false, TimeSpan.FromDays(29)));
+        Assert.Equal(["first"], Badges.For(Badges.RenewalBytes - 1, true, false, TimeSpan.Zero));
+        Assert.Equal(Badges.All, Badges.For(Badges.RenewalBytes, true, true, TimeSpan.FromDays(30)));
+        Assert.All(Badges.All, b => Assert.NotEqual("badge." + b, new Texts()["badge." + b]));
+    }
 }

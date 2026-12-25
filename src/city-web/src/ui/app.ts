@@ -22,7 +22,7 @@ export class App {
   private readonly progress = h('section', { class: 'progress', hidden: true });
   private readonly start = h('main', { class: 'start' });
   private readonly side = h('aside', { class: 'side', hidden: true });
-  private readonly card = h('section', { class: 'card', hidden: true });
+  private readonly card = h('section', { 'aria-live': 'polite', class: 'card', hidden: true });
   private readonly legend = h('section', { class: 'legend' });
   private readonly corner = h('section', { class: 'corner' });
   private readonly time = h('section', { class: 'time', hidden: true });
@@ -412,8 +412,11 @@ export class App {
       h('div', { class: 'row end' }, button(t('common.close'), () => this.closeModal(), 'close', 'quiet'), button(t('photo.save'), async () => { if (blob) send('saveImage', { data: await base64(blob) }); }, 'camera', 'primary')));
     await draw();
   }
-  openModal(title: string, ...body: Node[]) { this.modal.hidden = false; this.modal.replaceChildren(h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('h2', {}, title), ...body)); (this.modal.querySelector('button,input') as HTMLElement | null)?.focus(); }
-  closeModal() { this.modal.hidden = true; this.modal.replaceChildren(); this.scene.canvas.focus(); }
+  private before?: HTMLElement;
+  /** Pencere açıkken arkasındaki hiçbir şeye klavyeyle ulaşılmaz. */
+  private lock(on: boolean) { for (const e of this.modal.parentElement!.children) if (e !== this.modal && e !== this.toasts) (e as HTMLElement).inert = on; }
+  openModal(title: string, ...body: Node[]) { if (this.modal.hidden) this.before = document.activeElement as HTMLElement; this.modal.hidden = false; this.lock(true); this.modal.replaceChildren(h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('h2', {}, title), ...body)); (this.modal.querySelector('button,input') as HTMLElement | null)?.focus(); }
+  closeModal() { this.modal.hidden = true; this.modal.replaceChildren(); this.lock(false); (this.before?.isConnected && this.before !== document.body ? this.before : this.scene.canvas).focus(); }
 
   tour() {
     let i = 0; const next = () => {

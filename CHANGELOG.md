@@ -25,6 +25,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - Gece-gündüz, hava durumu, trafik ve disk doldukça kirlenen hava
 - Zaman makinesi: her taramadan sonra küçük bir kayıt, geçmişteki şehre dönme, hızlandırılmış oynatma, "son bir ayda ne büyüdü" görünümü
 - Disk doluluk grafiği ve yeterli geçmiş varsa dolma tahmini; geçmişin boyut sınırı ayarlanabilir, geçmiş silinebilir
+- Belediye raporu, süresi ve cezası olmayan rozetler, beş şehir teması
+- Fotoğraf modu ve şehir kartı; kartta dosya adları sen açmadıkça görünmez
+- İsteğe bağlı tepsi simgesi, ayarları dışa ve içe aktarma, Hakkında sekmesi
 
 ### Düzeltildi
 - `C:` yazılarak açılan sürücünün yerine o an içinde bulunulan klasör taranıyordu

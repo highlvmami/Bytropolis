@@ -57,7 +57,8 @@ public static class Program
             .AddSingleton<CityController>()
             .AddSingleton<UpdateService>()
             .AddSingleton<UpdateUi>()
-            .AddSingleton<MainWindow>();
+            .AddSingleton<MainWindow>()
+            .AddSingleton<TrayIcon>();
         using var host = builder.Build();
         Services = host.Services;
 
@@ -66,6 +67,9 @@ public static class Program
 #if DEBUG
         // Görünmeyen masaüstünde alınan ekran görüntüleri ancak böyle dolu çıkar.
         if (Environment.GetEnvironmentVariable("BYTROPOLIS_DEBUG_PORT") is { Length: > 0 }) System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+        // Hata ekranını denemek için.
+        if (Environment.GetEnvironmentVariable("BYTROPOLIS_DEBUG_CRASH") is { Length: > 0 })
+            app.Dispatcher.BeginInvoke(() => throw new InvalidOperationException(@"Deneme hatası: C:\Users\" + Environment.UserName + @"\Belgeler\gizli.docx açılamadı"), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 #endif
         app.DispatcherUnhandledException += (_, e) => { e.Handled = true; Crash(e.Exception); };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Fatal(e.ExceptionObject as Exception, "Yakalanmamış hata");
@@ -80,7 +84,17 @@ public static class Program
         _ = host.Services.GetRequiredService<UpdateUi>();
         if (new Shared.Install(Path.GetDirectoryName(AppContext.BaseDirectory.TrimEnd('\\'))!) is { Exists: true } install) Shared.Integration.OwnUninstall(install.Root);
         single.Listen(o => app.Dispatcher.BeginInvoke(() => window.BringForward(o)));
-        window.Show();
+        app.MainWindow = window;
+        app.SessionEnding += (_, _) => window.Quitting = true;
+        using var tray = host.Services.GetRequiredService<TrayIcon>();
+        // Windows ile başlarken tepside bekler. Tepsi kapalıysa simge durumunda açılır, sessizce kaybolmaz.
+        // Görünmeyen pencere çizim yapmaz; bekçi bunu bozuk açılış saymasın.
+        if (start.Hidden) Shared.GuardState.MarkHealthy(AppPaths.Guard, AppInfo.Version);
+        if (!start.Hidden || !settings.Current.Tray)
+        {
+            if (start.Hidden) window.WindowState = System.Windows.WindowState.Minimized;
+            window.Show();
+        }
         var code = app.Run();
         // Şehir görünmeden kullanıcı kapattıysa bu bozuk açılış sayılmaz.
         Shared.GuardState.MarkClosed(AppPaths.Guard);

@@ -557,3 +557,23 @@ settings.snapshotFile	Tek tek saklanacak en küçük dosya (MB)	Smallest file ke
 settings.snapshotUsed	Şu an {0} kullanılıyor.	Currently using {0}.
 settings.snapshotClear	Geçmişi sil	Delete history
 settings.snapshotClearAsk	Şehrinin geçmiş kayıtları silinir. Dosyalarına dokunulmaz. Bu işlem geri alınamaz.	Your city's past records will be deleted. Your files are not touched. This cannot be undone.
+badge.new	Yeni rozet: {0}	New badge: {0}
+tray.open	Bytropolis'i aç	Open Bytropolis
+tray.quit	Çık	Quit
+tray.hidden	Bytropolis arkada çalışıyor. Açmak için simgeye tıkla.	Bytropolis is still running. Click the icon to open it.
+settings.app	Uygulama	Application
+settings.tray	Pencereyi kapatınca tepside çalışmaya devam et	Keep running in the tray when the window is closed
+settings.trayAbout	Açıkken şehir arkada izlenir ve geçmiş kaydı sürer.	While on, the city is watched in the background and history keeps growing.
+settings.file	Ayar dosyası	Settings file
+settings.fileAbout	Dosyada yer imlerin, hariç tuttukların ve koruduğun klasörlerin yolları bulunur. İçe aktarma var olan korumaları kaldırmaz.	The file contains the paths of your bookmarks, exclusions and protected folders. Importing never removes existing protection.
+settings.export	Dışa aktar	Export
+settings.import	İçe aktar	Import
+settings.exported	Ayarlar dosyaya yazıldı.	Settings were written to the file.
+settings.imported	Ayarlar içe aktarıldı.	Settings were imported.
+settings.importBad	Bu dosya bir Bytropolis ayar dosyası değil ya da okunamıyor. Ayarların değişmedi.	This is not a Bytropolis settings file or it cannot be read. Your settings did not change.
+about.title	Hakkında	About
+about.text	Diskini yaşayan bir 3D şehir olarak gösterir. MIT lisansıyla özgür yazılımdır.	Shows your disk as a living 3D city. Free software under the MIT license.
+about.privacy	Veri toplamaz. İnternete yalnız güncelleme için, GitHub'a çıkar.	It collects no data. It only goes online to check GitHub for updates.
+about.repo	Kaynak kodu	Source code
+about.license	Lisans	License
+about.notices	Üçüncü taraf lisansları	Third-party licenses

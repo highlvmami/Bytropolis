@@ -16,6 +16,8 @@ public sealed partial class SettingsWindow
     {
         tab("settings.update", UpdateRows());
         if (InstallRoot is { } root) tab("settings.windows", WindowsRows(root));
+        tab("settings.app", AppRows());
+        tab("about.title", AboutRows());
     }
 
     private static string? InstallRoot
