@@ -47,6 +47,8 @@ public sealed partial class SettingsWindow : Window
             Check("settings.scenery", S.Scenery, v => S with { Scenery = v }),
             Check("settings.live", S.LiveWatch, v => S with { LiveWatch = v }),
             Check("settings.sound", S.Sound, v => S with { Sound = v }),
+            Check("settings.weekly", S.WeeklySummary, v => S with { WeeklySummary = v }),
+            Number("settings.lowSpace", S.LowSpaceGb, 0, 1000, v => S with { LowSpaceGb = v }),
             Number("settings.abandoned", S.AbandonedDays, 30, 3650, v => S with { AbandonedDays = v }));
         Tab("settings.scan",
             Paths("settings.excluded", "settings.excludedAbout", S.Excluded, v => S with { Excluded = v }, patterns: true),

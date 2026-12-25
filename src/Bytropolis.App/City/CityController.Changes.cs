@@ -6,7 +6,7 @@ namespace Bytropolis.App.City;
 /// <summary>Uygulamanın geri kalanının şehirden öğrendikleri ve tarama bitince yapılanlar.</summary>
 public sealed partial class CityController
 {
-    private void WireChanges() { WireBasket(); WireTwins(); WireTime(); WireReport(); }
+    private void WireChanges() { WireBasket(); WireTwins(); WireTime(); WireReport(); WireClean(); WirePreview(); }
 
     /// <summary>Sahne çalıştı ve ekranda bir şey var: güncelleme bekçisi bu işareti bekler (G9).</summary>
     private void Healthy()
@@ -29,6 +29,7 @@ public sealed partial class CityController
         SendTwins();
         TakeSnapshot();
         AwardForHistory();
+        WeeklyIfDue();
         _undrawn = 0;
         // Tarama sürerken olanlar şimdi uygulanır.
         Post("live", FlushLive);

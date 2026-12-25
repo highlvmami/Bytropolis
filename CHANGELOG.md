@@ -7,11 +7,16 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 ### Eklendi
 - Şehir artık bir adada: tepeler, ormanlar, deniz, yelkenliler, bulutlar, kuşlar, balonlar, rüzgâr gülleri, deniz feneri ve çevre yolu; beş temanın her birinin kendi arazisi var
 - Kaldırımlarda ağaçlar ve gece yanan sokak lambaları
-- Bunların hepsi Ayarlar > Görünüm'den kapatılabilir
+- Bunların hepsi Ayarlar > Şehir'den kapatılabilir
+- Temizlik sihirbazı: geçici dosyalar, yeniden üretilebilenler, kopyalar, eski kurulumlar, boş klasörler ve uzun süredir açılmayan büyük dosyalar; "10 GB yer aç" en az riskliden başlayarak önerir, seçilenler yalnız sepete girer
+- Boş alan sınırın altına inince uyarı ve haftalık özet
+- Fotoğraf, video ve metin önizlemesi; sağ tık menüsü
+- Oyun koluyla gezinme, drone turu (T) ve turun videosunu kaydetme
 
 ### Değişti
 - Kamera iki kat daha uzağa çekilebilir; uzaktan bakınca sis şehri örtmez
 - Sokakta yürürken fare tekerleğiyle ya da − ile uzaklaşmak yürüyüşten çıkarır
+- Kopya aramak ve önizlemek dosyaların son erişim zamanını değiştirmez
 - Bellek kullanımı azaldı: 665 bin dosyalı bir diskte 712 MB yerine yaklaşık 595 MB; pencere küçükken tarayıcı da önbelleğini bırakır
 
 ## [0.1.0] - 2026-12-25

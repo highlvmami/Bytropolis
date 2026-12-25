@@ -3,6 +3,7 @@ import { raise, readCity } from '../src/packet';
 import { declutter, overlaps } from '../src/ui/overlay';
 import { ageBucket, sizeBucket, THEMES } from '../src/scene/themes';
 import { Ambience } from '../src/scene/ambience';
+import { pickFor } from '../src/ui/pick';
 import { LAND, landHeight } from '../src/scene/surroundings';
 
 function packet(names: string[]): ArrayBuffer {
@@ -17,6 +18,19 @@ function packet(names: string[]): ArrayBuffer {
   v.setInt32(72 + 40, at[1]!, true); v.setInt32(72 + 44, 0, true);
   return b;
 }
+
+describe('yer aç', () => {
+  const step = (...b: [number, number][]) => ({ rows: b.map(([id, bytes]) => ({ id, bytes })) }) as never;
+  it('en risksiz adımdan başlar ve hedefi geçince durur', () => {
+    expect(pickFor([step([1, 5], [2, 3]), step([3, 100])], 7)).toEqual({ ids: [1, 2], bytes: 8 });
+  });
+  it('büyük dosya yetiyorsa küçükleri geri bırakır', () => {
+    expect(pickFor([step([1, 5], [2, 3]), step([3, 100])], 50)).toEqual({ ids: [3], bytes: 100 });
+  });
+  it('yetmezse bulduğunun hepsini verir, boş klasörü yer sanmaz', () => {
+    expect(pickFor([step([1, 5]), step([4, 0])], 50)).toEqual({ ids: [1], bytes: 5 });
+  });
+});
 
 describe('çevre', () => {
   it('şehrin altı ve çevre yolu düz, uzağı denizdir', () => {

@@ -39,6 +39,9 @@ try {
   on('live', (m: T.LiveMsg) => { app.live(m); if (app.settings?.sound) chime(m.events[0]?.kind ?? 'grow'); });
   on('timeline', (m: T.TimeMsg) => app.setTimeline(m));
   on('growth', (m: T.GrowthMsg) => app.setGrowth(m));
+  on('preview', (m: T.PreviewMsg) => app.setPreview(m));
+  on('cleanup', (m: T.CleanMsg) => app.setClean(m));
+  on('weekly', (m: T.WeeklyMsg) => app.weekly(m));
   on('report', (m: T.ReportMsg) => app.setReport(m));
   on('toast', (m: { text: string; bad?: boolean; undo?: number }) => app.toast(m.text, m.bad, m.undo ? () => send('undo', { batch: m.undo }) : undefined));
   on('visible', (m: { on: boolean }) => { scene.paused = !m.on || !app.plan.canvas.hidden; scene.invalidate(); });

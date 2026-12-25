@@ -12,10 +12,12 @@ export class CityCamera {
   walking = false; reduceMotion = false; moved = true;
   side = 100;
   private keys = new Set<string>();
-  private flight?: { from: number[]; to: number[]; start: number; ms: number };
+  private flight?: { from: number[]; to: number[]; start: number; ms: number; even?: boolean };
   private yaw = 0; private pitch = 0; private eye = new THREE.Vector3();
   private drag?: { x: number; y: number; button: number };
   dragged = false;
+  /** Oyun kolu: sağ, ileri, bakış yatay, bakış dikey, yakınlaş. */
+  axes = [0, 0, 0, 0, 0];
   onExitWalk = () => {};
   /** Kameranın altındaki zeminin yüksekliği; eğik bakışta tepenin içine girilmez. */
   floor = (_x: number, _z: number) => 0;
@@ -84,6 +86,12 @@ export class CityCamera {
     const far = Math.hypot(x - this.target.x, z - this.target.z) / this.side;
     this.flight = { from, to, start: performance.now(), ms: 300 + Math.min(1, far * 1.5) * 300 };
   }
+  /** Uzun ve yumuşak uçuş; dönerken sabit hızla. */
+  glide(to: number[], ms: number, even = false) {
+    if (ms <= 0) { this.apply(to); this.flight = undefined; return; }
+    this.flight = { from: [this.target.x, this.target.y, this.target.z, this.distance, this.polar, this.azimuth], to, start: performance.now(), ms, even };
+  }
+  halt() { this.flight = undefined; }
   home(instant = false) { if (instant) { this.apply([0, 0, 0, this.side * 1.25, 0.95, Math.PI / 4]); this.flight = undefined; } else this.flyTo(0, 0, 0, this.side * 1.25, 0.95); }
   private apply(v: number[]) { this.target.set(v[0]!, v[1]!, v[2]!); this.distance = v[3]!; this.polar = v[4]!; this.azimuth = v[5]!; this.moved = true; }
 
@@ -102,15 +110,16 @@ export class CityCamera {
   /** Yürürken binanın içinden geçilmesin diye sahne bir denetim verir. */
   update(dt: number, blocked: (x: number, z: number) => boolean): boolean {
     if (this.flight) {
-      const t = Math.min(1, (performance.now() - this.flight.start) / this.flight.ms), k = ease(t);
+      const t = Math.min(1, (performance.now() - this.flight.start) / this.flight.ms), k = this.flight.even ? t : ease(t);
       this.apply(this.flight.from.map((f, i) => f + (this.flight!.to[i]! - f) * k));
       if (t >= 1) this.flight = undefined;
     }
-    const f = +(this.keys.has('KeyW') || this.keys.has('ArrowUp')) - +(this.keys.has('KeyS') || this.keys.has('ArrowDown'));
-    const r = +(this.keys.has('KeyD') || this.keys.has('ArrowRight')) - +(this.keys.has('KeyA') || this.keys.has('ArrowLeft'));
+    const [px, py, lx, ly, pz] = this.axes as [number, number, number, number, number];
+    const f = py + +(this.keys.has('KeyW') || this.keys.has('ArrowUp')) - +(this.keys.has('KeyS') || this.keys.has('ArrowDown'));
+    const r = px + +(this.keys.has('KeyD') || this.keys.has('ArrowRight')) - +(this.keys.has('KeyA') || this.keys.has('ArrowLeft'));
     const q = +this.keys.has('KeyE') - +this.keys.has('KeyQ');
     if (this.walking) {
-      if (q) this.look(-q * dt * 1.6, 0);
+      if (q || lx || ly) this.look((-q * 1.6 - lx * 2.4) * dt, -ly * dt * 1.7);
       if (f || r) {
         const v = dt * (this.keys.has('ShiftLeft') ? 14 : 5), s = Math.sin(this.yaw), c = Math.cos(this.yaw);
         const dx = (-s * f + c * r) * v, dz = (-c * f - s * r) * v;
@@ -122,7 +131,8 @@ export class CityCamera {
       this.camera.quaternion.setFromEuler(new THREE.Euler(this.pitch, this.yaw, 0, 'YXZ'));
     } else {
       if (f || r) this.pan(r * dt * 700, -f * dt * 700);
-      if (q) this.rotate(q * dt * 1.4, 0);
+      if (q || lx || ly) this.rotate((q * 1.4 + lx * 2) * dt, -ly * dt * 1.2);
+      if (pz) this.zoom(Math.exp(-pz * dt * 1.6));
       const s = Math.sin(this.polar);
       this.camera.position.set(this.target.x + this.distance * s * Math.sin(this.azimuth), this.target.y + this.distance * Math.cos(this.polar), this.target.z + this.distance * s * Math.cos(this.azimuth));
       const p = this.camera.position; p.y = Math.max(p.y, this.floor(p.x, p.z));

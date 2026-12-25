@@ -40,6 +40,10 @@ public sealed record AppSettings
     public int SnapshotMinFileMb { get; init; } = 10;
     public IReadOnlyList<string> Badges { get; init; } = [];
     public long CleanedBytes { get; init; }
+    /// <summary>Boş alan bunun altına inince uyarılır; 0 kapatır.</summary>
+    public int LowSpaceGb { get; init; } = 10;
+    public bool WeeklySummary { get; init; } = true;
+    public DateTimeOffset? LastWeekly { get; init; }
 }
 
 public sealed record Bookmark(string Path, string Name);

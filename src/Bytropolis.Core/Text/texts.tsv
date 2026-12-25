@@ -578,3 +578,46 @@ about.privacy	Veri toplamaz. İnternete yalnız güncelleme için, GitHub'a çı
 about.repo	Kaynak kodu	Source code
 about.license	Lisans	License
 about.notices	Üçüncü taraf lisansları	Third-party licenses
+settings.weekly	Haftada bir ne büyüdüğünü ve ne silindiğini özetle	Once a week, sum up what grew and what was deleted
+settings.lowSpace	Boş alan kaç GB altına inince uyarılsın? (0: uyarma)	Warn when free space drops below how many GB? (0: never)
+space.low	{0} sürücüsünde yalnız {1} boş yer kaldı.	Only {1} of free space is left on drive {0}.
+clean.title	Temizlik sihirbazı	Cleaning wizard
+clean.about	İşaretlediklerin yalnız sepete girer. Silmeden önce hepsini bir kez daha görüp onaylarsın.	What you tick only goes to the basket. You see and confirm everything once more before anything is deleted.
+clean.goal	Ne kadar yer açmak istiyorsun? (GB)	How much space do you want to free? (GB)
+clean.suggest	Öner	Suggest
+clean.short	En çok {0} bulunabildi. Kopyaları da aramak daha fazlasını çıkarabilir.	At most {0} could be found. Searching for duplicates may turn up more.
+clean.chosen	{0} öğe seçili, {1}	{0} items selected, {1}
+clean.add	Seçilenleri sepete ekle	Add selected to basket
+clean.added	{0} öğe sepete eklendi. Silmek için sepeti gözden geçir.	{0} items added to the basket. Review the basket to delete them.
+clean.more	{0} öğe daha var, en büyükler gösteriliyor.	{0} more items; the largest are shown.
+clean.none	Önerecek bir şey yok, şehir tertemiz.	Nothing to suggest, the city is spotless.
+clean.again	Yeniden bak	Look again
+clean.findTwins	Kopyaları ara	Find duplicates
+clean.all	Hepsini seç: {0}	Select all: {0}
+clean.temporary	Geçici dosyalar	Temporary files
+clean.temporary.about	Önbellekler ve bir gündür dokunulmayan geçici dosyalar. Gerekirse yeniden oluşur.	Caches, and temporary files untouched for a day. They are recreated when needed.
+clean.rebuildable	Yeniden üretilebilenler	Can be rebuilt
+clean.rebuildable.about	30 gündür dokunulmayan proje çıktıları. Projeyi yeniden derleyince geri gelir.	Project output untouched for 30 days. Building the project brings it back.
+clean.twins	Kopyalar	Duplicates
+clean.twins.about	Her gruptan önerilen bir kopya kalır, ötekiler burada.	One suggested copy of each group stays; the others are listed here.
+clean.installers	Eski kurulum ve arşiv dosyaları	Old installers and archives
+clean.installers.about	İndirilenler klasöründe 90 gündür kullanılmamış görünenler.	In Downloads, looking unused for 90 days.
+clean.empty	Boş klasörler	Empty folders
+clean.empty.about	İçinde hiç dosya olmayan klasörler. Yer açmaz, ortalığı toplar.	Folders with no files inside. This frees no space, it just tidies up.
+clean.abandoned	Uzun süredir açılmayan büyük dosyalar	Large files not opened for a long time
+clean.abandoned.about	Bunlar senin dosyaların. Seçmeden önce tek tek bak.	These are your own files. Look at each one before selecting.
+weekly.title	Haftalık özet	Weekly summary
+weekly.range	{0} ile {1} arası	From {0} to {1}
+weekly.total	{0} eklendi, {1} silindi.	{0} added, {1} removed.
+weekly.grown	Büyüyenler	Grew
+weekly.gone	Küçülen ve silinenler	Shrank or deleted
+weekly.same	Bu hafta kayda değer bir değişiklik yok.	No notable changes this week.
+card.preview	Önizleme	Preview
+drone.start	Drone turu (T)	Drone tour (T)
+drone.help	En büyük binaları geziyoruz. Durdurmak için bir tuşa bas ya da tıkla.	Visiting the largest buildings. Press a key or click to stop.
+pad.found	Oyun kolu bağlandı. Sol çubuk gezer, sağ çubuk bakar, tetikler yakınlaştırır, X sokağa indirir.	Gamepad connected. Left stick moves, right stick looks, triggers zoom, X walks the streets.
+video.start	Turu videoya çek	Film the tour
+video.recording	Çekim başladı. Tur bitince videoyu nereye kaydedeceğin sorulur.	Recording. When the tour ends you are asked where to save the video.
+video.save	Şehir turu videosunu kaydet	Save the city tour video
+video.saved	Video kaydedildi	Video saved
+video.failed	Video çekilemedi.	The video could not be recorded.

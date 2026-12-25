@@ -3,6 +3,9 @@ import { send, sendDropped } from '../bridge';
 import { Flag, raise, type Building, type City } from '../packet';
 import type { CityScene } from '../scene/city';
 import { AGE_COLORS, COLOR_BLIND, REMOVABLE_COLORS, SIZE_COLORS } from '../scene/themes';
+import { Drone, Recorder } from './tour';
+import { Pad } from './gamepad';
+import { pickFor } from './pick';
 import type * as T from '../types';
 import { button, date, dateTime, duration, h, icon, iconButton, num, size, t } from './dom';
 import { Labels, MiniMap, Plan2D } from './overlay';
@@ -10,7 +13,7 @@ import { cityCard } from './citycard';
 
 const CATEGORIES = 10;
 const basketKey = (b: HTMLElement) => { b.dataset.basket = ''; b.setAttribute('aria-keyshortcuts', 'Delete'); return b; };
-type Tab = 'lists' | 'filters' | 'twins' | 'basket' | 'report';
+type Tab = 'clean' | 'lists' | 'filters' | 'twins' | 'basket' | 'report';
 
 export class App {
   private mapStale = false;
@@ -32,10 +35,14 @@ export class App {
   private readonly tip = h('div', { class: 'tip', hidden: true });
   private readonly notice = h('div', { class: 'notice', role: 'alert', hidden: true });
   private readonly photo = h('section', { class: 'photo', hidden: true });
+  private readonly menu = h('div', { class: 'menu', role: 'menu', hidden: true }); private menuAt?: { x: number; y: number };
+  private readonly drone: Drone; private readonly video: Recorder;
+  private readonly peeks = new Map<number, T.PreviewMsg>(); private peekTimer = 0; private cardId = -1; private readonly peek = h('div', { class: 'peek', hidden: true });
   private readonly modal = h('div', { class: 'modal', hidden: true });
   private readonly basketButton: HTMLButtonElement; private readonly basketCount = h('b', { class: 'count', hidden: true });
   private tab: Tab = 'lists'; private listTab: keyof T.ListsMsg = 'files';
   private lists?: T.ListsMsg; private basket: T.BasketMsg = { rows: [], bytes: 0, risk: 0 }; private twins: T.DupMsg = { state: 'idle', done: 0, total: 0, groups: [], count: 0, saves: 0, buildings: [] };
+  private clean?: T.CleanMsg; private chosen = new Set<number>(); private goal = 10;
   private report?: T.ReportMsg; private timeline?: T.TimeMsg; private growth?: T.GrowthMsg; private result?: T.SearchMsg; private hit = -1;
   private filter = { categories: new Set<number>(), minMb: 0, olderDays: 0, newerDays: 0, here: false };
   private searchTimer = 0; private lastScan?: T.ScanMsg; private smogShown = 0; private opened = new Set<number>(); private playing = 0;
@@ -45,7 +52,7 @@ export class App {
     this.basketButton = iconButton('', 'basket', () => this.show('basket'));
     this.basketButton.append(this.basketCount);
     this.stage.append(scene.canvas, this.plan.canvas, this.labels.el);
-    root.append(this.stage, this.top, this.notice, this.progress, this.legend, this.corner, this.side, this.card, this.time, this.start, this.photo, this.tip, this.modal, this.toasts);
+    root.append(this.stage, this.top, this.notice, this.progress, this.legend, this.corner, this.side, this.card, this.time, this.start, this.photo, this.tip, this.menu, this.modal, this.toasts);
     scene.onPaint = () => { this.mapStale = true; this.plan.draw(); };
     scene.onFrame = () => { this.labels.update(scene); if (this.mapStale && scene.city) { this.mapStale = false; this.map.build(scene.city, (i) => this.css(i)); } this.map.update(scene); this.openNear(); };
     this.map.onGo = (x, z) => { scene.cam.target.set(x, 0, z); scene.cam.moved = true; };
@@ -57,6 +64,10 @@ export class App {
       if (e.key === 'Enter') { e.preventDefault(); this.step(e.shiftKey ? -1 : 1); }
       if (e.key === 'Escape') { e.stopPropagation(); this.clearSearch(); scene.canvas.focus(); }
     });
+    this.drone = new Drone(scene); this.drone.onVisit = (b) => this.toast(`${this.nameOf(b)} · ${size(b.mb * 1048576)}`); this.drone.onStop = () => this.video.stop();
+    this.video = new Recorder(scene.canvas, (v) => void sendVideo(v));
+    const pad = new Pad(scene.cam, { 0: () => { const p = scene.cam.spot, i = scene.cam.walking ? this.ahead() : scene.buildingAt(p.x, p.z); this.pick(i >= 0 ? i : scene.pick(innerWidth / 2, innerHeight / 2)); }, 1: () => { if (scene.cam.walking) scene.cam.leaveWalk(); else { this.card.hidden = true; scene.select(-1); } }, 2: () => this.walk(), 3: () => this.whole(), 9: () => this.fly() }, () => this.toast(t('pad.found')));
+    scene.onTick = () => { if (this.start.hidden) pad.poll(); };
     this.wireStage(); this.wireKeys(); this.wireDrop();
   }
 
@@ -74,12 +85,12 @@ export class App {
       h('div', { class: 'searchbox' }, icon('search'), this.search, this.hits, iconButton(t('search.prev'), 'up', () => this.step(-1), 'mini'), iconButton(t('search.next'), 'up', () => this.step(1), 'mini down')),
       h('div', { class: 'tools' },
         iconButton(t('filter.title'), 'filter', () => this.show('filters')), iconButton(t('lists.title'), 'list', () => this.show('lists')),
-        iconButton(t('twins.title'), 'twins', () => this.show('twins')), iconButton(t('time.title'), 'clock', () => this.toggleTime()),
+        iconButton(t('clean.title'), 'broom', () => this.show('clean')), iconButton(t('twins.title'), 'twins', () => this.show('twins')), iconButton(t('time.title'), 'clock', () => this.toggleTime()),
         iconButton(t('report.title'), 'chart', () => { send('report'); this.show('report'); }), this.basketButton,
         iconButton(t('view.plan'), 'map', () => this.togglePlan()), iconButton(t('photo.title'), 'camera', () => this.togglePhoto()),
         iconButton(t('settings.title'), 'gear', () => send('openSettings'))));
     this.corner.replaceChildren(
-      h('div', { class: 'zoom' }, iconButton(t('view.zoomIn'), 'plus', () => this.zoom(0.7)), iconButton(t('view.zoomOut'), 'minus', () => this.zoom(1.4)), iconButton(t('view.whole'), 'target', () => this.whole()), iconButton(t('walk.enter'), 'walk', () => this.walk())),
+      h('div', { class: 'zoom' }, iconButton(t('view.zoomIn'), 'plus', () => this.zoom(0.7)), iconButton(t('view.zoomOut'), 'minus', () => this.zoom(1.4)), iconButton(t('view.whole'), 'target', () => this.whole()), iconButton(t('walk.enter'), 'walk', () => this.walk()), iconButton(t('drone.start'), 'drone', () => this.fly())),
       this.map.canvas);
     this.renderLegend(); this.renderCrumbs(); this.renderSide(); this.renderStart();
   }
@@ -125,7 +136,7 @@ export class App {
   // ---- Şehir ----
   setCity(city: City, meta: T.CityMsg) {
     const first = !this.start.hidden || !this.scene.city;
-    this.meta = meta; this.start.hidden = true; document.body.classList.add('in-city'); this.opened.clear();
+    this.meta = meta; this.start.hidden = true; this.peeks.clear(); this.closeMenu(); document.body.classList.add('in-city'); this.opened.clear();
     this.scene.settings.fill = meta.total ? meta.used / meta.total : 0;
     this.scene.effects.clear(); this.lift = raise(city);
     this.scene.build(city, meta.keep && !first);
@@ -199,13 +210,29 @@ export class App {
       const i = this.scene.pick(e.clientX, e.clientY), g = i < 0 ? this.scene.cam.groundAt(e.clientX, e.clientY) : null, d = g ? this.scene.districtAt(g.x, g.z) : undefined;
       this.pick(i); if (d) send('card', { id: d.id, apartment: false }); // Boş arsaya tıklamak mahallenin kartını açar.
     });
+    c.addEventListener('contextmenu', (e) => {
+      if (this.scene.cam.dragged || this.scene.cam.walking) return;
+      const i = this.scene.pick(e.clientX, e.clientY), g = i < 0 ? this.scene.cam.groundAt(e.clientX, e.clientY) : null, d = g ? this.scene.districtAt(g.x, g.z) : undefined;
+      if (i < 0 && !d) return;
+      this.menuAt = { x: e.clientX, y: e.clientY }; this.tip.hidden = true;
+      this.pick(i); if (d) send('card', { id: d.id, apartment: false });
+    });
     c.addEventListener('dblclick', (e) => { const g = this.scene.cam.groundAt(e.clientX, e.clientY); this.enter(this.scene.pick(e.clientX, e.clientY), g?.x ?? NaN, g?.z ?? NaN); });
   }
   private hover(i: number, x: number, y: number) {
     this.scene.hover(i);
     const b = this.scene.city?.buildings[i];
-    this.tip.hidden = !b; if (!b) return;
+    clearTimeout(this.peekTimer);
+    this.tip.hidden = !b || !this.menu.hidden; if (!b) return;
     this.tip.replaceChildren(h('b', {}, this.nameOf(b)), h('span', {}, `${size(b.mb * 1048576)}${b.count !== 1 ? ` · ${t('city.population', b.count)}` : ''}`), ...marks(b).map((m) => h('em', {}, m)));
+    if (!(b.flags & (Flag.Apartment | Flag.FolderBlock))) {
+      const p = this.peeks.get(b.id); if (p) this.tip.append(...this.peekOf(p)); else this.peekTimer = window.setTimeout(() => send('preview', { id: b.id }), 450);
+    }
+    this.placeTip(x, y);
+  }
+  private tipAt = { x: 0, y: 0 };
+  private placeTip(x: number, y: number) {
+    this.tipAt = { x, y };
     const r = this.tip.getBoundingClientRect();
     this.tip.style.transform = `translate(${Math.min(x + 14, innerWidth - r.width - 8)}px,${Math.min(y + 16, innerHeight - r.height - 8)}px)`;
   }
@@ -226,13 +253,50 @@ export class App {
     if (n.depth === 1) send('focus', { id: n.id }); else if (b) s.flyToBuilding(b);
   }
 
+  setPreview(p: T.PreviewMsg) {
+    if (!p.text && !p.image) return;
+    this.peeks.set(p.id, p); if (this.peeks.size > 60) this.peeks.delete(this.peeks.keys().next().value!);
+    if (this.cardId === p.id) { this.peek.replaceChildren(...this.peekOf(p)); this.peek.hidden = false; }
+    const b = this.scene.city?.buildings[this.scene.hovered];
+    if (b?.id === p.id && !this.tip.hidden && !this.tip.querySelector('img, pre')) { this.tip.append(...this.peekOf(p)); this.placeTip(this.tipAt.x, this.tipAt.y); }
+  }
+  private peekOf(p: T.PreviewMsg): Node[] { return p.image ? [h('img', { src: `data:image/jpeg;base64,${p.image}`, alt: t('card.preview') })] : [h('pre', {}, p.text ?? '')]; }
+
+  // ---- Sağ tık menüsü (K2) ----
+  private openMenu(c: T.CardMsg, at: { x: number; y: number }) {
+    const item = (label: string, ic: string, run: () => void) => h('button', { type: 'button', role: 'menuitem', onclick: () => { this.closeMenu(); this.scene.canvas.focus(); run(); } }, icon(ic), h('span', {}, label));
+    const go = (type: string) => () => send(type, { id: c.id });
+    const items = [c.folder || c.apartment ? item(t('card.enter'), 'target', go('focus')) : null, item(t('card.reveal'), 'folder', go('reveal')), item(t('card.copy'), 'copy', go('copyPath')),
+      c.folder ? item(t(c.bookmark ? 'card.unmark' : 'card.mark'), 'star', go('bookmark')) : null, item(t('card.properties'), 'info', go('properties')),
+      c.basket ? item(t('basket.remove'), 'minus', go('basketRemove')) : c.canAdd ? item(t('basket.add'), 'basket', go('basketAdd')) : null].filter((x) => x !== null);
+    this.menu.replaceChildren(h('b', { title: c.name }, c.apartment ? t('city.apartment', c.files) : c.name), ...items); this.menu.hidden = false; this.tip.hidden = true;
+    const r = this.menu.getBoundingClientRect();
+    this.menu.style.transform = `translate(${Math.max(4, Math.min(at.x, innerWidth - r.width - 6))}px,${Math.max(4, Math.min(at.y, innerHeight - r.height - 6))}px)`;
+    items[0]!.focus();
+  }
+  private closeMenu() { this.menu.hidden = true; this.menuAt = undefined; }
+
+  // ---- Drone ve video (K4, K5) ----
+  private fly() { if (!this.scene.city || !this.plan.canvas.hidden) return; if (this.drone.running) { this.drone.stop(); return; } if (this.drone.start()) this.toast(t('drone.help')); }
+  private film() {
+    if (!this.scene.city || !this.plan.canvas.hidden) return;
+    if (!this.video.start()) { this.toast(t('video.failed'), true); return; }
+    this.labels.enabled = true; if (!this.photo.hidden) this.togglePhoto();
+    this.toast(t('video.recording')); this.drone.start();
+  }
+  /** Yürürken bakılan binayı bulur. */
+  private ahead() { return this.scene.pick(innerWidth / 2, innerHeight / 2); }
+
   showCard(c: T.CardMsg) {
+    this.cardId = c.folder || c.apartment ? -1 : c.id; this.peek.hidden = true; this.peek.replaceChildren();
+    if (this.cardId >= 0) { const p = this.peeks.get(c.id); if (p) { this.peek.replaceChildren(...this.peekOf(p)); this.peek.hidden = false; } else send('preview', { id: c.id }); }
+    if (this.menuAt) { const at = this.menuAt; this.menuAt = undefined; this.openMenu(c, at); }
     const line = (k: string, v: string, extra = '') => h('div', { class: 'line' }, h('dt', {}, k), h('dd', { title: extra || undefined }, v));
     const act = (label: string, ic: string, type: string) => button(label, () => send(type, { id: c.id }), ic, 'quiet');
     this.card.hidden = false;
     this.card.replaceChildren(
       h('header', {}, h('div', {}, h('small', {}, c.apartment ? t('card.apartment') : c.folder ? t('card.folder') : t(`type.${c.category}`)), h('h2', { title: c.name }, c.apartment ? t('city.apartment', c.files) : c.name)), iconButton(t('common.close'), 'close', () => { this.card.hidden = true; this.scene.select(-1); })),
-      h('p', { class: 'path', title: c.path }, c.path),
+      this.peek, h('p', { class: 'path', title: c.path }, c.path),
       h('dl', {}, line(t('card.allocated'), size(c.allocated)), line(t('card.logical'), size(c.logical)), c.folder || c.apartment ? line(t('scan.files'), num(c.files)) : null,
         ...(c.folder || c.apartment ? [] : [line(t('card.created'), date(c.created)), line(t('card.modified'), date(c.modified)), line(t('card.lastUsed'), date(c.lastUsed), t('card.lastUsedWhy'))]), c.app ? line(t('card.app'), c.app) : null),
       ...c.notes.map((n) => h('p', { class: 'note' }, n)),
@@ -272,10 +336,11 @@ export class App {
   // ---- Yan panel ----
   show(tab: Tab) {
     if (!this.side.hidden && this.tab === tab) { this.side.hidden = true; return; }
-    this.tab = tab; this.side.hidden = false; if (tab === 'lists') send('lists');
+    this.tab = tab; this.side.hidden = false; if (tab === 'lists') send('lists'); if (tab === 'clean') { this.clean = undefined; this.chosen.clear(); send('cleanup'); }
     this.renderSide(); (this.side.querySelector('button,input,select') as HTMLElement | null)?.focus();
   }
   setLists(l: T.ListsMsg) { this.lists = l; if (this.tab === 'lists') this.renderSide(); }
+  setClean(m: T.CleanMsg) { this.clean = m; this.chosen = new Set(m.steps.filter((s) => s.key === 'temporary').flatMap((s) => s.rows.map((r) => r.id))); if (this.tab === 'clean') this.renderSide(); }
   setBasket(b: T.BasketMsg) { this.basket = b; this.basketCount.hidden = b.rows.length === 0; this.basketCount.textContent = String(b.rows.length); if (this.tab === 'basket') this.renderSide(); }
   setTwins(d: T.DupMsg) { const done = d.state === 'done' && this.twins.state !== 'done'; this.twins = d; if (d.state === 'done' && this.tab === 'twins' && !this.side.hidden) this.scene.setGroups(d.buildings); if (done) this.toast(t('twins.done', d.count, size(d.saves))); if (this.tab === 'twins') this.renderSide(); }
   setReport(r: T.ReportMsg) { this.report = r; if (this.tab === 'report') this.renderSide(); }
@@ -284,7 +349,7 @@ export class App {
     if (this.side.hidden) return;
     if (this.tab !== 'twins' && this.scene.city) this.scene.setGroups(undefined);
     const scroll = this.side.querySelector('.scroll')?.scrollTop ?? 0;
-    const body = { lists: () => this.listsView(), filters: () => this.filtersView(), twins: () => this.twinsView(), basket: () => this.basketView(), report: () => this.reportView() }[this.tab]();
+    const body = { clean: () => this.cleanView(), lists: () => this.listsView(), filters: () => this.filtersView(), twins: () => this.twinsView(), basket: () => this.basketView(), report: () => this.reportView() }[this.tab]();
     this.side.replaceChildren(h('header', {}, h('h2', {}, t(`${this.tab === 'filters' ? 'filter' : this.tab}.title`)), iconButton(t('common.close'), 'close', () => { this.side.hidden = true; this.scene.setGroups(undefined); })), h('div', { class: 'scroll' }, ...body));
     this.side.querySelector('.scroll')!.scrollTop = scroll;
   }
@@ -301,6 +366,31 @@ export class App {
     const rows = l[this.listTab] as T.Row[];
     const about = { files: '', folders: '', waste: t('lists.wasteAbout'), abandoned: t('lists.abandonedAbout', this.settings?.abandonedDays ?? 365), denied: t('lists.deniedAbout') }[this.listTab];
     return [tabs, about ? h('p', { class: 'about' }, about) : h('span'), rows.length ? h('ul', { class: 'rows' }, ...rows.map((r) => this.row(r))) : h('p', { class: 'empty' }, t(this.listTab === 'waste' ? 'lists.clean' : 'lists.none'))];
+  }
+  private cleanView(): Node[] {
+    const m = this.clean; if (!m) return [h('p', { class: 'empty' }, t('common.loading'))];
+    const goal = h('input', { type: 'number', min: '1', max: '9999', value: String(this.goal), 'aria-label': t('clean.goal') });
+    const suggest = () => { this.goal = Math.max(1, +goal.value || 1); const p = pickFor(m.steps, this.goal * 1073741824); this.chosen = new Set(p.ids); if (p.bytes < this.goal * 1073741824) this.toast(t('clean.short', size(p.bytes))); this.renderSide(); };
+    goal.addEventListener('keydown', (e) => { if (e.key === 'Enter') suggest(); });
+    const total = h('p', { class: 'total', role: 'status' }), add = button(t('clean.add'), () => { send('basketAddMany', { ids: [...this.chosen] }); this.show('basket'); }, 'basket', 'wide primary');
+    const count = () => { const rows = m.steps.flatMap((s) => s.rows).filter((r) => this.chosen.has(r.id)); total.textContent = t('clean.chosen', rows.length, size(rows.reduce((a, r) => a + r.bytes, 0))); add.disabled = rows.length === 0; };
+    const steps = m.steps.filter((s) => s.count > 0).map((s) => {
+      const boxes = s.rows.map((r) => { const c = h('input', { type: 'checkbox', checked: this.chosen.has(r.id), 'aria-label': r.name, onchange: () => { if (c.checked) this.chosen.add(r.id); else this.chosen.delete(r.id); sync(); count(); } }); return c; });
+      const all = h('input', { type: 'checkbox', onchange: () => { s.rows.forEach((r, i) => { boxes[i]!.checked = all.checked; if (all.checked) this.chosen.add(r.id); else this.chosen.delete(r.id); }); sync(); count(); } });
+      const sync = () => { const n = s.rows.filter((r) => this.chosen.has(r.id)).length; all.checked = n === s.rows.length; all.indeterminate = n > 0 && n < s.rows.length; }; sync();
+      return h('details', { class: 'step' }, h('summary', {}, h('span', {}, t(`clean.${s.key}`), h('small', {}, t('basket.total', s.count, size(s.bytes))))), h('p', { class: 'about' }, t(`clean.${s.key}.about`)),
+        h('label', { class: 'check' }, all, t('clean.all', size(s.rows.reduce((a, r) => a + r.bytes, 0)))),
+        h('ul', { class: 'rows' }, ...s.rows.map((r, i) => { const li = this.row(r); li.prepend(boxes[i]!); return li; })), s.count > s.rows.length ? h('p', { class: 'about' }, t('clean.more', s.count - s.rows.length)) : null);
+    });
+    count();
+    return [h('p', { class: 'about' }, t('clean.about')), h('label', { class: 'field' }, h('span', {}, t('clean.goal')), h('span', { class: 'goal' }, goal, button(t('clean.suggest'), suggest, 'target'))),
+      ...(steps.length ? [...steps, total, add] : [h('p', { class: 'empty' }, t('clean.none'))]),
+      h('div', { class: 'row' }, m.twinsDone ? null : button(t('clean.findTwins'), () => this.show('twins'), 'twins', 'quiet'), button(t('clean.again'), () => { this.clean = undefined; this.renderSide(); send('cleanup'); }, 'clock', 'quiet'))];
+  }
+  weekly(m: T.WeeklyMsg) {
+    const list = (title: string, rows: T.Row[], sign: string) => rows.length ? h('section', {}, h('h3', {}, title), h('ul', { class: 'rows' }, ...rows.map((r) => h('li', {}, h('button', { type: 'button', class: 'item', disabled: r.id < 0, onclick: () => { this.closeModal(); send('locate', { id: r.id }); } }, h('span', {}, h('b', { title: r.name }, r.name), h('small', { title: r.where }, r.where)), h('strong', {}, `${sign}${size(r.bytes)}`)))))) : h('span');
+    this.openModal(t('weekly.title'), h('p', { class: 'lead' }, t('weekly.total', size(m.built), size(m.demolished))), h('p', { class: 'about' }, t('weekly.range', date(m.from), date(m.to))),
+      m.grown.length + m.gone.length ? h('div', { class: 'week' }, list(t('weekly.grown'), m.grown, '+'), list(t('weekly.gone'), m.gone, '−')) : h('p', { class: 'empty' }, t('weekly.same')), h('div', { class: 'row end' }, button(t('common.close'), () => this.closeModal(), undefined, 'primary')));
   }
   private filtersView(): Node[] {
     const f = this.filter, pick = (label: string, key: 'minMb' | 'olderDays' | 'newerDays', options: [number, string][]) => {
@@ -346,7 +436,7 @@ export class App {
     const r = this.report; if (!r) return [h('p', { class: 'empty' }, t('common.loading'))];
     return [h('p', { class: 'lead' }, t('report.month', size(r.built), size(r.demolished))), h('p', { class: 'about' }, r.fastest ? t('report.fastest', r.fastest, size(r.fastestBytes)) : t('report.noHistory')),
       h('h3', {}, t('badges.title')), h('ul', { class: 'badges' }, ...r.badges.map((b) => h('li', { class: b.earned ? 'earned' : '' }, icon('badge'), h('div', {}, h('b', {}, t(`badge.${b.key}`)), h('small', {}, t(`badge.${b.key}.about`))), h('small', {}, b.earned ? t('badges.earned') : '')))), h('p', { class: 'about' }, t('badges.about')),
-      button(t('photo.cityCard'), () => this.openCityCard(), 'card', 'wide'), button(t('history.title'), () => send('openHistory'), 'clock', 'quiet')];
+      button(t('photo.cityCard'), () => this.openCityCard(), 'card', 'wide'), button(t('weekly.title'), () => send('weekly'), 'chart', 'quiet'), button(t('history.title'), () => send('openHistory'), 'clock', 'quiet')];
   }
 
   // ---- Zaman makinesi ----
@@ -403,7 +493,7 @@ export class App {
     const names = h('input', { type: 'checkbox', checked: false, onchange: () => { this.labels.enabled = names.checked; this.scene.invalidate(); } });
     this.labels.enabled = false; this.scene.invalidate();
     this.photo.replaceChildren(h('label', { class: 'field' }, h('span', {}, t('photo.hour')), hour), h('label', { class: 'field' }, h('span', {}, t('photo.depth')), blur), h('label', { class: 'check' }, names, t('photo.names')),
-      button(t('photo.cityCard'), () => this.openCityCard(+blur.value), 'card', 'primary'), button(t('common.close'), () => { this.labels.enabled = true; this.togglePhoto(); }, 'close', 'quiet'));
+      button(t('photo.cityCard'), () => this.openCityCard(+blur.value), 'card', 'primary'), button(t('video.start'), () => this.film(), 'play'), button(t('common.close'), () => { this.labels.enabled = true; this.togglePhoto(); }, 'close', 'quiet'));
   }
   private async openCityCard(blur = 0) {
     if (!this.scene.city || !this.meta) return;
@@ -437,7 +527,14 @@ export class App {
   // ---- Klavye ----
   private wireKeys() {
     const typing = () => ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName ?? '') && (document.activeElement as HTMLInputElement).type !== 'checkbox';
+    addEventListener('pointerdown', (e) => { if (!this.menu.hidden && !this.menu.contains(e.target as Node)) this.closeMenu(); }, true);
     addEventListener('keydown', (e) => {
+      if (!this.menu.hidden) {
+        const all = [...this.menu.querySelectorAll('button')], at = all.indexOf(document.activeElement as HTMLButtonElement);
+        if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); this.closeMenu(); this.scene.canvas.focus(); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); all[(at + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]!.focus(); }
+        return;
+      }
       if (e.ctrlKey && e.code === 'KeyF') { e.preventDefault(); this.search.focus(); this.search.select(); return; }
       if (e.ctrlKey && e.key === ',') { e.preventDefault(); send('openSettings'); return; }
       if (e.key === 'Escape') {
@@ -450,6 +547,7 @@ export class App {
       // F6 karta geçer. Delete karttaki sepet düğmesine basar: hiçbir şey silinmez, dosya yalnız sepete girer ya da çıkar.
       if (e.key === 'F6' && !this.card.hidden) { e.preventDefault(); if (this.card.contains(document.activeElement)) this.scene.canvas.focus(); else this.card.querySelector<HTMLElement>('button')?.focus(); return; }
       if (e.key === 'Delete' && !e.repeat && !this.card.hidden) { e.preventDefault(); this.card.querySelector<HTMLElement>('[data-basket]')?.click(); return; }
+      if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && this.scene.selected >= 0) { e.preventDefault(); this.menuAt = { x: innerWidth / 2, y: innerHeight / 3 }; this.pick(this.scene.selected); return; }
       if (e.key === 'Backspace') { e.preventDefault(); if (this.meta?.canGoUp) send('up'); return; }
       if (/^Digit[1-9]$/.test(e.code)) { const b = this.settings?.bookmarks[+e.code[5]! - 1]; if (b) send('goBookmark', { index: b.index }); return; }
       if (!stage) return;
@@ -457,7 +555,7 @@ export class App {
       if (e.key === 'Enter' && this.scene.selected >= 0) { const b = this.scene.city!.buildings[this.scene.selected]!; this.enter(b.index, b.x + b.w / 2, b.z + b.d / 2); return; }
       // N ve P ile binadan binaya geçilir: fare olmadan da her bina seçilebilir.
       if ((e.key === 'n' || e.key === 'p') && this.scene.city) { this.stepBuilding(e.key === 'n' ? 1 : -1); return; }
-      if (e.key === '+' || e.key === '=') this.zoom(0.8); if (e.key === '-') this.zoom(1.25); if (e.key === '0') this.whole(); if (e.code === 'KeyV') this.walk(); if (e.code === 'KeyM') this.togglePlan();
+      if (e.key === '+' || e.key === '=') this.zoom(0.8); if (e.key === '-') this.zoom(1.25); if (e.key === '0') this.whole(); if (e.code === 'KeyV') this.walk(); if (e.code === 'KeyM') this.togglePlan(); if (e.code === 'KeyT') { this.fly(); return; }
       if (!this.plan.canvas.hidden) { const m = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; if (m) { e.preventDefault(); this.plan.pan(m[0]!, m[1]!); } return; }
       if (/^(Arrow|Key[WASDQE]|ShiftLeft)/.test(e.code)) { e.preventDefault(); this.scene.cam.key(e.code, true); this.scene.invalidate(); }
     });
@@ -504,3 +602,8 @@ export function logo(): SVGSVGElement {
   return s;
 }
 async function base64(b: Blob): Promise<string> { const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); }
+/** Video parça parça gider: tek büyük ileti köprüyü kilitlerdi. */
+async function sendVideo(v: Blob) {
+  const step = 3 * 1024 * 1024; if (v.size === 0) return;
+  for (let i = 0; i < v.size; i += step) send('video', { first: i === 0, last: i + step >= v.size, data: await base64(v.slice(i, i + step)) });
+}

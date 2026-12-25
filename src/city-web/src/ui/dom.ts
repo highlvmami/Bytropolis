@@ -19,6 +19,8 @@ const PATHS: Record<string, string> = {
   home: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6', search: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5', filter: 'M3 5h18l-7 8v6l-4 2v-8z',
   list: 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01', twins: 'M4 21V7h6v14M14 21V7h6v14M7 4v3M17 4v3M10 12h4M2 21h20', clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l4 2',
   basket: 'M4 9h16l-2 11H6zM8 9l3-6M16 9l-3-6', gear: 'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', camera: 'M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7',
+  broom: 'M14 3l7 7M17.500 6.500L11 13M7 11l6 6c-1 3-4 4-10 4c1-2 1-3 1-5s1-4 3-5zM6 21l2-4M10 20l1-3',
+  drone: 'M9 11h6v4H9zM9 11L6 8M15 11l3-3M9 15l-3 3M15 15l3 3M3 7h6M15 7h6M3 19h6M15 19h6',
   map: 'M3 6l6-3l6 3l6-3v15l-6 3l-6-3l-6 3zM9 3v15M15 6v15', close: 'M5 5l14 14M19 5L5 19', up: 'M12 20V5M5 12l7-7l7 7', star: 'M12 3l2.7 6l6.3.7l-4.7 4.3l1.300 6.500L12 17.300L6.400 20.500l1.300-6.500L3 9.700L9.300 9z',
   walk: 'M13 4a1.500 1.500 0 1 0 0 .1M12 8l-2 6l-3 6M10 14l4 2l1 5M8 11l4-3l3 4l3 1', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', cloud: 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.500A4.300 4.300 0 0 0 7 18z',
   folder: 'M3 6h6l2 3h10v10H3z', copy: 'M8 8h12v12H8zM4 16V4h12', info: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 11v5M12 8h.01', play: 'M7 4l13 8l-13 8z', pause: 'M7 4v16M17 4v16', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14',

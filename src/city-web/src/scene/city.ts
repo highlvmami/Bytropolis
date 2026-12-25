@@ -37,7 +37,7 @@ export class CityScene {
   readonly ambience: Ambience;
   readonly surroundings: Surroundings; private readonly streets: Streets; private drifted = 0;
   private density = 0;
-  onFrame = () => {};
+  onFrame = () => {}; onTick = () => {};
   /** Bina renkleri değişince çağrılır. */
   onPaint = () => {};
   onQuality = (_: Quality) => {};
@@ -439,6 +439,7 @@ export class CityScene {
     const gap = t - this.last;
     if (this.settings.battery && gap < 25) return;
     const dt = Math.min(0.1, gap / 1000); this.last = t;
+    this.onTick();
     const moved = this.cam.update(dt, (x, z) => this.buildingAt(x, z) >= 0);
     const calm = this.settings.reduceMotion || this.quality === 'low';
     const alive = this.effects.update(dt, this) || (!calm && this.ambience.update(dt, this)) || this.highlight !== undefined || this.selected >= 0;

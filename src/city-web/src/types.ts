@@ -15,6 +15,7 @@ export interface CardMsg {
   id: number; name: string; path: string; folder: boolean; apartment: boolean; allocated: number; logical: number; created: number; modified: number; accessed: number; lastUsed: number;
   category: number; files: number; app: string | null; notes: string[]; basket: boolean; canAdd: boolean; reason: string | null; bookmark: boolean;
 }
+export interface PreviewMsg { id: number; text: string | null; image: string | null }
 export interface Row { id: number; name: string; where: string; bytes: number; category: number; files: number; lastUsed: number; note?: string }
 export interface ListsMsg { files: Row[]; folders: Row[]; types: { category: number; bytes: number; files: number }[]; waste: Row[]; abandoned: Row[]; denied: Row[] }
 export interface SearchMsg { buildings: number[]; rows: Row[]; total: number; bytes: number; active: boolean }
@@ -24,4 +25,7 @@ export interface DupMsg { state: 'idle' | 'running' | 'paused' | 'done' | 'cance
 export interface LiveMsg { events: { kind: 'create' | 'grow' | 'delete' | 'rename' | 'move'; building: number; name: string; from?: { x: number; z: number; w: number; d: number; h: number } }[]; summary: { name: string; count: number } | null; replan: boolean; quiet?: boolean }
 export interface TimeMsg { points: { id: number; at: number; used: number; total: number }[]; forecastDays: number | null }
 export interface GrowthMsg { from: number; to: number; rows: (Row & { delta: number })[]; buildings: [number, number][]; built: number; demolished: number }
+export interface CleanStep { key: 'temporary' | 'rebuildable' | 'twins' | 'installers' | 'empty' | 'abandoned'; count: number; bytes: number; rows: Row[] }
+export interface CleanMsg { twinsDone: boolean; steps: CleanStep[] }
+export interface WeeklyMsg { from: number; to: number; built: number; demolished: number; grown: Row[]; gone: Row[] }
 export interface ReportMsg { built: number; demolished: number; fastest: string | null; fastestBytes: number; badges: { key: string; earned: boolean }[]; cleaned: number }

@@ -123,7 +123,7 @@ public sealed class TwinFinder(IReadOnlyList<TwinFile> files, IHashCache cache, 
         try
         {
             Opened.Add(f.Path);
-            using var s = new FileStream(LongPath.Extend(f.Path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1, full ? FileOptions.SequentialScan : FileOptions.None);
+            using var s = QuietFile.Open(f.Path, sequential: full);
             using var h = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             var buffer = new byte[full ? 1 << 20 : Edge];
             if (full || f.Size <= Edge * 2)
