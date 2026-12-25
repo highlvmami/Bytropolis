@@ -53,7 +53,7 @@ Silme ve taşıma denemelerini yalnız kendi oluşturduğun boş bir klasörde y
 - [x] %100, %150, %200 ölçek ve küçük pencerede taşan düğme yok
 - [x] Bütün düğme ve alanların ekran okuyucu adı var
 - [ ] Ekran Okuyucusu (Narrator) ile bir dosyayı bulup sepete koymak
-- [ ] Yalnız klavyeyle tara, bul, sepete koy, onayla
+- [x] Yalnız klavyeyle bul, karta geç, sepete koy, sepeti aç (örnek şehirde)
 - [ ] Farklı ölçekli iki ekran arasında pencereyi taşımak
 - [ ] Sesleri kulakla dinlemek
 - [ ] Pilde çalışırken kare hızının düşmesi

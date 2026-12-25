@@ -161,7 +161,7 @@ ago.now	az önce	just now
 ago.minutes	{0} dakika önce	{0} minutes ago
 ago.hours	{0} saat önce	{0} hours ago
 ago.days	{0} gün önce	{0} days ago
-city.canvas	3D şehir. N ve P ile binalar arasında gez, Enter ile içeri gir, M ile 2D plana geç.	3D city. Press N and P to move between buildings, Enter to go inside, M for the 2D plan.
+city.canvas	3D şehir. N ve P ile binalar arasında gez, Enter ile içeri gir, F6 ile karta, M ile 2D plana geç. Delete seçili dosyayı sepete koyar.	3D city. Press N and P to move between buildings, Enter to go inside, F6 for the card, M for the 2D plan. Delete puts the selected file in the basket.
 city.plan	2D şehir planı. Ok tuşlarıyla kaydır, N ve P ile binalar arasında gez.	2D city plan. Pan with the arrow keys, move between buildings with N and P.
 city.apartment	{0} küçük dosya	{0} small files
 city.population	{0} dosya	{0} files

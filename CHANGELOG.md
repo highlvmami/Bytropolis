@@ -11,7 +11,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 - 3D şehir: klasör mahalle, dosya bina; dosya türüne göre bina, küçük dosyalar apartmanı, mini harita, yol çubuğu
 - Renk modları (tür, yaş, boyut, silinebilirlik) ve renk körlüğüne uygun palet
 - 2D plan görünümü ve listeler: en büyük dosyalar, klasörler, türler, geçici ve terk edilmiş olanlar
-- Gezinme: fare ve klavye, sokakta yürüyüş, anında arama, birleşen filtreler, bina ve mahalle kartı, yer imleri (1–9 tuşları)
+- Gezinme: fare ve klavye, sokakta yürüyüş, anında arama, birleşen filtreler, bina ve mahalle kartı, yer imleri (1–9 tuşları), karta geçmek için F6, sepete koymak için Delete
 - Terk edilmiş binalar, geliştirici çıktıları ve bilinen önbellekler işaretlenir, her birinin ne olduğu yazar
 - Kurulum sihirbazı: dil, lisans, konum, bileşenler, ilerleme ve geri alma; yönetici izni istemez
 - Güncelleme: arka planda kontrol ve indirme, sürüm atlama, beta kanalı, Yenilikler kartı

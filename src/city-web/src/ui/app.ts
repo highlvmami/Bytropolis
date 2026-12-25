@@ -9,6 +9,7 @@ import { Labels, MiniMap, Plan2D } from './overlay';
 import { cityCard } from './citycard';
 
 const CATEGORIES = 10;
+const basketKey = (b: HTMLElement) => { b.dataset.basket = ''; b.setAttribute('aria-keyshortcuts', 'Delete'); return b; };
 type Tab = 'lists' | 'filters' | 'twins' | 'basket' | 'report';
 
 export class App {
@@ -236,8 +237,8 @@ export class App {
       h('div', { class: 'row' }, act(t('card.reveal'), 'folder', 'reveal'), act(t('card.copy'), 'copy', 'copyPath'), act(t('card.properties'), 'info', 'properties'),
         c.folder ? button(t(c.bookmark ? 'card.unmark' : 'card.mark'), () => send('bookmark', { id: c.id }), 'star', c.bookmark ? 'quiet on' : 'quiet') : null,
         c.folder || c.apartment ? button(t('card.enter'), () => send('focus', { id: c.id }), 'target', 'quiet') : null),
-      c.apartment ? h('p', { class: 'why' }, t('card.apartmentWhy')) : c.basket ? button(t('basket.remove'), () => send('basketRemove', { id: c.id }), 'minus', 'wide')
-        : c.canAdd ? button(t('basket.add'), () => send('basketAdd', { id: c.id }), 'basket', 'wide primary') : h('p', { class: 'why' }, icon('shield'), c.reason ?? ''));
+      c.apartment ? h('p', { class: 'why' }, t('card.apartmentWhy')) : c.basket ? basketKey(button(t('basket.remove'), () => send('basketRemove', { id: c.id }), 'minus', 'wide'))
+        : c.canAdd ? basketKey(button(t('basket.add'), () => send('basketAdd', { id: c.id }), 'basket', 'wide primary')) : h('p', { class: 'why' }, icon('shield'), c.reason ?? ''));
   }
 
   // ---- Arama ve filtre ----
@@ -445,12 +446,15 @@ export class App {
       }
       if (typing() || e.ctrlKey || e.altKey || !this.modal.hidden || !this.start.hidden) return;
       const stage = document.activeElement === this.scene.canvas || document.activeElement === this.plan.canvas || document.activeElement === document.body;
+      // F6 karta geçer. Delete karttaki sepet düğmesine basar: hiçbir şey silinmez, dosya yalnız sepete girer ya da çıkar.
+      if (e.key === 'F6' && !this.card.hidden) { e.preventDefault(); if (this.card.contains(document.activeElement)) this.scene.canvas.focus(); else this.card.querySelector<HTMLElement>('button')?.focus(); return; }
+      if (e.key === 'Delete' && !e.repeat && !this.card.hidden) { e.preventDefault(); this.card.querySelector<HTMLElement>('[data-basket]')?.click(); return; }
       if (e.key === 'Backspace') { e.preventDefault(); if (this.meta?.canGoUp) send('up'); return; }
       if (/^Digit[1-9]$/.test(e.code)) { const b = this.settings?.bookmarks[+e.code[5]! - 1]; if (b) send('goBookmark', { index: b.index }); return; }
       if (!stage) return;
       if (e.key === 'Tab' && this.scene.city) return;
       if (e.key === 'Enter' && this.scene.selected >= 0) { const b = this.scene.city!.buildings[this.scene.selected]!; this.enter(b.index, b.x + b.w / 2, b.z + b.d / 2); return; }
-      // Köşeli ayraçla binadan binaya geçilir: fare olmadan da her bina seçilebilir.
+      // N ve P ile binadan binaya geçilir: fare olmadan da her bina seçilebilir.
       if ((e.key === 'n' || e.key === 'p') && this.scene.city) { this.stepBuilding(e.key === 'n' ? 1 : -1); return; }
       if (e.key === '+' || e.key === '=') this.zoom(0.8); if (e.key === '-') this.zoom(1.25); if (e.key === '0') this.whole(); if (e.code === 'KeyV') this.walk(); if (e.code === 'KeyM') this.togglePlan();
       if (!this.plan.canvas.hidden) { const m = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; if (m) { e.preventDefault(); this.plan.pan(m[0]!, m[1]!); } return; }
