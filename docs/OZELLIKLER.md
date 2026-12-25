@@ -4,22 +4,22 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 
 | Kod | Özellik | Aşama | Durum | Test | Not |
 |---|---|---|---|---|---|
-| T1 | Sürücü seçme | 2 | Bekliyor |  |  |
-| T2 | Tek klasör tarama ve klasörü pencereye sürükleyip bırakma | 2 | Bekliyor |  |  |
-| T3 | Yönetici izni istemeden çalışan standart tarama | 2 | Bekliyor |  |  |
-| T4 | Çok iş parçacıklı tarama | 2 | Bekliyor |  |  |
-| T5 | Canlı ilerleme | 2 | Bekliyor |  |  |
-| T6 | Duraklat, devam et, iptal et | 2 | Bekliyor |  |  |
-| T7 | Şehir tarama sırasında parça parça kurulsun, kullanıcı boş ekrana bakmasın | 2 | Bekliyor |  |  |
-| T8 | Erişilemeyen klasörler çökme yaratmaz | 2 | Bekliyor |  |  |
-| T9 | Hem mantıksal boyut hem diskte kapladığı alan tutulur | 2 | Bekliyor |  |  |
-| T10 | Sembolik bağlar, junction'lar ve bağlama noktaları takip edilmez | 2 | Bekliyor |  |  |
-| T11 | Hard link'ler bir kez sayılır, diğerleri "aynı dosyaya bağlı" diye işaretlenir | 2 | Bekliyor |  |  |
-| T12 | OneDrive gibi yalnızca bulutta duran dosyalar tanınır, bulut simgesiyle gösterilir, yerel alan toplamına katılmaz | 2 | Bekliyor |  |  |
-| T13 | 260 karakterden uzun yollar, emoji, Türkçe karakter ve garip dosya adları desteklenir | 2 | Bekliyor |  |  |
-| T14 | Toplam ile Windows'un gösterdiği dolu alan arasındaki fark ayrı bir kalem olarak gösterilir | 2 | Bekliyor |  |  |
-| T15 | Hariç tutulanlar listesi (klasör, desen) | 2 | Bekliyor |  |  |
-| T16 | Son tarama önbellekten hemen açılır, üstünde "2 saat önceki tarama" yazar, arkada yenilenir | 2 | Bekliyor |  |  |
+| T1 | Sürücü seçme | 2 | Yapılıyor |  | C: denendi; USB ve harici disk denenmedi |
+| T2 | Tek klasör tarama ve klasörü pencereye sürükleyip bırakma | 2 | Yapılıyor | ScanTests | Sürükleyip bırakma denenmedi |
+| T3 | Yönetici izni istemeden çalışan standart tarama | 2 | Bitti |  |  |
+| T4 | Çok iş parçacıklı tarama | 2 | Yapılıyor |  | SSD denendi, HDD denenmedi |
+| T5 | Canlı ilerleme | 2 | Bitti |  |  |
+| T6 | Duraklat, devam et, iptal et | 2 | Test edildi | ScanTests | Uygulamada iptal 176 ms |
+| T7 | Şehir tarama sırasında parça parça kurulsun, kullanıcı boş ekrana bakmasın | 2 | Bitti |  |  |
+| T8 | Erişilemeyen klasörler çökme yaratmaz | 2 | Test edildi | ScanTests |  |
+| T9 | Hem mantıksal boyut hem diskte kapladığı alan tutulur | 2 | Test edildi | ScanTests | Bağımsız sayaçla karşılaştırıldı |
+| T10 | Sembolik bağlar, junction'lar ve bağlama noktaları takip edilmez | 2 | Test edildi | ScanTests |  |
+| T11 | Hard link'ler bir kez sayılır, diğerleri "aynı dosyaya bağlı" diye işaretlenir | 2 | Test edildi | ScanTests |  |
+| T12 | OneDrive gibi yalnızca bulutta duran dosyalar tanınır, bulut simgesiyle gösterilir, yerel alan toplamına katılmaz | 2 | Test edildi | ScanTests | Bulut özniteliği benzetildi, gerçek OneDrive dosyaları yalnız sayıldı |
+| T13 | 260 karakterden uzun yollar, emoji, Türkçe karakter ve garip dosya adları desteklenir | 2 | Test edildi | ScanTests |  |
+| T14 | Toplam ile Windows'un gösterdiği dolu alan arasındaki fark ayrı bir kalem olarak gösterilir | 2 | Bitti |  |  |
+| T15 | Hariç tutulanlar listesi (klasör, desen) | 2 | Test edildi | ScanTests |  |
+| T16 | Son tarama önbellekten hemen açılır, üstünde "2 saat önceki tarama" yazar, arkada yenilenir | 2 | Test edildi | ScanTests |  |
 | T17 | (İsteğe bağlı, ileri aşama) NTFS için hızlı tarama | 11 | Bekliyor |  |  |
 | S1 | Klasör = mahalle, alt klasör = mahalle içinde ada, dosya = bina | 3 | Bekliyor |  |  |
 | S2 | Yerleşim | 3 | Bekliyor |  |  |

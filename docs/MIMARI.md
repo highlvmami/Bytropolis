@@ -21,3 +21,16 @@ Binalar JSON ile değil WebView2 paylaşımlı tamponuyla gider (`CreateSharedBu
 
 - Taban alanı, kendi mahallesi içinde dosya boyutuyla **doğru orantılıdır**.
 - Yükseklik doğrusal **değildir**: `h = 0,6 + 0,65 · log2(1 + MB)^1,25`. Aksi halde 50 GB'lık bir dosya yanında 1 GB'lık dosya görünmezdi. Ekrandaki açıklama bunu söyler.
+
+## Tarama doğrulaması
+
+25 Aralık 2026'da `tools/olcum.cs` sonucu, uygulamadan bağımsız yazılmış bir sayaçla (Python, `os.lstat`) karşılaştırıldı.
+
+| Klasör | Dosya | Mantıksal boyut | Fark |
+|---|---|---|---|
+| Program Files | 53.209 | 5.846.329.102 | 0 bayt. `robocopy /L` de 53.209 dosya, 7.067 klasör ve 2 erişilemeyen klasör buldu |
+| Program Files (x86) | 10.405 | 3.377.349.888 | 0 bayt |
+
+- Bağımsız sayaç bağları da dosya saydığı için dosya sayısı 1 ve 2 fazla çıkar.
+- `robocopy` hard link'leri her yolda yeniden sayar, bu yüzden toplamı daha büyüktür.
+- Windows'un dolu gösterdiği alanla tarama toplamı arasındaki fark "erişilemeyen ve sistem alanı" olarak ekranda yazar.
