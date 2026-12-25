@@ -33,7 +33,7 @@ Velopack önceki sürüme inmeyi destekler ama "yeni sürüm sağlıklı açıld
 
 ## K-05 Tek metin kaynağı
 
-TR ve EN metinler `Bytropolis.Core/Text/*.json` içindedir. WPF, web sahnesi ve sihirbaz aynı dosyaları kullanır.
+TR ve EN metinler tek dosyada, `Bytropolis.Core/Text/texts.tsv` içinde yan yana durur; biri eksik kalamaz. WPF, web sahnesi ve sihirbaz aynı dosyayı kullanır.
 
 ## K-06 Paket sürümleri
 

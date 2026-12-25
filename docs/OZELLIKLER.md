@@ -1,0 +1,133 @@
+# Özellik takibi
+
+Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az biri eksik), **Bitti** (çalıştırılıp görüldü), **Test edildi** (ayrıca otomatik testi var ve geçiyor).
+
+| Kod | Özellik | Aşama | Durum | Test | Not |
+|---|---|---|---|---|---|
+| T1 | Sürücü seçme | 2 | Bekliyor |  |  |
+| T2 | Tek klasör tarama ve klasörü pencereye sürükleyip bırakma | 2 | Bekliyor |  |  |
+| T3 | Yönetici izni istemeden çalışan standart tarama | 2 | Bekliyor |  |  |
+| T4 | Çok iş parçacıklı tarama | 2 | Bekliyor |  |  |
+| T5 | Canlı ilerleme | 2 | Bekliyor |  |  |
+| T6 | Duraklat, devam et, iptal et | 2 | Bekliyor |  |  |
+| T7 | Şehir tarama sırasında parça parça kurulsun, kullanıcı boş ekrana bakmasın | 2 | Bekliyor |  |  |
+| T8 | Erişilemeyen klasörler çökme yaratmaz | 2 | Bekliyor |  |  |
+| T9 | Hem mantıksal boyut hem diskte kapladığı alan tutulur | 2 | Bekliyor |  |  |
+| T10 | Sembolik bağlar, junction'lar ve bağlama noktaları takip edilmez | 2 | Bekliyor |  |  |
+| T11 | Hard link'ler bir kez sayılır, diğerleri "aynı dosyaya bağlı" diye işaretlenir | 2 | Bekliyor |  |  |
+| T12 | OneDrive gibi yalnızca bulutta duran dosyalar tanınır, bulut simgesiyle gösterilir, yerel alan toplamına katılmaz | 2 | Bekliyor |  |  |
+| T13 | 260 karakterden uzun yollar, emoji, Türkçe karakter ve garip dosya adları desteklenir | 2 | Bekliyor |  |  |
+| T14 | Toplam ile Windows'un gösterdiği dolu alan arasındaki fark ayrı bir kalem olarak gösterilir | 2 | Bekliyor |  |  |
+| T15 | Hariç tutulanlar listesi (klasör, desen) | 2 | Bekliyor |  |  |
+| T16 | Son tarama önbellekten hemen açılır, üstünde "2 saat önceki tarama" yazar, arkada yenilenir | 2 | Bekliyor |  |  |
+| T17 | (İsteğe bağlı, ileri aşama) NTFS için hızlı tarama | 11 | Bekliyor |  |  |
+| S1 | Klasör = mahalle, alt klasör = mahalle içinde ada, dosya = bina | 3 | Bekliyor |  |  |
+| S2 | Yerleşim | 3 | Bekliyor |  |  |
+| S3 | Kararlı yerleşim | 3 | Bekliyor |  |  |
+| S4 | Taban alanı ve yükseklik dosya boyutunu temsil eder | 3 | Bekliyor |  |  |
+| S5 | Çok küçük dosyalar tek tek çizilmez, "küçük dosyalar apartmanı" olarak birleşir | 3 | Bekliyor |  |  |
+| S6 | Dosya türüne göre bina stili ve renk | 3 | Bekliyor |  |  |
+| S7 | Renk modları | 3 | Bekliyor |  |  |
+| S8 | Renk körlüğüne uygun palet seçeneği | 3 | Bekliyor |  |  |
+| S9 | Uzaktan bakınca mahalle adı ve boyutu, yaklaşınca dosya adları görünür | 3 | Bekliyor |  |  |
+| S10 | Uzaklığa göre detay azaltma (LOD), görünmeyeni çizmeme, `InstancedMesh` | 3 | Bekliyor |  |  |
+| S11 | Mini harita ve bulunduğun yeri gösteren yol çubuğu (C: > Users > ...) | 3 | Bekliyor |  |  |
+| S12 | 2D plan görünümüne geçiş | 3 | Bekliyor |  |  |
+| S13 | Yanında klasik liste | 3 | Bekliyor |  |  |
+| C1 | Dosya oluşunca vinçli inşaat animasyonu | 8 | Bekliyor |  |  |
+| C2 | Dosya büyüdükçe kat çıkar | 8 | Bekliyor |  |  |
+| C3 | Silinince toz bulutuyla yıkılır | 8 | Bekliyor |  |  |
+| C4 | Taşınınca eski yerinden kalkıp yeni mahalleye gider, yeniden adlandırılınca tabelası değişir | 8 | Bekliyor |  |  |
+| C5 | Çok sayıda değişiklik gelirse (derleme, `npm install`) olayları birleştir, tek tek animasyon oynatma | 8 | Bekliyor |  |  |
+| C6 | İzleme tamponu taşarsa olay kaybolmuştur | 8 | Bekliyor |  |  |
+| C7 | Canlı izleme kapatılabilir | 8 | Bekliyor |  |  |
+| C8 | Gece-gündüz bilgisayarın saatine göre | 8 | Bekliyor |  |  |
+| C9 | Mevsim ve hava | 8 | Bekliyor |  |  |
+| C10 | Minik arabalar ve yayalar | 8 | Bekliyor |  |  |
+| C11 | Disk dolmaya yaklaşınca hava kirlenir | 8 | Bekliyor |  |  |
+| C12 | Ses efektleri | 8 | Bekliyor |  |  |
+| B1 | Fareyle döndürme, kaydırma, yakınlaşma | 4 | Bekliyor |  |  |
+| B2 | Sokak seviyesinde yürüyüş modu (WASD) | 4 | Bekliyor |  |  |
+| B3 | Anında arama (Ctrl+F) | 4 | Bekliyor |  |  |
+| B4 | Filtreler | 4 | Bekliyor |  |  |
+| B5 | Bina kartı | 4 | Bekliyor |  |  |
+| B6 | Karttan | 4 | Bekliyor |  |  |
+| B7 | Yer imleri | 4 | Bekliyor |  |  |
+| B8 | Terk edilmiş binalar | 4 | Bekliyor |  |  |
+| B9 | Windows "son erişim" zamanını her sistemde güncellemez | 4 | Bekliyor |  |  |
+| B10 | Geliştirici atıkları | 4 | Bekliyor |  |  |
+| B11 | Bilinen önbellek ve geçici klasörler "geçici konut" olarak işaretlenir | 4 | Bekliyor |  |  |
+| K1 | Sıra | 7 | Bekliyor |  |  |
+| K2 | Silme teklifinden önce tam içerik eşleşmesi zorunlu | 7 | Bekliyor |  |  |
+| K3 | Hard link'ler, bulut dosyaları, 0 baytlık dosyalar ve korumalı bölgeler dışarıda kalır | 7 | Bekliyor |  |  |
+| K4 | Kopyalar aynı renkle parlar, aralarında ışık köprüsü çizilir | 7 | Bekliyor |  |  |
+| K5 | Hangisinin kalacağını kullanıcı seçer | 7 | Bekliyor |  |  |
+| K6 | Bir grubun bütün kopyaları asla birlikte silinemez | 7 | Bekliyor |  |  |
+| K7 | Kazanılacak alan doğru hesaplanır | 7 | Bekliyor |  |  |
+| K8 | Tarama düşük öncelikte çalışır, duraklatılabilir, sonuçları önbelleğe alınır | 7 | Bekliyor |  |  |
+| D1 | Temizlik sepeti | 6 | Bekliyor |  |  |
+| D2 | Silmeden önce yerel WPF onay penceresi | 6 | Bekliyor |  |  |
+| D3 | Bütün silmeler Geri Dönüşüm Kutusu'na gider | 6 | Bekliyor |  |  |
+| D4 | Dosya kutuya sığmıyorsa, kutu kapalıysa veya sürücü desteklemiyorsa (ağ sürücüsü, bazı USB'ler) Windows dosyayı kalıcı silebilir | 6 | Bekliyor |  |  |
+| D5 | Silme anında dosyayı yeniden doğrula | 6 | Bekliyor |  |  |
+| D6 | Yolu gerçek hedefine çözüp kontrol et | 6 | Bekliyor |  |  |
+| D7 | Yıkılan binalar için "Geri al" | 6 | Bekliyor |  |  |
+| D8 | İşlem geçmişi | 6 | Bekliyor |  |  |
+| D9 | Kısmi başarısızlık net raporlanır | 6 | Bekliyor |  |  |
+| D10 | OneDrive klasöründeki dosyalar için ayrı uyarı | 6 | Bekliyor |  |  |
+| D11 | `.git` klasörleri ve içinde kaydedilmemiş değişiklik olabilecek projeler için ek uyarı | 6 | Bekliyor |  |  |
+| D12 | Taşıma seçeneği | 6 | Bekliyor |  |  |
+| Y1 | Buralarda silme ve taşıma tamamen kapalıdır | 6 | Bekliyor |  |  |
+| Y2 | Bu yolları sabit "C:\Windows" diye yazma, sistemden öğren | 6 | Bekliyor |  |  |
+| Y3 | Görünüm | 6 | Bekliyor |  |  |
+| Y4 | Kontrol çekirdek katmandadır | 6 | Bekliyor |  |  |
+| Y5 | AppData "dikkat bölgesi"dir | 6 | Bekliyor |  |  |
+| Y6 | Kullanıcı kendi korumalı klasörlerini ekleyebilir | 6 | Bekliyor |  |  |
+| Y7 | Kural belirsizse reddet | 6 | Bekliyor |  |  |
+| Z1 | Tarama sonrası anlık görüntü | 9 | Bekliyor |  |  |
+| Z2 | Alttaki zaman çubuğuyla geçmişe gidilir, şehir o günkü haline döner | 9 | Bekliyor |  |  |
+| Z3 | "Geçen aydan beri ne büyüdü?" görünümü | 9 | Bekliyor |  |  |
+| Z4 | Disk doluluk grafiği ve basit tahmin | 9 | Bekliyor |  |  |
+| Z5 | Saklama kuralı | 9 | Bekliyor |  |  |
+| Z6 | Şehrin büyümesini hızlandırılmış oynatma | 9 | Bekliyor |  |  |
+| E1 | Şehir kartı | 10 | Bekliyor |  |  |
+| E2 | Kartta dosya ve klasör adları varsayılan olarak gizli | 10 | Bekliyor |  |  |
+| E3 | Belediye raporu | 10 | Bekliyor |  |  |
+| E4 | Rozetler | 10 | Bekliyor |  |  |
+| E5 | Şehir temaları | 10 | Bekliyor |  |  |
+| E6 | Fotoğraf modu | 10 | Bekliyor |  |  |
+| E7 | Küçük sürpriz | 10 | Bekliyor |  |  |
+| G1 | Her açılışta, ilk açılış dahil, arka planda sürüm kontrolü | 5 | Bekliyor |  |  |
+| G2 | Uygulama açık kaldıkça 6 saatte bir kontrol | 5 | Bekliyor |  |  |
+| G3 | Ayarlarda "Sürümü kontrol et" düğmesi | 5 | Bekliyor |  |  |
+| G4 | Ayarlarda kurulu sürüm, son kontrol zamanı ve kanal (kararlı / beta) görünür | 5 | Bekliyor |  |  |
+| G5 | Yeni sürüm arka planda iner | 5 | Bekliyor |  |  |
+| G6 | Otomatik güncelleme kapatılabilir, "bu sürümü atla" seçeneği vardır | 5 | Bekliyor |  |  |
+| G7 | Yalnızca bu repodan ve HTTPS ile indirilir | 5 | Bekliyor |  |  |
+| G8 | Uygulamaya GitHub token'ı gömme | 5 | Bekliyor |  |  |
+| G9 | Bozuk güncellemede geri dönüş | 5 | Bekliyor |  |  |
+| G10 | G9 kontrolü ana uygulama hiç açılamasa bile çalışmalı | 5 | Bekliyor |  |  |
+| G11 | Veritabanı şeması sürümlü olsun, geçişler işlem (transaction) içinde yapılsın | 5 | Bekliyor |  |  |
+| G12 | Güncelleme sonrası bir kez "Yenilikler" kartı | 5 | Bekliyor |  |  |
+| W1 | Markalı, sade, TR/EN sihirbaz | 5 | Bekliyor |  |  |
+| W2 | Konum seçimi, gereken alan ve boş alan | 5 | Bekliyor |  |  |
+| W3 | Bileşenler ve boyutları | 5 | Bekliyor |  |  |
+| W4 | Gerçek ilerleme, o anki işlem ve kalan süre | 5 | Bekliyor |  |  |
+| W5 | Sihirbaz açılırken daha yeni bir sürüm var mı diye bakar, varsa onu kurmayı önerir | 5 | Bekliyor |  |  |
+| W6 | Varsayılan kurulum kullanıcıya özel, yönetici izni istemez | 5 | Bekliyor |  |  |
+| W7 | İptal veya hata durumunda yarım kalan kurulumu geri alır | 5 | Bekliyor |  |  |
+| W8 | WebView2 Runtime yoksa resmi kaynaktan kurar | 5 | Bekliyor |  |  |
+| W9 | Kaldırırken ayar ve geçmişin silinip silinmeyeceğini sorar | 5 | Bekliyor |  |  |
+| W10 | Velopack'in hazır kurulumu sihirbaz ekranı sunmayabilir | 5 | Bekliyor |  |  |
+| W11 | Kod imzası yoksa SmartScreen "bilinmeyen yayıncı" uyarısı çıkabilir | 5 | Bekliyor |  |  |
+| A1 | İlk açılış turu | 10 | Bekliyor |  |  |
+| A2 | Türkçe ve İngilizce arayüz | 1 | Bitti | CoreTests |  |
+| A3 | Açık, koyu ve sistem teması | 1 | Bitti | CoreTests |  |
+| A4 | Kalite seviyeleri | 10 | Bekliyor |  |  |
+| A5 | Pilde kare hızı ve animasyonlar düşer | 10 | Bekliyor |  |  |
+| A6 | Klavyeyle tam kullanım, ekran okuyucu etiketleri, %100–%200 ölçek, "hareketi azalt" ayarına saygı | 10 | Bekliyor |  |  |
+| A7 | Tek örnek | 1 | Yapılıyor |  | İkinci açılış elle denenecek |
+| A8 | Tepsi simgesi (isteğe bağlı, varsayılan kapalı) | 10 | Bekliyor |  |  |
+| A9 | Ayarları dışa ve içe aktarma | 10 | Bekliyor |  |  |
+| A10 | Hata ekranı | 10 | Bekliyor |  |  |
+| A11 | Hakkında ekranı | 10 | Bekliyor |  |  |
