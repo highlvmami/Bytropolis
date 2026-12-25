@@ -103,8 +103,8 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | G4 | Ayarlarda kurulu sürüm, son kontrol zamanı ve kanal (kararlı / beta) görünür | 5 | Yapılıyor | Kod var | Ayar sekmesi elle denenecek |
 | G5 | Yeni sürüm arka planda iner | 5 | Bitti | Yerel yayın kaynağıyla denendi |  |
 | G6 | Otomatik güncelleme kapatılabilir, "bu sürümü atla" seçeneği vardır | 5 | Yapılıyor | Kod var | Ayar sekmesi elle denenecek |
-| G7 | Yalnızca bu repodan ve HTTPS ile indirilir | 5 | Yapılıyor | Bozuk paket denendi | Yayımlanan 0.1.0 GitHub'daki sürümü denetledi; indirip güncelleme ikinci sürümle denenecek |
-| G8 | Uygulamaya GitHub token'ı gömme | 5 | Yapılıyor | Bozuk paket denendi | Yayımlanan 0.1.0 GitHub'daki sürümü denetledi; indirip güncelleme ikinci sürümle denenecek |
+| G7 | Yalnızca bu repodan ve HTTPS ile indirilir | 5 | Bitti | Bozuk paket denendi | Yayımlanan 0.1.0, 0.1.1'i GitHub'dan indirip kuruldu |
+| G8 | Uygulamaya GitHub token'ı gömme | 5 | Bitti | Bozuk paket denendi | Yayımlanan 0.1.0, 0.1.1'i GitHub'dan indirip kuruldu |
 | G9 | Bozuk güncellemede geri dönüş | 5 | Test edildi | GuardTests | Gerçek paketle de denendi |
 | G10 | G9 kontrolü ana uygulama hiç açılamasa bile çalışmalı | 5 | Test edildi | GuardTests | Gerçek paketle de denendi |
 | G11 | Veritabanı şeması sürümlü olsun, geçişler işlem (transaction) içinde yapılsın | 5 | Test edildi | StorageTests |  |

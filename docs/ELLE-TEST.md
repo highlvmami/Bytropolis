@@ -9,7 +9,7 @@ Silme ve taşıma denemelerini yalnız kendi oluşturduğun boş bir klasörde y
 - [x] Sihirbazla kurulum, sessiz kurulum, kaldırma
 - [x] Kurulumu yarıda iptal: klasör, kısayol ve kayıt kalmaz
 - [x] Yerel paketle güncelleme, bozuk paket, açılmayan sürüm ve geri dönüş
-- [ ] Yayımlanmış sürümden güncelleme (GitHub Release çıkınca)
+- [x] Yayımlanmış sürümden güncelleme (0.1.0'dan 0.1.1'e)
 - [ ] Sihirbaz daha yeni bir sürüm olduğunu söyler ve onu kurmayı önerir
 - [ ] "Bu sürümü atla" seçilen sürüm bir daha sorulmaz
 - [ ] WebView2 olmayan bilgisayarda kurulum
