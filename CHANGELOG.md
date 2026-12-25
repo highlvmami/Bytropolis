@@ -4,6 +4,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümler [Sem
 
 ## [Yayımlanmadı]
 
+## [0.1.1] - 2026-12-25
+
 ### Eklendi
 - Şehir artık bir adada: tepeler, ormanlar, deniz, yelkenliler, bulutlar, kuşlar, balonlar, rüzgâr gülleri, deniz feneri ve çevre yolu; beş temanın her birinin kendi arazisi var
 - Kaldırımlarda ağaçlar ve gece yanan sokak lambaları

@@ -20,21 +20,26 @@
 - Pick buildings into a basket, review them, then send them to the Recycle Bin. Bytropolis cannot delete permanently
 - Windows, program folders, drive roots and the places you add are off limits
 - Undo and a history of every operation
+- Cleanup wizard: say how much space you need and it suggests the least risky items first
+- Similar photos, empty folders and programs you have not started for months
 - Duplicate finder that compares whole file contents (SHA-256), not names or dates, and always keeps at least one copy
 
 **A city that lives**
 - New files go up as construction, deleted ones come down, moved ones fly to their new neighbourhood
 - Time machine: replay how the disk changed, see what grew, and estimate when it will be full
-- Day and night, weather that follows how full the disk is, five city themes, photo mode and a shareable city card
+- Day and night, weather that follows how full the disk is, eight city themes, an island with seasons, photo mode and a shareable city card
+- Drive a car through the streets, or let a drone tour the city and save it as a video
 
 **Works for you**
+- Previews of photos, videos and text, a right-click menu and gamepad support
+- A warning before the disk fills up, a weekly summary, and a report as PDF or Excel
 - Full keyboard use, names for screen readers, reduced motion, 100–200% scaling
 - Turkish and English, light and dark
 
 | | |
 |---|---|
 | ![A selected building and its card](assets/tanitim/city-en.png) | ![Growth view: what grew is red, the rest is grey](assets/tanitim/growth-en.png) |
-| ![The city at night](assets/tanitim/night-en.png) | |
+| ![The city at night](assets/tanitim/night-en.png) | ![The medieval theme](assets/tanitim/theme-en.png) |
 
 ## Download
 

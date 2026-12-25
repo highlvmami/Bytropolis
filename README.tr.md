@@ -20,21 +20,26 @@
 - Binaları sepete koy, gözden geçir, Geri Dönüşüm Kutusu'na gönder. Bytropolis kalıcı silme yapamaz
 - Windows, program klasörleri, sürücü kökleri ve senin eklediğin yerler yasak bölgedir
 - Geri alma ve bütün işlemlerin geçmişi
+- Temizlik sihirbazı: ne kadar yer gerektiğini söyle, en az riskliden başlayarak önersin
+- Benzer fotoğraflar, boş klasörler ve aylardır açılmayan programlar
 - Ada veya tarihe değil dosyanın tüm içeriğine (SHA-256) bakan ve her zaman en az bir kopyayı bırakan kopya bulucu
 
 **Yaşayan bir şehir**
 - Yeni dosya inşaatla yükselir, silinen yıkılır, taşınan yeni mahallesine uçar
 - Zaman makinesi: diskin nasıl değiştiğini oynat, neyin büyüdüğünü gör, ne zaman dolacağını tahmin et
-- Gece ve gündüz, diskin doluluğuna göre hava, beş şehir teması, fotoğraf modu ve paylaşılabilir şehir kartı
+- Gece ve gündüz, diskin doluluğuna göre hava, sekiz şehir teması, mevsimleri olan bir ada, fotoğraf modu ve paylaşılabilir şehir kartı
+- Sokaklarda araba sür ya da drone şehri gezdirsin, turu video olarak kaydet
 
 **Sana uyar**
+- Fotoğraf, video ve metin önizlemesi, sağ tık menüsü ve oyun kolu desteği
+- Disk dolmadan uyarı, haftalık özet, PDF ya da Excel olarak rapor
 - Klavyeyle tam kullanım, ekran okuyucu adları, azaltılmış hareket, %100–%200 ölçek
 - Türkçe ve İngilizce, açık ve koyu tema
 
 | | |
 |---|---|
 | ![Seçili bina ve kartı](assets/tanitim/city-tr.png) | ![Büyüme görünümü: büyüyenler kırmızı, gerisi gri](assets/tanitim/growth-tr.png) |
-| ![Şehir gece](assets/tanitim/night-tr.png) | |
+| ![Şehir gece](assets/tanitim/night-tr.png) | ![Orta çağ teması](assets/tanitim/theme-tr.png) |
 
 ## İndirme
 
