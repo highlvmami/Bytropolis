@@ -20,7 +20,7 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | T14 | Toplam ile Windows'un gösterdiği dolu alan arasındaki fark ayrı bir kalem olarak gösterilir | 2 | Bitti |  |  |
 | T15 | Hariç tutulanlar listesi (klasör, desen) | 2 | Test edildi | ScanTests |  |
 | T16 | Son tarama önbellekten hemen açılır, üstünde "2 saat önceki tarama" yazar, arkada yenilenir | 2 | Test edildi | ScanTests |  |
-| T17 | (İsteğe bağlı, ileri aşama) NTFS için hızlı tarama | 11 | Bekliyor |  |  |
+| T17 | (İsteğe bağlı, ileri aşama) NTFS için hızlı tarama | 11 | Bekliyor | yok | Fizibilite yazıldı: HIZLI-TARAMA-T17.md, öneri 1.0'a koymamak |
 | S1 | Klasör = mahalle, alt klasör = mahalle içinde ada, dosya = bina | 3 | Bitti |  |  |
 | S2 | Yerleşim | 3 | Test edildi | LayoutTests |  |
 | S3 | Kararlı yerleşim | 3 | Test edildi | LayoutTests |  |
@@ -115,7 +115,7 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | W4 | Gerçek ilerleme, o anki işlem ve kalan süre | 5 | Bitti | Gerçek paketle denendi |  |
 | W5 | Sihirbaz açılırken daha yeni bir sürüm var mı diye bakar, varsa onu kurmayı önerir | 5 | Yapılıyor | Kod var | Yayımlanmış sürüm olmadan denenemez |
 | W6 | Varsayılan kurulum kullanıcıya özel, yönetici izni istemez | 5 | Bitti | Gerçek paketle denendi |  |
-| W7 | İptal veya hata durumunda yarım kalan kurulumu geri alır | 5 | Yapılıyor | Kod var | İptal ve WebView2 olmayan bilgisayar denenmedi |
+| W7 | İptal veya hata durumunda yarım kalan kurulumu geri alır | 5 | Bitti |  | Kurulum yarıda iptal edildi: klasör, kısayol ve kayıt kalmadı; kurulum hatası durumu denenmedi |
 | W8 | WebView2 Runtime yoksa resmi kaynaktan kurar | 5 | Yapılıyor | Kod var | İptal ve WebView2 olmayan bilgisayar denenmedi |
 | W9 | Kaldırırken ayar ve geçmişin silinip silinmeyeceğini sorar | 5 | Bitti | Gerçek paketle denendi |  |
 | W10 | Velopack'in hazır kurulumu sihirbaz ekranı sunmayabilir | 5 | Bitti | Gerçek paketle denendi |  |
@@ -123,9 +123,9 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | A1 | İlk açılış turu | 10 | Bitti |  |  |
 | A2 | Türkçe ve İngilizce arayüz | 1 | Bitti | CoreTests |  |
 | A3 | Açık, koyu ve sistem teması | 1 | Bitti | CoreTests |  |
-| A4 | Kalite seviyeleri | 10 | Yapılıyor | yok | Otomatik geçiş Aşama 11'de ölçülecek |
-| A5 | Pilde kare hızı ve animasyonlar düşer | 10 | Yapılıyor | yok | Pilde denenmedi |
-| A6 | Klavyeyle tam kullanım, ekran okuyucu etiketleri, %100–%200 ölçek, "hareketi azalt" ayarına saygı | 10 | Yapılıyor | elle | Etiketler ve klavye denetlendi, ölçek Aşama 11'de |
+| A4 | Kalite seviyeleri | 10 | Bitti |  | Kalite yavaşlayınca düşüp hızlanınca çıktı; pil ayarında 49 yerine 29 kare çizildi, gerçek pilde denenmedi |
+| A5 | Pilde kare hızı ve animasyonlar düşer | 10 | Bitti |  | Kalite yavaşlayınca düşüp hızlanınca çıktı; pil ayarında 49 yerine 29 kare çizildi, gerçek pilde denenmedi |
+| A6 | Klavyeyle tam kullanım, ekran okuyucu etiketleri, %100–%200 ölçek, "hareketi azalt" ayarına saygı | 10 | Bitti |  | Etiketler, klavye ve %100-%200 ölçek denetlendi; gerçek ekran okuyucuyla denenmedi |
 | A7 | Tek örnek | 1 | Bitti |  | Tepsideki pencere de öne gelir |
 | A8 | Tepsi simgesi (isteğe bağlı, varsayılan kapalı) | 10 | Bitti |  | Simgenin kendisi görünmeyen masaüstünde görülemedi |
 | A9 | Ayarları dışa ve içe aktarma | 10 | Test edildi | CoreTests | İçe aktarma korumaları kaldıramaz |

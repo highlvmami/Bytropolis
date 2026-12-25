@@ -6,7 +6,8 @@ Yayın iş akışı da bunu çalıştırır. Sürüm Directory.Build.props dosya
 param([string]$Out = "artifacts/paket", [string]$Version, [switch]$Trial, [string]$AppDir, [switch]$NoSetup)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
-if (-not $Version) { $Version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup[0].Version }
+if (-not $Version) { $Version = ([xml](Get-Content Directory.Build.props -Raw)).SelectSingleNode('//Version').InnerText }
+if ($Version -notmatch '^\d+\.\d+\.\d+') { throw 'Sürüm numarası okunamadı' }
 function Invoke-Step { param([string]$Name, [scriptblock]$Do) Write-Host "== $Name"; & $Do; if ($LASTEXITCODE) { throw "$Name tamamlanamadı ($LASTEXITCODE)" } }
 
 if (-not $AppDir) {

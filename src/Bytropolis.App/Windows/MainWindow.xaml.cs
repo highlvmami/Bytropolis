@@ -80,6 +80,7 @@ public partial class MainWindow : Window
 #if DEBUG
             if (Environment.GetEnvironmentVariable("BYTROPOLIS_DEBUG_PORT") is { Length: > 0 } port) options.AdditionalBrowserArguments += " --remote-debugging-port=" + int.Parse(port, System.Globalization.CultureInfo.InvariantCulture);
 #endif
+            Mark("pencere");
             var environment = await CoreWebView2Environment.CreateAsync(null, AppPaths.Browser, options);
             for (var tries = 0; ; tries++)
             {
@@ -87,6 +88,7 @@ public partial class MainWindow : Window
                 // Yeniden başlatmada önceki kopyanın tarayıcı süreçleri klasörü bir süre bırakmayabilir.
                 catch (System.Runtime.InteropServices.COMException e) when (e.HResult == unchecked((int)0x800700AA) && tries < 20) { await Task.Delay(500); }
             }
+            Mark("tarayıcı");
             var web = Web.CoreWebView2;
             Harden(web, root);
             _bridge.Attach(web);
@@ -99,6 +101,8 @@ public partial class MainWindow : Window
             ShowProblem("problem.scene", "problem.sceneText", "error.copy", () => System.Windows.Clipboard.SetText(ErrorWindow.Report(e)));
         }
     }
+
+    private void Mark(string step) => _log.LogInformation("Açılış: {Step} {Ms:0} ms", step, (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds);
 
     private void Harden(CoreWebView2 web, string root)
     {

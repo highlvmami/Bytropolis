@@ -4,18 +4,22 @@
 
 | Ölçüt | Hedef | Ölçülen | Durum |
 |---|---|---|---|
-| Açılış, önbellek varken şehir görünene kadar | 3 sn altı | 4,7–5,5 sn (ilk soğuk açılış 10,8 sn) | Ulaşılamadı |
-| 500 bin dosyalık SSD taraması | 60 sn altı | 659 bin dosya, 149 bin klasör: 14–22 sn | Tamam |
+| Açılış, önbellek varken şehir görünene kadar | 3 sn altı | 4,8–5,8 sn (ilk soğuk açılış 10,6 sn) | Ulaşılamadı |
+| 500 bin dosyalık SSD taraması | 60 sn altı | 665 bin dosya, 150 bin klasör: 14–31 sn (en yavaşı, arkada başka bir deneme çalışırken) | Tamam |
 | Tümleşik ekran kartında Orta kalite | 30+ FPS | Dönerken 41–48 FPS (1 milyon düğüm, 31 bin bina) | Tamam |
 | Harici ekran kartında Yüksek kalite | 60 FPS | Test edilmedi, harici kart yok | – |
 | Arayüzün tek seferde donması | 100 ms | Pencere donmuyor; sahne ilk şehirde 451 ms, arka plan yenilemesinde 139 ms | Kısmen |
-| 500 bin dosyada bellek, WebView2 dahil | 1 GB altı | 573 MB özel, 866 MB çalışma kümesi (659 bin dosya) | Tamam |
-| Küçültülmüşken işlemci | %1 civarı | Açık ama hareketsizken %0,96 | Küçültülmüş hali ayrıca ölçülecek |
+| 500 bin dosyada bellek, WebView2 dahil | 1 GB altı | 573–656 MB özel, 866 MB çalışma kümesi (665 bin dosya, canlı izleme açık) | Tamam |
+| Küçültülmüşken işlemci | %1 civarı | %0,8–1,2 (C: canlı izlenirken) | Tamam |
 
 ## Neden ulaşılamadı
 
-- **Açılış:** Sürenin 2,5–3 saniyesi WebView2'nin tarayıcı süreçlerini başlatmasıdır. Şehir bu sırada diskten okunup planlanır, sahne hazır olunca 60–80 ms içinde gönderilir; geriye ilk çizim kalır.
+- **Açılış:** Pencere 1,5. saniyede açılır, WebView2'nin tarayıcı süreçleri 1,5–2,5 saniye daha ister. Süreçler görünmez bir pencereyle önceden başlatılarak da denendi; toplam süre kısalmadı, işlemci iki işi aynı anda yapamadı. Kazandırmayan kod eklenmedi. Şehir bu sırada diskten okunup planlanır, sahne hazır olunca 60–80 ms içinde gönderilir; geriye ilk çizim kalır.
 - **Sahnenin donması:** 40 bin bina tek karede ekran kartına yüklenir. Yükleme sırasında WPF penceresi çalışır, düğmeler tepki verir.
+
+## Yoğun değişiklik
+
+30.000 dosya üç dakika boyunca art arda oluşturuldu (`npm install` benzeri). Sahnenin en uzun takılması 0,4 saniye oldu, sonunda bütün dosyalar sayılmıştı. Bir günün anlık görüntüsü 662 bin dosyalık diskte 196 KB tutar ve 96 ms sürer.
 
 ## Ne yapıldı
 
