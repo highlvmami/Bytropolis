@@ -49,3 +49,14 @@ export function readCity(buffer: ArrayBuffer): City {
   }
   return { rootId: v.getInt32(16, true), side: v.getFloat32(20, true), districts, buildings };
 }
+
+/**
+ * Yalnız küçük dosyaların olduğu bir şehir dümdüz görünmesin diye bütün yükseklikler aynı oranda büyütülür.
+ * Oran bütün binalarda aynıdır, büyüklük sırası bozulmaz. Uygulanan oranı döndürür.
+ */
+export function raise(city: City): number {
+  let top = 0; for (const b of city.buildings) if (b.h > top) top = b.h;
+  const k = top > 0 ? Math.min(8, Math.max(1, (city.side * 0.16) / top)) : 1;
+  if (k > 1) for (const b of city.buildings) b.h *= k;
+  return k;
+}

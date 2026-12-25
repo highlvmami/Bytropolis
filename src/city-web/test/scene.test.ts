@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readCity } from '../src/packet';
+import { raise, readCity } from '../src/packet';
 import { declutter, overlaps } from '../src/ui/overlay';
 import { ageBucket, sizeBucket, THEMES } from '../src/scene/themes';
 import { Ambience } from '../src/scene/ambience';
@@ -32,6 +32,15 @@ describe('paket', () => {
   it('tanımadığı ya da yarım paketi reddeder', () => {
     expect(() => readCity(new ArrayBuffer(64))).toThrow();
     expect(() => readCity(packet(['a', 'b']).slice(0, 90))).toThrow();
+  });
+});
+
+describe('yükseklik', () => {
+  it('küçük dosyaların şehri yükselir, sıra bozulmaz, büyük şehre dokunulmaz', () => {
+    const make = (hs: number[], side: number) => ({ rootId: 0, side, districts: [], buildings: hs.map((h, index) => ({ index, h })) }) as never;
+    const low = make([1, 0.8, 0.6], 60) as { buildings: { h: number }[] }; const k = raise(low as never);
+    expect(k).toBeCloseTo(8); expect(low.buildings.map((b) => +(b.h / k).toFixed(3))).toEqual([1, 0.8, 0.6]);
+    expect(raise(make([14, 3], 60))).toBe(1); expect(raise(make([], 60))).toBe(1);
   });
 });
 

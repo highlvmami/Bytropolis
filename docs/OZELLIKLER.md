@@ -46,17 +46,17 @@ Durumlar: **Bekliyor**, **Yapılıyor** (kod var, bitti ölçütlerinden en az b
 | C10 | Minik arabalar ve yayalar | 8 | Bekliyor |  |  |
 | C11 | Disk dolmaya yaklaşınca hava kirlenir | 8 | Bekliyor |  |  |
 | C12 | Ses efektleri | 8 | Bekliyor |  |  |
-| B1 | Fareyle döndürme, kaydırma, yakınlaşma | 4 | Bekliyor |  |  |
-| B2 | Sokak seviyesinde yürüyüş modu (WASD) | 4 | Bekliyor |  |  |
-| B3 | Anında arama (Ctrl+F) | 4 | Bekliyor |  |  |
-| B4 | Filtreler | 4 | Bekliyor |  |  |
-| B5 | Bina kartı | 4 | Bekliyor |  |  |
-| B6 | Karttan | 4 | Bekliyor |  |  |
-| B7 | Yer imleri | 4 | Bekliyor |  |  |
-| B8 | Terk edilmiş binalar | 4 | Bekliyor |  |  |
-| B9 | Windows "son erişim" zamanını her sistemde güncellemez | 4 | Bekliyor |  |  |
-| B10 | Geliştirici atıkları | 4 | Bekliyor |  |  |
-| B11 | Bilinen önbellek ve geçici klasörler "geçici konut" olarak işaretlenir | 4 | Bekliyor |  |  |
+| B1 | Fareyle döndürme, kaydırma, yakınlaşma | 4 | Bitti |  |  |
+| B2 | Sokak seviyesinde yürüyüş modu (WASD) | 4 | Bitti |  |  |
+| B3 | Anında arama (Ctrl+F) | 4 | Test edildi | FindTests |  |
+| B4 | Filtreler | 4 | Test edildi | FindTests |  |
+| B5 | Bina kartı | 4 | Test edildi | FindTests |  |
+| B6 | Karttan | 4 | Yapılıyor |  | Kart düğmeleri var; Gezgin ve özellikler penceresi elle denenecek |
+| B7 | Yer imleri | 4 | Bitti |  |  |
+| B8 | Terk edilmiş binalar | 4 | Test edildi | FindTests | Eşik ayarlardan değişir |
+| B9 | Windows "son erişim" zamanını her sistemde güncellemez | 4 | Test edildi | FindTests |  |
+| B10 | Geliştirici atıkları | 4 | Test edildi | FindTests |  |
+| B11 | Bilinen önbellek ve geçici klasörler "geçici konut" olarak işaretlenir | 4 | Test edildi | FindTests |  |
 | K1 | Sıra | 7 | Bekliyor |  |  |
 | K2 | Silme teklifinden önce tam içerik eşleşmesi zorunlu | 7 | Bekliyor |  |  |
 | K3 | Hard link'ler, bulut dosyaları, 0 baytlık dosyalar ve korumalı bölgeler dışarıda kalır | 7 | Bekliyor |  |  |

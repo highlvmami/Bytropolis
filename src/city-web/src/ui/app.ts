@@ -1,6 +1,6 @@
 import { Color } from 'three';
 import { send, sendDropped } from '../bridge';
-import { Flag, type Building, type City } from '../packet';
+import { Flag, raise, type Building, type City } from '../packet';
 import type { CityScene } from '../scene/city';
 import { AGE_COLORS, COLOR_BLIND, REMOVABLE_COLORS, SIZE_COLORS } from '../scene/themes';
 import type * as T from '../types';
@@ -124,7 +124,7 @@ export class App {
     const first = !this.start.hidden || !this.scene.city;
     this.meta = meta; this.start.hidden = true; document.body.classList.add('in-city'); this.opened.clear();
     this.scene.settings.fill = meta.total ? meta.used / meta.total : 0;
-    this.scene.effects.clear();
+    this.scene.effects.clear(); this.lift = raise(city);
     this.scene.build(city, meta.keep && !first);
     this.map.build(city, (i) => this.css(i)); this.plan.build(city); this.plan.matches = undefined;
     this.renderCrumbs(); this.renderLegend(); this.warnFull();
@@ -134,11 +134,12 @@ export class App {
     if (!this.time.hidden) this.renderTime();
   }
 
+  private lift = 1;
   /** Açılan apartmanın dairelerini sahneye ekler: şehrin sonuna eklenmiş binalar gibi davranırlar. */
   detail(city: City, home: number) {
     const s = this.scene, base = s.city, b = base?.buildings[home]; if (!base || !b) return;
     const y = s.baseY[home]!, start = base.buildings.length;
-    const added = city.buildings.map((n, i) => ({ ...n, name: n.name, index: start + i, district: b.district }));
+    const added = city.buildings.map((n, i) => ({ ...n, name: n.name, h: n.h * this.lift, index: start + i, district: b.district }));
     const next: City = { ...base, buildings: [...base.buildings, ...added] };
     const { selected } = s;
     next.buildings[home] = { ...b, name: b.name, h: 0.05 };
@@ -155,7 +156,7 @@ export class App {
 
   private renderCrumbs() {
     const m = this.meta; if (!m) { this.crumbs.replaceChildren(); return; }
-    this.crumbs.replaceChildren(...m.path.flatMap((p, i) => [i ? h('span', { class: 'sep', 'aria-hidden': 'true' }, '›') : null, h('button', { type: 'button', class: i === m.path.length - 1 ? 'here' : '', onclick: () => send('focus', { id: p.id }), 'aria-current': i === m.path.length - 1 ? 'location' : undefined }, p.name)]).filter(Boolean) as Node[],
+    this.crumbs.replaceChildren(...m.path.flatMap((p, i) => [i ? h('span', { class: 'sep', 'aria-hidden': 'true' }, '›') : null, h('button', { type: 'button', class: i === m.path.length - 1 ? 'here' : '', onclick: () => (i === m.path.length - 1 ? send('card', { id: p.id, apartment: false }) : send('focus', { id: p.id })), title: i === m.path.length - 1 ? t('nav.about') : undefined, 'aria-current': i === m.path.length - 1 ? 'location' : undefined }, p.name)]).filter(Boolean) as Node[],
       h('small', {}, `${size(this.settings?.showLogical ? m.logical : m.bytes)} · ${t('city.population', m.files)}`));
     const old = m.past ? t('time.viewing', dateTime(m.past)) : m.stale && m.scannedAt ? t('scan.stale', ago(m.scannedAt)) : '';
     if (old) this.crumbs.append(h('span', { class: 'badge' }, old));
@@ -181,6 +182,7 @@ export class App {
     const select = h('select', { 'aria-label': t('legend.mode'), onchange: () => send('setting', { key: 'colorMode', value: select.value }) }, ...['type', 'age', 'size', 'removable'].map((m) => h('option', { value: m, selected: m === s.colorMode }, t(`legend.${m}`))));
     const gap = this.meta?.unaccounted;
     this.legend.replaceChildren(h('details', { open: this.legend.querySelector('details')?.open ?? innerHeight > 760 }, h('summary', {}, t('legend.title')), select, h('ul', {}, ...rows), h('p', {}, t('legend.height'))),
+      s.bookmarks.length ? h('div', { class: 'marks' }, h('h3', {}, t('marks.title')), ...s.bookmarks.map((b) => button(b.name, () => send('goBookmark', { index: b.index }), 'star', 'quiet')).map((b, i) => { if (i < 9) { b.append(h('kbd', {}, String(i + 1))); b.title = t('marks.key', i + 1); } return b; })) : h('span'),
       gap !== null && gap !== undefined ? h('p', { class: 'gap', title: t('gap.why') }, t('gap.label'), h('b', {}, size(gap))) : h('span'));
   }
 
@@ -189,7 +191,11 @@ export class App {
     const c = this.scene.canvas; let last = 0;
     c.addEventListener('pointermove', (e) => { if (e.buttons || performance.now() - last < 40) return; last = performance.now(); this.hover(this.scene.pick(e.clientX, e.clientY), e.clientX, e.clientY); });
     c.addEventListener('pointerleave', () => { this.tip.hidden = true; this.scene.hover(-1); });
-    c.addEventListener('click', (e) => { if (!this.scene.cam.dragged) this.pick(this.scene.pick(e.clientX, e.clientY)); });
+    c.addEventListener('click', (e) => {
+      if (this.scene.cam.dragged) return;
+      const i = this.scene.pick(e.clientX, e.clientY), g = i < 0 ? this.scene.cam.groundAt(e.clientX, e.clientY) : null, d = g ? this.scene.districtAt(g.x, g.z) : undefined;
+      this.pick(i); if (d) send('card', { id: d.id, apartment: false }); // Boş arsaya tıklamak mahallenin kartını açar.
+    });
     c.addEventListener('dblclick', (e) => { const g = this.scene.cam.groundAt(e.clientX, e.clientY); this.enter(this.scene.pick(e.clientX, e.clientY), g?.x ?? NaN, g?.z ?? NaN); });
   }
   private hover(i: number, x: number, y: number) {

@@ -323,3 +323,6 @@ settings.pattern	Ad deseni	Name pattern
 settings.remove	Seçileni kaldır	Remove selected
 settings.rescan	Şimdi yeniden tara	Rescan now
 scan.canceledOld	Yenileme iptal edildi. Önceki taramadaki şehir duruyor.	Refresh canceled. The city from the previous scan is still here.
+nav.about	Bu mahallenin kartını aç	Open this district's card
+marks.title	Yer imleri	Bookmarks
+marks.key	{0} tuşu da götürür	Press {0} to fly here

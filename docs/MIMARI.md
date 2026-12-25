@@ -21,6 +21,7 @@ Binalar JSON ile değil WebView2 paylaşımlı tamponuyla gider (`CreateSharedBu
 
 - Taban alanı, kendi mahallesi içinde dosya boyutuyla **doğru orantılıdır**.
 - Yükseklik doğrusal **değildir**: `h = 0,6 + 0,65 · log2(1 + MB)^1,25`. Aksi halde 50 GB'lık bir dosya yanında 1 GB'lık dosya görünmezdi. Ekrandaki açıklama bunu söyler.
+- En yüksek bina şehrin kenarının %16'sından alçaksa bütün yükseklikler aynı oranda (en çok 8 kat) büyütülür. Yalnız küçük dosya içeren bir klasör böylece dümdüz görünmez, sıra ve oran korunur.
 
 ## Tarama doğrulaması
 
